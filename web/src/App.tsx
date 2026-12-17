@@ -1,0 +1,1327 @@
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import type { ChainMode, Escrow, Role } from "./chain/types";
+import { config, sellerNet } from "./config";
+import { track } from "./analytics";
+import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath, passportLink, saleLink } from "./systems";
+import { CreateSale, Landing } from "./landing";
+import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
+import {
+  AssetsPage,
+  ContactPage,
+  DeveloperHub,
+  Developers,
+  DisputesPage,
+  FaqPage,
+  ForBuyers,
+  ForSellers,
+  HowItWorks,
+  MyTransactions,
+  Notifications,
+  Overview,
+  PassportIndex,
+  PrivacyPage,
+  ReceivedDeals,
+  SecurityPage,
+  SignalPage,
+  SettingsPage,
+  STATUS_LABEL,
+  TermsPage,
+} from "./pages";
+import {
+  claimEscrow,
+  confirmEscrow,
+  createEscrow,
+  disputeEscrow,
+  fundEscrow,
+  loadEscrows,
+  prepareWalletTx,
+  quotePayAmount,
+  readRemoteEscrow,
+  resolveEscrow,
+  saveEscrows,
+  shipEscrow,
+  submitWalletTx,
+  syncEscrowStatus,
+} from "./store";
+
+/* Routing: hash based so a sale link works from any static host with no server rewrites. */
+
+type PageName =
+  | "how"
+  | "buyers"
+  | "sellers"
+  | "developers"
+  | "security"
+  | "assets"
+  | "faq"
+  | "terms"
+  | "privacy"
+  | "contact"
+  | "overview"
+  | "received"
+  | "disputes"
+  | "signal"
+  | "dev"
+  | "notifications"
+  | "settings"
+  | "milestones"
+  | "agents"
+  | "notices";
+
+type Route =
+  | { name: "landing" }
+  | { name: "create" }
+  | { name: "sales" }
+  | { name: "page"; page: PageName }
+  | { name: "passport"; id?: string; contractEscrowId?: number; metadata?: string }
+  | { name: "escrow"; id: string; role: Role; contractEscrowId?: number; metadata?: string };
+
+const PAGE_ROUTES: Record<string, PageName> = {
+  how: "how",
+  buyers: "buyers",
+  sellers: "sellers",
+  developers: "developers",
+  security: "security",
+  assets: "assets",
+  faq: "faq",
+  terms: "terms",
+  privacy: "privacy",
+  contact: "contact",
+  overview: "overview",
+  received: "received",
+  disputes: "disputes",
+  signal: "signal",
+  dev: "dev",
+  notifications: "notifications",
+  settings: "settings",
+  milestones: "milestones",
+  agents: "agents",
+  notices: "notices",
+};
+
+function parseRoute(): Route {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart] = raw.split("?");
+  const parts = pathPart.split("/").filter(Boolean);
+  if (parts[0] === "create") return { name: "create" };
+  if (parts[0] === "sales") return { name: "sales" };
+  if (parts[0] === "passport") {
+    const params = new URLSearchParams(queryPart ?? "");
+    const c = params.get("c");
+    const contractEscrowId = c !== null && /^\d{1,15}$/.test(c) ? Number(c) : undefined;
+    return { name: "passport", id: parts[1], contractEscrowId, metadata: params.get("m") ?? undefined };
+  }
+  if (parts[0] && PAGE_ROUTES[parts[0]]) return { name: "page", page: PAGE_ROUTES[parts[0]] };
+  if (parts[0] === "s" && parts[1]) {
+    const role: Role = parts[2] === "seller" || parts[2] === "arbiter" ? parts[2] : "buyer";
+    // Testnet links carry the contract escrow id (?c=12) so any device can
+    // read the sale from chain, even with no local data.
+    const params = new URLSearchParams(queryPart ?? "");
+    const c = params.get("c");
+    const contractEscrowId = c !== null && /^\d{1,15}$/.test(c) ? Number(c) : undefined;
+    // Listing words ride in the link (m=...) so a fresh device shows the
+    // real sale. They are checked against the on chain hash on read.
+    const metadata = params.get("m") ?? undefined;
+    return { name: "escrow", id: parts[1], role, contractEscrowId, metadata };
+  }
+  return { name: "landing" };
+}
+
+function go(path: string) {
+  window.location.hash = path;
+}
+
+
+
+function statusClass(status: Escrow["status"]): string {
+  if (status === "claimed" || status === "claimable") return "status-pill green";
+  if (status === "disputed" || status === "refunded") return "status-pill red";
+  return "status-pill";
+}
+
+type Theme = "light" | "dark";
+
+function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+  const next = theme === "light" ? "dark" : "light";
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-pressed={theme === "dark"}
+      aria-label={`Switch to ${next} mode`}
+      title={`Switch to ${next} mode`}
+    >
+      {theme === "light" ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+        </svg>
+      )}
+      <span className="theme-toggle-text">{next === "dark" ? "Dark mode" : "Light mode"}</span>
+    </button>
+  );
+}
+
+function Header({
+  route,
+  theme,
+  onToggleTheme,
+}: {
+  route: Route;
+  theme: Theme;
+  onToggleTheme: () => void;
+}) {
+  const page = route.name === "page" ? route.page : route.name;
+  const publicLinks: Array<[string, string, string]> = [
+    ["#/how", "How it works", "how"],
+    ["#/buyers", "For buyers", "buyers"],
+    ["#/sellers", "For sellers", "sellers"],
+    ["#/developers", "Developers", "developers"],
+    ["#/security", "Security", "security"],
+    ["#/assets", "Assets", "assets"],
+  ];
+  const appLinks: Array<[string, string, string]> = [
+    ["#/overview", "Overview", "overview"],
+    ["#/create", "Create", "create"],
+    ["#/sales", "My Transactions", "sales"],
+    ["#/received", "Received Deals", "received"],
+    ["#/passport", "Deal Passport", "passport"],
+    ["#/disputes", "Disputes", "disputes"],
+    ["#/milestones", "Milestones", "milestones"],
+    ["#/agents", "Agent Centre", "agents"],
+    ["#/signal", "Signal", "signal"],
+    ["#/dev", "Developer Hub", "dev"],
+    ["#/notifications", "Notifications", "notifications"],
+    ["#/settings", "Settings", "settings"],
+  ];
+  return (
+    <header className="header">
+      <div className="wrap header-inner">
+        <a className="logo" href="#/" aria-label="Caparra home">
+          <Logo />
+          <span>
+            <span className="logo-name">Caparra</span>
+            <span className="logo-tag">Trust that travels with every transaction</span>
+          </span>
+        </a>
+        <nav className="header-nav" aria-label="Main">
+          {publicLinks.map(([href, label, key]) => (
+            <a key={key} href={href} aria-current={page === key ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <a href="#/create" className="btn btn-primary btn-small">
+            Create a deal
+          </a>
+        </nav>
+      </div>
+      <nav className="app-nav" aria-label="App">
+        <div className="wrap app-nav-inner">
+          {appLinks.map(([href, label, key]) => (
+            <a key={key} href={href} aria-current={page === key ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="footer">
+      <div className="wrap footer-grid">
+        <div>
+          <div className="footer-brand">
+            <Logo size={34} /> Caparra
+          </div>
+          <p>
+            Trust that travels with every transaction. A hackathon build for Stellar Hacks Full
+            Orbit, running on Stellar testnet or in labelled simulation. No real money moves here.
+          </p>
+          <p>Protected transactions for people, businesses, and intelligent applications.</p>
+          <p>© {new Date().getFullYear()} Caparra. All rights reserved.</p>
+        </div>
+        <nav aria-label="Product">
+          <h2>Product</h2>
+          <a href="#/how">How it works</a>
+          <a href="#/buyers">For buyers</a>
+          <a href="#/sellers">For sellers</a>
+          <a href="#/assets">Supported assets</a>
+          <a href="#/faq">FAQ</a>
+        </nav>
+        <nav aria-label="Trust">
+          <h2>Trust</h2>
+          <a href="#/security">Security</a>
+          <a href="#/developers">Developers</a>
+          <a href="#/terms">Terms</a>
+          <a href="#/privacy">Privacy</a>
+          <a href="#/contact">Contact</a>
+        </nav>
+        <nav aria-label="Legal">
+          <h2>Legal</h2>
+          <a href="#/privacy">Privacy Policy</a>
+          <a href="#/terms">Terms of Service</a>
+          <a href="#/security">Security</a>
+          <a href="#/notices">Third party notices</a>
+          <a href="#/assets">Supported Networks</a>
+          <a href="#/developers">Developer Resources</a>
+          <a href="#/contact">Contact</a>
+        </nav>
+        <nav aria-label="App">
+          <h2>App</h2>
+          <a href="#/overview">Overview</a>
+          <a href="#/create">Create</a>
+          <a href="#/sales">My Transactions</a>
+          <a href="#/passport">Deal Passport</a>
+          <a href="#/disputes">Disputes</a>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+function pendingSteps(escrow: Escrow): string[] {
+  switch (escrow.status) {
+    case "created":
+      return ["Buyer funds the escrow", "Seller ships the item", "Buyer confirms delivery", "Seller claims the money"];
+    case "funded":
+      return ["Seller ships the item", "Buyer confirms delivery", "Seller claims the money"];
+    case "shipped":
+      return ["Buyer confirms delivery", "Seller claims the money"];
+    case "claimable":
+      return ["Seller claims the money"];
+    case "disputed":
+      return ["Arbiter reviews and decides"];
+    default:
+      return [];
+  }
+}
+
+function Timeline({ escrow }: { escrow: Escrow }) {
+  return (
+    <div className="card">
+      <h2 className="timeline-title">Sale timeline</h2>
+      <ol className="timeline">
+        {escrow.events.map((event) => (
+          <li key={event.id}>
+            <span className="dot" aria-hidden="true" />
+            <div className="label">{event.label}</div>
+            <p className="detail">{event.detail}</p>
+            <div className="when"><time dateTime={new Date(event.at).toISOString()}>{new Date(event.at).toLocaleString()}</time></div>
+            {event.txHash ? (
+              <div className="tx-line">
+                Testnet transaction{" "}
+                <a href={`${config.explorerTxBase}${event.txHash}`} target="_blank" rel="noreferrer">
+                  {event.txHash.slice(0, 12)}…{event.txHash.slice(-8)}
+                </a>{" "}
+                on the Stellar explorer
+              </div>
+            ) : null}
+            {event.simulatedRef ? (
+              <div className="tx-line sim-ref">Simulated reference {event.simulatedRef.slice(0, 18)}… This is not a real transaction.</div>
+            ) : null}
+          </li>
+        ))}
+        {pendingSteps(escrow).map((step, index) => (
+          <li key={step}>
+            <span className={index === 0 ? "dot current" : "dot pending"} aria-hidden="true" />
+            <div className="label pending">{step}</div>
+            <p className="detail">{index === 0 ? "Next step." : "Still to come."}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function WalletPanel({
+  escrow,
+  action,
+  buyerName,
+  update,
+}: {
+  escrow: Escrow;
+  action: "fund" | "confirm";
+  buyerName: string;
+  update: (next: Escrow) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [address, setAddress] = useState(escrow.chain.buyerAddress ?? "");
+  const [xdr, setXdr] = useState("");
+  const [signed, setSigned] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function prepare() {
+    track("checkout_started", escrow.mode, escrow.settlementAsset);
+    setBusy("prepare");
+    setError("");
+    try {
+      setXdr(await prepareWalletTx(escrow, action, address.trim()));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The transaction could not be prepared. Check the address and that the account exists on testnet.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function signWithFreighter() {
+    setBusy("sign");
+    setError("");
+    try {
+      const api = (window as unknown as { freighterApi?: { signTransaction: (x: string, o: object) => Promise<{ signedTxXdr: string }> } }).freighterApi;
+      if (!api) throw new Error("Freighter was not detected in this browser. Sign the transaction in any Stellar wallet and paste the signed result below.");
+      const result = await api.signTransaction(xdr, { networkPassphrase: "Test SDF Network ; September 2015", address: address.trim() });
+      setSigned(result.signedTxXdr);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Freighter signing did not complete.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function submit() {
+    setBusy("submit");
+    setError("");
+    try {
+      update(await submitWalletTx(escrow, action, signed.trim(), address.trim(), buyerName));
+      track(action === "fund" ? "funded" : "confirmed", escrow.mode, escrow.settlementAsset);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The signed transaction did not go through. Prepare a fresh one and sign again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-ghost btn-block wallet-open" onClick={() => setOpen(true)} aria-expanded={false}>
+        {action === "fund" ? "Or fund from your own testnet wallet" : "Confirm from your own wallet"}
+      </button>
+    );
+  }
+  return (
+    <div className="panel-divider">
+      <h3 className="panel-title">{action === "fund" ? "Fund from your own wallet" : "Confirm from your own wallet"}</h3>
+      <p className="role-intro">
+        Paste your Stellar testnet address. We prepare the exact contract transaction, you sign it in
+        Freighter or any Stellar wallet, then paste the signed transaction back. Your keys never touch
+        this page. {action === "fund" ? `You need at least ${escrow.amount} XLM on testnet.` : ""}
+      </p>
+      {error ? <div className="error-box" role="alert">{error}</div> : null}
+      <div className="field">
+        <label htmlFor={`walletAddress-${action}`}>Your testnet address</label>
+        <input id={`walletAddress-${action}`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="G..." autoComplete="off" spellCheck={false} />
+      </div>
+      <button type="button" className="btn btn-ghost btn-block" disabled={busy !== "" || address.trim().length < 10} onClick={prepare}>
+        {busy === "prepare" ? <span className="spinner" aria-hidden="true" /> : null}
+        {busy === "prepare" ? "Preparing the transaction" : "Prepare the transaction to sign"}
+      </button>
+      {xdr ? (
+        <>
+          <div className="field field-spaced">
+            <label htmlFor={`walletXdr-${action}`}>Transaction to sign</label>
+            <textarea id={`walletXdr-${action}`} value={xdr} readOnly rows={4} />
+          </div>
+          <div className="action-stack">
+            <button type="button" className="btn btn-ghost btn-block" onClick={async () => { try { await navigator.clipboard.writeText(xdr); setCopied(true); } catch { setCopied(false); } }}>
+              {copied ? "Copied" : "Copy transaction"}
+            </button>
+            <button type="button" className="btn btn-ghost btn-block" disabled={busy !== ""} onClick={signWithFreighter}>
+              {busy === "sign" ? <span className="spinner" aria-hidden="true" /> : null}
+              Sign with Freighter
+            </button>
+          </div>
+          <div className="field field-spaced">
+            <label htmlFor={`walletSigned-${action}`}>Signed transaction</label>
+            <textarea id={`walletSigned-${action}`} value={signed} onChange={(e) => setSigned(e.target.value)} rows={4} placeholder="Paste the signed transaction from your wallet" />
+          </div>
+          <button type="button" className="btn btn-primary btn-block" disabled={busy !== "" || signed.trim().length < 20} onClick={submit}>
+            {busy === "submit" ? <span className="spinner" aria-hidden="true" /> : null}
+            {busy === "submit" ? "Submitting" : action === "fund" ? "Submit and fund the escrow" : "Submit and release the money"}
+          </button>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+const PROGRESS_STEPS = ["Fund", "Ship", "Confirm", "Claim"] as const;
+
+function progressIndex(status: Escrow["status"]): number {
+  switch (status) {
+    case "created": return 0;
+    case "funded": return 1;
+    case "shipped": return 2;
+    case "claimable": return 3;
+    case "claimed": return 4;
+    default: return -1;
+  }
+}
+
+function SaleProgress({ escrow }: { escrow: Escrow }) {
+  const current = progressIndex(escrow.status);
+  if (current < 0) return null;
+  const note =
+    escrow.status === "claimed"
+      ? "Sale complete. The seller has been paid."
+      : `Step ${current + 1} of 4. ${STATUS_LABEL[escrow.status]}.`;
+  return (
+    <div>
+      <ol className="progress" aria-label={`Sale progress. ${note}`}>
+        {PROGRESS_STEPS.map((step, index) => (
+          <li key={step} className={index < current ? "done" : index === current ? "current" : ""} aria-current={index === current ? "step" : undefined}>
+            <span className="progress-dot" aria-hidden="true">{index < current ? "✓" : index + 1}</span>
+            {step}
+          </li>
+        ))}
+      </ol>
+      <p className="progress-note">{note}</p>
+    </div>
+  );
+}
+
+function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; update: (next: Escrow) => void }) {
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [payAsset, setPayAsset] = useState(escrow.mode === "testnet" ? "XLM" : escrow.settlementAsset);
+  const [buyerName, setBuyerName] = useState("");
+  const [showDispute, setShowDispute] = useState(false);
+  const [disputeReason, setDisputeReason] = useState("");
+  const [disputeCategory, setDisputeCategory] = useState("Item never arrived");
+  const [imageFailed, setImageFailed] = useState(false);
+
+  const payAmount = useMemo(
+    () =>
+      escrow.mode === "testnet"
+        ? payAsset === "DEMO"
+          ? escrow.amount * 2
+          : escrow.amount
+        : quotePayAmount(escrow.amount, escrow.settlementAsset, payAsset),
+    [escrow.amount, escrow.mode, escrow.settlementAsset, payAsset],
+  );
+
+  async function run(label: string, action: () => Promise<Escrow>) {
+    setBusy(label);
+    setError("");
+    if (label === "fund") track("checkout_started", escrow.mode, escrow.settlementAsset);
+    try {
+      const next = await action();
+      update(next);
+      if (label === "fund") track("funded", escrow.mode, escrow.settlementAsset);
+      if (label === "confirm") track("confirmed", escrow.mode, escrow.settlementAsset);
+      if (label === "dispute") track("dispute_raised", escrow.mode, escrow.settlementAsset);
+      if (label === "release") {
+        track("dispute_resolved", escrow.mode, escrow.settlementAsset);
+        track("released", escrow.mode, escrow.settlementAsset);
+      }
+      if (label === "refund") {
+        track("dispute_resolved", escrow.mode, escrow.settlementAsset);
+        track("refunded", escrow.mode, escrow.settlementAsset);
+      }
+      if (label === "claim") track("released", escrow.mode, escrow.settlementAsset);
+      setShowDispute(false);
+      setDisputeReason("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That step did not go through. Check your connection and try again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+
+  const openedRef = useRef("");
+  useEffect(() => {
+    if (openedRef.current === escrow.id) return;
+    openedRef.current = escrow.id;
+    track("link_opened", escrow.mode, escrow.settlementAsset);
+  }, [escrow.id, escrow.mode, escrow.settlementAsset]);
+
+  const initial = escrow.sellerName.trim().charAt(0).toUpperCase() || "C";
+
+  const heldLabel: Record<Escrow["status"], string> = {
+    created: "Waiting to fund",
+    funded: "Held safely",
+    shipped: "Held safely",
+    claimable: "Ready to claim",
+    claimed: "Paid out",
+    disputed: "Locked in dispute",
+    resolved: "Decided",
+    refunded: "Refunded",
+    cancelled: "Cancelled",
+  };
+  const heldNote: Record<Escrow["status"], string> = {
+    created: "No money is held yet. Funding this link locks the amount in the contract, where neither side can move it alone.",
+    funded: "The contract holds this money now. It releases only when delivery is confirmed, or when the arbiter decides a dispute.",
+    shipped: "The contract still holds this money while the parcel travels. Delivery confirmation is what releases it.",
+    claimable: "Delivery is confirmed and the contract has released the money for the seller to claim.",
+    claimed: "This sale is settled. The seller claimed the payout and the timeline carries the proof.",
+    disputed: "A dispute froze this money in the contract. Only the arbiter decision can move it now.",
+    resolved: "The arbiter decided and the contract paid out exactly as ruled.",
+    refunded: "The held money went back to the buyer in full.",
+    cancelled: "This link was cancelled before funding. No money ever moved.",
+  };
+  const latestTx = [...escrow.events].reverse().find((event) => event.txHash);
+  const latestSim = [...escrow.events].reverse().find((event) => event.simulatedRef);
+
+  // Testnet sales read their status back from the contract, so a link
+  // opened after action on another device shows the chain state, not a
+  // stale local copy. Local claimed stays claimed once the seller secured
+  // the wallet here.
+  useEffect(() => {
+    if (escrow.mode !== "testnet") return;
+    let live = true;
+    const check = () => {
+      syncEscrowStatus(escrow).then((chainStatus) => {
+        if (!live || !chainStatus || chainStatus === escrow.status) return;
+        if (escrow.status === "claimed" && chainStatus === "claimable") return;
+        update({ ...escrow, status: chainStatus });
+      });
+    };
+    check();
+    // A seller watching the page sees the funding land without reloading.
+    const timer = window.setInterval(check, 15000);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [escrow.id, escrow.mode, escrow.status, role]);
+
+  return (
+    <main className="page" id="main" tabIndex={-1}>
+      <div className="narrow">
+        <div className="escrow-head">
+          <span className={statusClass(escrow.status)}>{STATUS_LABEL[escrow.status]}</span>
+          <span className={escrow.mode === "testnet" ? "mode-badge testnet" : "mode-badge"}>
+            {escrow.mode === "testnet" ? "Stellar testnet" : "Simulation"}
+          </span>
+        </div>
+        <h1>{escrow.item}</h1>
+        {escrow.description ? <p className="page-sub escrow-desc">{escrow.description}</p> : null}
+        {escrow.imageUrl && !imageFailed ? (
+          <img className="escrow-photo" src={escrow.imageUrl} alt={escrow.item} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} />
+        ) : null}
+        <SaleProgress escrow={escrow} />
+        {escrow.remote && escrow.metadataVerified === false ? (
+          <div className="error-box" role="alert">
+            Warning: the listing words in this link do not match the hash stored on chain. The amount and
+            parties below come from the contract and are safe to trust. The item words may have been tampered
+            with, so check with the seller before funding.
+          </div>
+        ) : null}
+        {escrow.remote && escrow.metadataVerified ? (
+          <div className="success-box">
+            Listing verified: the words in this link match the hash the seller committed on chain. Amount,
+            parties and state are read from the contract itself.
+          </div>
+        ) : null}
+
+        {escrow.mode === "simulation" ? (
+          <div className="notice-box">
+            Simulation mode. The money here is pretend and every reference is labelled as simulated. Use a testnet
+            sale when you want real transactions you can check on the explorer.
+          </div>
+        ) : (
+          <div className="success-box">
+            Stellar testnet mode. This sale runs on the deployed Soroban escrow contract. The contract holds the
+            money, every step is a real testnet transaction with an explorer link, and anyone with this link can
+            fund it. Testnet XLM has no real value.
+          </div>
+        )}
+        {error ? <div className="error-box" role="alert">{error}</div> : null}
+
+        <div className="card">
+          <div className="held-row">
+            <div className="held-badge">
+              <span className="held-label">{heldLabel[escrow.status]}</span>
+              <span className="held-amount">{escrow.amount} {escrow.settlementAsset}</span>
+            </div>
+            <p className="held-note"><strong>{STATUS_LABEL[escrow.status]}.</strong> {heldNote[escrow.status]}</p>
+          </div>
+          <div className="seller-line">
+            <span className="avatar" aria-hidden="true">{initial}</span>
+            <div>
+              <strong className="seller-name">{escrow.sellerName}</strong>
+              <p className="seller-meta">
+                Seller{escrow.sellerCity ? ` in ${escrow.sellerCity}` : ""}
+                {escrow.sellerContact ? ` · ${escrow.sellerContact}` : ""}
+              </p>
+            </div>
+          </div>
+          <div className="breakdown">
+            <div className="row"><span>Item price</span><span>{escrow.amount} {escrow.settlementAsset}</span></div>
+            {escrow.mode === "testnet" ? (
+              <>
+                <div className="row"><span>Escrow protection fee, 1 percent</span><span>{Math.round((escrow.amount - sellerNet(escrow.amount)) * 10000) / 10000} {escrow.settlementAsset}</span></div>
+                <div className="row"><span>Seller receives on delivery</span><span>{sellerNet(escrow.amount)} {escrow.settlementAsset}</span></div>
+              </>
+            ) : (
+              <>
+                <div className="row"><span>Escrow protection</span><span>Included</span></div>
+                <div className="row"><span>Seller receives on delivery</span><span>{escrow.amount} {escrow.settlementAsset}</span></div>
+              </>
+            )}
+            {escrow.paidWith ? (
+              <div className="row"><span>Buyer paid</span><span>{escrow.paidAmount} {escrow.paidWith}</span></div>
+            ) : null}
+            <div className="row total"><span>Protected by Caparra</span><span>{escrow.amount} {escrow.settlementAsset}</span></div>
+          </div>
+          <div className="proof-line">
+            {latestTx?.txHash ? (
+              <>
+                <span className="proof-label">Proof hash</span> ·{" "}
+                <a href={`${config.explorerTxBase}${latestTx.txHash}`} target="_blank" rel="noreferrer">
+                  {latestTx.txHash.slice(0, 12)}…{latestTx.txHash.slice(-8)}
+                </a>{" "}
+                · Check it on the explorer in a minute
+              </>
+            ) : latestSim?.simulatedRef ? (
+              <>
+                <span className="proof-label">Simulated reference</span> · {latestSim.simulatedRef.slice(0, 18)}… · Not a real transaction
+              </>
+            ) : (
+              <>
+                <span className="proof-label">Proof hash</span> · It appears here after the first step, ready to check on the explorer
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="role-tabs" role="group" aria-label="Choose whose view to open">
+          {(["buyer", "seller", "arbiter"] as Role[]).map((r) => (
+            <button key={r} type="button" aria-pressed={role === r} className={role === r ? "active" : ""} onClick={() => go(escrowPath(escrow, r))}>
+              {r === "buyer" ? "Buyer view" : r === "seller" ? "Seller view" : "Arbiter view"}
+            </button>
+          ))}
+        </div>
+
+        <div className="card">
+          {role === "buyer" ? (
+            <>
+              <h2>Buyer view</h2>
+              {escrow.status === "created" ? (
+                <>
+                  <p className="role-intro">
+                    Your money goes into the escrow contract, not straight to {escrow.sellerName}. No buyer was named when
+                    this link was made: funding it makes you the buyer. She ships once she sees it held, and it only
+                    releases when you confirm the item arrived. If it never arrives, you can open a dispute.
+                  </p>
+                  <div className="field">
+                    <label htmlFor="buyerName">Your name</label>
+                    <input id="buyerName" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="Your name" autoComplete="name" />
+                  </div>
+                  <span className="field-label" id="payWithLabel">Pay with</span>
+                  <div className={escrow.mode === "testnet" ? "asset-picker two" : "asset-picker"} role="radiogroup" aria-labelledby="payWithLabel">
+                    {(escrow.mode === "testnet" ? ["XLM", "DEMO"] : ["USDC", "XLM", "EURC"]).map((asset) => {
+                      const quoted =
+                        escrow.mode === "testnet"
+                          ? asset === "DEMO"
+                            ? escrow.amount * 2
+                            : escrow.amount
+                          : quotePayAmount(escrow.amount, escrow.settlementAsset, asset);
+                      return (
+                        <button key={asset} type="button" role="radio" aria-checked={payAsset === asset} aria-label={`Pay with ${asset}, ${quoted} ${asset}`} className={payAsset === asset ? "asset-option selected" : "asset-option"} onClick={() => setPayAsset(asset)}>
+                          <strong>{asset}</strong>
+                          <span>{quoted} {asset}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="role-intro">
+                    {escrow.mode === "testnet"
+                      ? payAsset === "DEMO"
+                        ? `You pay ${payAmount} DEMO. A path payment strict receive converts it into exactly ${escrow.amount} XLM, then the contract is funded. DEMO is a testnet stand in asset seeded for this sale because testnet has no guaranteed stablecoin liquidity. The conversion mechanism is the production one.`
+                        : "Testnet mode settles in XLM from a demo account funded by friendbot, straight into the contract. Or pay with DEMO to watch a path payment convert another asset into the exact settlement amount."
+                      : payAsset === escrow.settlementAsset
+                        ? `You pay ${payAmount} ${payAsset} and the seller receives the same on delivery. Quotes in simulation are illustrative.`
+                        : `You pay ${payAmount} ${payAsset}. It converts on the way in, so the seller still receives ${escrow.amount} ${escrow.settlementAsset}. Quotes in simulation are illustrative.`}
+                  </p>
+                  <div className="notice-box">
+                    <strong>Before you fund.</strong>{" "}
+                    {escrow.terms?.disputePolicy ??
+                      "A named arbiter reviews both sides and decides inside 30 days. If the arbiter stays silent, the contract splits the held money half and half."}{" "}
+                    The arbiter can only split this held amount between you and the seller. Software
+                    never decides a dispute.
+                  </div>
+                  <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("fund", () => fundEscrow(escrow, payAsset, payAmount, buyerName.trim()))}>
+                    {busy === "fund" ? <span className="spinner" aria-hidden="true" /> : null}
+                    {busy === "fund" ? "Funding the escrow" : `Fund the escrow with ${payAmount} ${payAsset}`}
+                  </button>
+                  {escrow.mode === "testnet" ? (
+                    <WalletPanel escrow={escrow} action="fund" buyerName={buyerName.trim()} update={update} />
+                  ) : null}
+                </>
+              ) : null}
+              {escrow.status === "funded" ? (
+                <div className="waiting">
+                  <div className="big" aria-hidden="true">✓</div>
+                  <p><strong>Your money is held safely.</strong></p>
+                  <p>{escrow.sellerName} can see it and will ship. Nothing releases until you confirm delivery.</p>
+                </div>
+              ) : null}
+              {escrow.status === "shipped" ? (
+                <>
+                  <p className="role-intro">
+                    {escrow.sellerName} marked your item shipped. When the parcel is in your hands and it is what you
+                    ordered, confirm delivery and her money becomes claimable.
+                  </p>
+                  {escrow.mode !== "testnet" || escrow.chain.buyerSecret ? (
+                    <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("confirm", () => confirmEscrow(escrow))}>
+                      {busy === "confirm" ? <span className="spinner" aria-hidden="true" /> : null}
+                      {busy === "confirm" ? "Confirming delivery" : "I received it. Release the money"}
+                    </button>
+                  ) : null}
+                  {escrow.mode === "testnet" && !escrow.chain.buyerSecret ? (
+                    <WalletPanel escrow={escrow} action="confirm" buyerName="" update={update} />
+                  ) : null}
+                </>
+              ) : null}
+              {escrow.status === "claimable" ? (
+                <div className="waiting">
+                  <div className="big" aria-hidden="true">✓</div>
+                  <p><strong>Delivery confirmed.</strong></p>
+                  <p>The money is ready for {escrow.sellerName} to claim from her seller view.</p>
+                </div>
+              ) : null}
+              {escrow.status === "claimed" ? (
+                <div className="waiting">
+                  <div className="big" aria-hidden="true">✓</div>
+                  <p><strong>Sale complete.</strong></p>
+                  <p>{escrow.sellerName} claimed the payout. Enjoy your purchase.</p>
+                </div>
+              ) : null}
+              {escrow.status === "disputed" ? (
+                <div className="waiting">
+                  <p><strong>Your dispute is with the arbiter.</strong></p>
+                  <p>The money stays locked while the evidence is reviewed. Open the arbiter view to see the decision step.</p>
+                </div>
+              ) : null}
+              {escrow.status === "refunded" ? (
+                <div className="waiting">
+                  <div className="big" aria-hidden="true">✓</div>
+                  <p><strong>You were refunded.</strong></p>
+                  <p>The arbiter sent {escrow.amount} {escrow.settlementAsset} back to you.</p>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {role === "seller" ? (
+            <>
+              <h2>Seller view</h2>
+              {escrow.status === "created" ? (
+                <>
+                  <p className="role-intro">
+                    Share the buyer link in your chat. Anyone who opens it can fund the sale, on any device. Ship only
+                    after this page shows the money held. That is the whole point of Caparra.
+                  </p>
+                  <SharePanel link={saleLink(escrow, "buyer")} escrow={escrow} />
+                  <div className="waiting"><p>Waiting for a buyer to fund the escrow. The link works on any device.</p></div>
+                </>
+              ) : null}
+              {escrow.status === "funded" ? (
+                <>
+                  <p className="role-intro">
+                    The buyer funded the escrow. {escrow.amount} {escrow.settlementAsset} is set aside for you and
+                    releases when she confirms delivery. Ship now, then mark it here so she knows it is coming.
+                  </p>
+                  <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("ship", () => shipEscrow(escrow))}>
+                    {busy === "ship" ? <span className="spinner" aria-hidden="true" /> : null}
+                    {busy === "ship" ? "Marking as shipped" : "I have shipped the item"}
+                  </button>
+                </>
+              ) : null}
+              {escrow.status === "shipped" ? (
+                <div className="waiting">
+                  <p><strong>Shipped.</strong></p>
+                  <p>Your money releases as soon as the buyer confirms the parcel arrived.</p>
+                </div>
+              ) : null}
+              {escrow.status === "claimable" ? (
+                <>
+                  <p className="role-intro">
+                    Delivery is confirmed and the contract has released your money. You never needed a wallet to make
+                    this sale. Claiming secures the wallet the link created for you.
+                  </p>
+                  <button type="button" className="btn btn-gold btn-block" disabled={busy !== ""} onClick={() => run("claim", () => claimEscrow(escrow))}>
+                    {busy === "claim" ? <span className="spinner" aria-hidden="true" /> : null}
+                    {busy === "claim" ? "Securing your wallet" : `Claim ${escrow.mode === "testnet" ? sellerNet(escrow.amount) : escrow.amount} ${escrow.settlementAsset}`}
+                  </button>
+                  <p className="role-intro role-intro-spaced">
+                    {escrow.mode === "testnet"
+                      ? "On testnet the payout already landed in that wallet when the buyer confirmed. The claim step reads the balance back from Horizon so you can see it."
+                      : "In simulation the wallet and the payment are pretend and labelled as simulated."}
+                  </p>
+                </>
+              ) : null}
+              {escrow.status === "claimed" ? (
+                <>
+                  <div className="waiting">
+                    <div className="big" aria-hidden="true">✓</div>
+                    <p><strong>You have been paid.</strong></p>
+                    <p>{escrow.mode === "testnet" ? sellerNet(escrow.amount) : escrow.amount} {escrow.settlementAsset} landed in the wallet created from your claim link.</p>
+                  </div>
+                  {escrow.chain.sellerAddress ? (
+                    <div className="address-box">
+                      <span className="k">Your new wallet address</span>
+                      {escrow.mode === "testnet" ? (
+                        <a href={`${config.explorerAccountBase}${escrow.chain.sellerAddress}`} target="_blank" rel="noreferrer">{escrow.chain.sellerAddress}</a>
+                      ) : (
+                        <span>{escrow.chain.sellerAddress} (simulated)</span>
+                      )}
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+              {escrow.status === "disputed" ? (
+                <div className="waiting">
+                  <p><strong>A dispute is open.</strong></p>
+                  <p>The money stays locked while the arbiter reviews. Keep your delivery evidence ready.</p>
+                </div>
+              ) : null}
+              {escrow.status === "refunded" ? (
+                <div className="waiting">
+                  <p><strong>This sale was refunded.</strong></p>
+                  <p>The arbiter sent the held money back to the buyer.</p>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {role === "arbiter" ? (
+            <>
+              <h2>Arbiter view</h2>
+              {escrow.status === "disputed" ? (
+                <>
+                  <p className="role-intro">
+                    A dispute was opened by the {escrow.disputeBy ?? "buyer"}. The held money cannot move until you
+                    decide, within 30 days. If the arbiter stays silent past that, the contract splits the money
+                    half and half automatically, so a dispute can never freeze funds forever. In this demo the
+                    arbiter key was generated on the seller device, so the demo proves the contract bounds, not
+                    arbiter independence. In production the arbiter is a named, accountable person or panel
+                    signing from their own device, and that trust is stated openly.
+                  </p>
+                  <div className="notice-box">
+                    <strong>Reason given:</strong> {escrow.disputeReason || "No reason was recorded."}
+                  </div>
+                  <div className="breakdown breakdown-flat">
+                    <div className="row"><span>Item</span><span>{escrow.item}</span></div>
+                    <div className="row"><span>Seller</span><span>{escrow.sellerName}{escrow.sellerCity ? `, ${escrow.sellerCity}` : ""}</span></div>
+                    <div className="row"><span>Held amount</span><span>{escrow.amount} {escrow.settlementAsset}</span></div>
+                  </div>
+                  <div className="action-stack">
+                    <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("release", () => resolveEscrow(escrow, "release"))}>
+                      {busy === "release" ? <span className="spinner" aria-hidden="true" /> : null}
+                      {busy === "release" ? "Releasing to the seller" : "Release to the seller"}
+                    </button>
+                    <button type="button" className="btn btn-danger btn-block" disabled={busy !== ""} onClick={() => run("refund", () => resolveEscrow(escrow, "refund"))}>
+                      {busy === "refund" ? <span className="spinner" aria-hidden="true" /> : null}
+                      {busy === "refund" ? "Refunding the buyer" : "Refund the buyer"}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="waiting">
+                  <p><strong>No dispute on this sale.</strong></p>
+                  <p>
+                    The arbiter only steps in when the buyer or seller opens a dispute after funding. Until then the
+                    money follows the normal path: fund, ship, confirm, claim.
+                  </p>
+                </div>
+              )}
+            </>
+          ) : null}
+
+          {(escrow.status === "resolved" || escrow.status === "cancelled") && role !== "arbiter" ? (
+            <div className="waiting">
+              <p><strong>{escrow.status === "resolved" ? "The arbiter has decided." : "This sale was cancelled."}</strong></p>
+              <p>{escrow.status === "resolved" ? "The contract paid out exactly as the arbiter ruled. The timeline and the explorer carry the proof." : "The link was cancelled before funding. No money moved."}</p>
+            </div>
+          ) : null}
+
+          {(role === "buyer" || role === "seller") && (escrow.status === "funded" || escrow.status === "shipped") ? (
+            <div className="panel-divider">
+              {!showDispute ? (
+                <button type="button" className="btn btn-danger btn-block" onClick={() => setShowDispute(true)}>
+                  Something is wrong. Open a dispute
+                </button>
+              ) : (
+                <>
+                  <div className="field">
+                    <label htmlFor="disputeCategory">Dispute category</label>
+                    <select id="disputeCategory" value={disputeCategory} onChange={(e) => setDisputeCategory(e.target.value)}>
+                      <option>Item never arrived</option>
+                      <option>Item does not match the description</option>
+                      <option>Item arrived damaged</option>
+                      <option>Buyer will not confirm delivery</option>
+                      <option>Wrong amount or asset</option>
+                      <option>Something else</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="disputeReason">What happened?</label>
+                    <textarea
+                      id="disputeReason"
+                      value={disputeReason}
+                      onChange={(e) => setDisputeReason(e.target.value)}
+                      placeholder={role === "buyer" ? "The parcel never arrived, or the item is not what was described." : "The buyer received the item but will not confirm delivery."}
+                      aria-describedby="disputeHint"
+                    />
+                    <p className="hint" id="disputeHint">The arbiter reads this with the deal timeline and the evidence in Resolve. The money stays locked until a decision is made, and if the arbiter does not decide within 30 days the contract splits it half and half with no fee.</p>
+                  </div>
+                  <div className="action-stack">
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-block"
+                      disabled={busy !== "" || disputeReason.trim().length < 8}
+                      onClick={() => run("dispute", () => disputeEscrow(escrow, role, disputeReason.trim(), disputeCategory))}
+                    >
+                      {busy === "dispute" ? <span className="spinner" aria-hidden="true" /> : null}
+                      {busy === "dispute" ? "Opening the dispute" : "Open the dispute"}
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-block" onClick={() => setShowDispute(false)}>
+                      Keep the sale going
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
+        </div>
+
+        {escrow.status === "disputed" || escrow.status === "resolved" || (escrow.evidence ?? []).length > 0 ? (
+          <ResolveCentre escrow={escrow} role={role} onUpdate={update} />
+        ) : null}
+        <Observatory escrow={escrow} />
+        <SignalPanel escrow={escrow} />
+        <DealPassport escrow={escrow} verificationLink={passportLink(escrow)} />
+        <Timeline escrow={escrow} />
+      </div>
+    </main>
+  );
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main className="page" id="main" tabIndex={-1}>
+        <div className="narrow">
+          <div className="card empty">
+            <div className="empty-medallion" aria-hidden="true">C</div>
+            <h2>This page hit a snag</h2>
+            <p>Your sales are saved in this browser and on chain where testnet was used. Reload the page to pick up where you left off.</p>
+            <div className="action-stack empty-actions">
+              <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Reload the page</button>
+              <a className="btn btn-ghost" href="#/">Back to the home page</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(() => parseRoute());
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
+  );
+
+  const applyTheme = useCallback((next: Theme, persist: boolean) => {
+    const root = document.documentElement;
+    root.classList.add("theming");
+    root.setAttribute("data-theme", next);
+    root.style.colorScheme = next;
+    root.style.backgroundColor = next === "dark" ? "#080a10" : "#faf6ee";
+    document.getElementById("theme-color")?.setAttribute("content", next === "dark" ? "#080a10" : "#faf6ee");
+    if (persist) {
+      try {
+        window.localStorage.setItem("caparra-theme", next);
+      } catch {
+        // Storage can be unavailable in some webviews. The toggle still works for this visit.
+      }
+    }
+    setTheme(next);
+    window.setTimeout(() => root.classList.remove("theming"), 380);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    applyTheme(theme === "light" ? "dark" : "light", true);
+  }, [applyTheme, theme]);
+
+  // Until the person picks a theme, follow the device preference live.
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (event: MediaQueryListEvent) => {
+      let saved: string | null = null;
+      try {
+        saved = window.localStorage.getItem("caparra-theme");
+      } catch {
+        saved = null;
+      }
+      if (saved !== "light" && saved !== "dark") applyTheme(event.matches ? "dark" : "light", false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [applyTheme]);
+  const [escrows, setEscrows] = useState<Escrow[]>(() => loadEscrows());
+  const [judgeBusy, setJudgeBusy] = useState(false);
+  const [judgeError, setJudgeError] = useState("");
+  const [remoteState, setRemoteState] = useState<{ key: string; status: "loading" | "error"; message?: string } | null>(null);
+
+  useEffect(() => {
+    const onHash = () => {
+      setRoute(parseRoute());
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    saveEscrows(escrows);
+  }, [escrows]);
+
+  const firstRoute = useRef(true);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    document.getElementById("main")?.focus({ preventScroll: true });
+  }, [route]);
+
+  // Shared testnet link on a fresh device: read the sale from chain once.
+  useEffect(() => {
+    if ((route.name !== "escrow" && route.name !== "passport") || route.contractEscrowId === undefined || !route.id) return;
+    if (escrows.some((e) => e.id === route.id)) return;
+    const key = `${route.id}:${route.contractEscrowId}`;
+    if (remoteState?.key === key) return;
+    setRemoteState({ key, status: "loading" });
+    readRemoteEscrow(route.contractEscrowId, route.metadata)
+      .then((remote) => upsert({ ...remote, id: route.id as string }))
+      .catch((err) =>
+        setRemoteState({
+          key,
+          status: "error",
+          message: err instanceof Error ? err.message : "The sale could not be read from chain.",
+        }),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, escrows]);
+
+  const upsert = useCallback((escrow: Escrow) => {
+    setEscrows((prev) => {
+      const rest = prev.filter((e) => e.id !== escrow.id);
+      return [escrow, ...rest];
+    });
+  }, []);
+
+  async function judgeDemo(mode: ChainMode) {
+    setJudgeBusy(true);
+    setJudgeError("");
+    try {
+      const escrow = await createEscrow(
+        {
+          item: "Handmade woven tote bag",
+          description: "Handwoven tote with leather handles, made in Jakarta and sold through a TikTok shop. Delivery by courier, usually two to three days.",
+          amount: mode === "testnet" ? 25 : 45,
+          settlementAsset: mode === "testnet" ? "XLM" : "USDC",
+          sellerName: "Maya Prasetyo",
+          sellerCity: "Jakarta",
+          sellerContact: "TikTok shop chat where you agreed the sale",
+          terms: {
+            shipDays: 7,
+            confirmDays: 3,
+            disputePolicy:
+              "A named arbiter reviews both sides and decides inside 30 days. If the arbiter stays silent, the contract splits the held money half and half.",
+          },
+        },
+        mode,
+      );
+      track("escrow_created", mode, escrow.settlementAsset);
+      upsert(escrow);
+      go(escrowPath(escrow, "buyer"));
+    } catch (err) {
+      setJudgeError(err instanceof Error ? err.message : "The demo sale could not be created. Try simulation mode, or try testnet again in a few seconds.");
+    } finally {
+      setJudgeBusy(false);
+    }
+  }
+
+
+  function remoteBody(id: string, contractEscrowId: number) {
+    const key = `${id}:${contractEscrowId}`;
+    return (
+      <main className="page" id="main" tabIndex={-1}>
+        <div className="narrow">
+          <div className="card empty">
+            {remoteState?.key === key && remoteState.status === "error" ? (
+              <>
+                <h2>That deal could not be read from chain</h2>
+                <p>{remoteState.message}</p>
+                <div className="action-stack empty-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+                    Try reading it again
+                  </button>
+                  <a className="btn btn-ghost" href="#/">Run the guided demo</a>
+                </div>
+              </>
+            ) : (
+              <div role="status" aria-live="polite">
+                <h2>Reading this deal from the contract</h2>
+                <p>
+                  <span className="spinner" aria-hidden="true" /> This device has no local copy, so
+                  the terms and state are being read straight from Stellar testnet.
+                </p>
+                <div className="skeleton" aria-hidden="true">
+                  <div className="skeleton-bar short" />
+                  <div className="skeleton-bar mid" />
+                  <div className="skeleton-bar tall" />
+                  <div className="skeleton-bar" />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  function notOnDeviceBody() {
+    return (
+      <main className="page" id="main" tabIndex={-1}>
+        <div className="narrow">
+          <div className="card empty">
+            <h2>This deal link is not on this device</h2>
+            <p>
+              Simulation deals live in the browser that created them. Testnet links carry the
+              contract escrow id and open on any device. Create a fresh deal here and the full loop
+              works end to end.
+            </p>
+            <div className="action-stack empty-actions">
+              <a className="btn btn-primary" href="#/create">Create a protected deal</a>
+              <a className="btn btn-ghost" href="#/">Run the guided demo</a>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  function pageBody(page: PageName) {
+    switch (page) {
+      case "how": return <HowItWorks />;
+      case "buyers": return <ForBuyers />;
+      case "sellers": return <ForSellers />;
+      case "developers": return <Developers />;
+      case "security": return <SecurityPage />;
+      case "assets": return <AssetsPage />;
+      case "faq": return <FaqPage />;
+      case "terms": return <TermsPage />;
+      case "privacy": return <PrivacyPage />;
+      case "contact": return <ContactPage />;
+      case "overview": return <Overview escrows={escrows} />;
+      case "received": return <ReceivedDeals escrows={escrows} />;
+      case "disputes": return <DisputesPage escrows={escrows} />;
+      case "signal": return <SignalPage escrows={escrows} />;
+      case "dev": return <DeveloperHub />;
+      case "notifications": return <Notifications escrows={escrows} />;
+      case "milestones": return <MilestonesPage escrows={escrows} />;
+      case "agents": return <AgentCentre />;
+      case "notices": return <NoticesPage />;
+      case "settings":
+        return (
+          <SettingsPage
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            onClearLocal={() => setEscrows([])}
+          />
+        );
+    }
+  }
+
+  let body: React.ReactNode;
+  if (route.name === "create") {
+    body = <CreateSale onCreate={upsert} />;
+  } else if (route.name === "sales") {
+    body = <MyTransactions escrows={escrows} />;
+  } else if (route.name === "passport" && !route.id) {
+    body = <PassportIndex escrows={escrows} />;
+  } else if (route.name === "passport") {
+    const escrow = escrows.find((e) => e.id === route.id);
+    if (escrow) {
+      body = (
+        <main className="page" id="main" tabIndex={-1}>
+          <div className="narrow">
+            <DealPassport escrow={escrow} verificationLink={passportLink(escrow)} />
+            <Observatory escrow={escrow} />
+            <SignalPanel escrow={escrow} />
+            <div className="action-stack">
+              <a className="btn btn-primary btn-block" href={`#${escrowPath(escrow, "buyer")}`}>
+                Open the buyer view
+              </a>
+              <a className="btn btn-ghost btn-block" href={`#${escrowPath(escrow, "seller")}`}>
+                Open the seller view
+              </a>
+            </div>
+          </div>
+        </main>
+      );
+    } else if (route.contractEscrowId !== undefined) {
+      body = remoteBody(route.id ?? "", route.contractEscrowId);
+    } else {
+      body = notOnDeviceBody();
+    }
+  } else if (route.name === "page") {
+    body = pageBody(route.page);
+  } else if (route.name === "escrow") {
+    const escrow = escrows.find((e) => e.id === route.id);
+    if (escrow) {
+      body = <EscrowPage escrow={escrow} role={route.role} update={upsert} />;
+    } else if (route.contractEscrowId !== undefined) {
+      body = remoteBody(route.id, route.contractEscrowId);
+    } else {
+      body = notOnDeviceBody();
+    }
+  } else {
+    body = <Landing onJudgeDemo={judgeDemo} judgeBusy={judgeBusy} judgeError={judgeError} />;
+  }
+
+  return (
+    <ErrorBoundary>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to the main content
+      </a>
+      <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
+      {body}
+      <SiteFooter />
+    </ErrorBoundary>
+  );
+}

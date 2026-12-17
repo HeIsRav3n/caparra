@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Caparra. Trust that travels with every transaction. Create a protected transaction, share one link, and let Stellar secure the settlement. Testnet and labelled simulation in this build." />
+    <meta name="theme-color" id="theme-color" content="#080a10" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Defence in depth for a page that holds testnet demo keys in local
+         storage: only same origin scripts, and network calls only to the
+         Stellar testnet services the app actually uses. A hosted deploy
+         should also send these as real headers plus frame-ancestors. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <script src="/theme.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo-dark.svg" />
+    <title>Caparra. Trust that travels with every transaction.</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
