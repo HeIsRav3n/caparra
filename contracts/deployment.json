@@ -1,0 +1,14 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "contractId": "CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ",
+  "wasmHash": "aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b",
+  "wasmSizeBytes": 16863,
+  "uploadTxHash": "fc1321224e5ff195888e6426c327bed6fc6ab29c209b163735a3d77319e1d662",
+  "deployTxHash": "bf11e830fc4da5402648562e0b002563f7f5272f35ffd774697653dcbb8a3c55",
+  "deployerPublicKey": "GDQKAEBM5HKOS4CR6EHEDAT266DSFIQCW4TG32HYGEN7WBTGNS3ZCKQ5",
+  "deployedAt": "2026-12-17T16:00:05.632Z",
+  "explorerContract": "https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ",
+  "explorerDeployTx": "https://stellar.expert/explorer/testnet/tx/bf11e830fc4da5402648562e0b002563f7f5272f35ffd774697653dcbb8a3c55"
+}
