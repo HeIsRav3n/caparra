@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caparra · Direction B · Dark Vault</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{overflow-x:hidden;max-width:100%}.hero>*,.proof>*{min-width:0}.eyebrow{max-width:100%;flex-wrap:wrap}h1,p{overflow-wrap:break-word}
+body{font-family:ui-sans-system,-apple-system,"Segoe UI",Roboto,sans-serif;background:#060f0c;color:#eef3ee;line-height:1.55;background-image:radial-gradient(900px 500px at 85% -10%,rgba(201,138,18,.22),transparent 60%),radial-gradient(800px 520px at -10% 30%,rgba(24,110,80,.35),transparent 60%)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.logo{display:flex;align-items:center;gap:11px;font-size:25px;font-weight:800;letter-spacing:-.02em}
+.mark{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(233,196,106,.65);display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#173d2f,#081711);box-shadow:0 0 0 5px rgba(233,196,106,.08),0 16px 34px rgba(0,0,0,.5)}
+nav{margin-left:auto;display:flex;gap:26px;align-items:center;font-weight:600;font-size:15px}
+nav a{color:#c9d6cc;text-decoration:none}
+.btn{background:linear-gradient(180deg,#f0cd78,#c98a12);color:#241703;border:0;border-radius:999px;padding:14px 26px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 16px 36px rgba(201,138,18,.35)}
+.btn.ghost{background:rgba(255,255,255,.05);color:#eef3ee;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+.label{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;padding:26px 0 0}
+.hero{display:grid;gap:46px;padding:54px 0 40px}
+.eyebrow{display:inline-flex;gap:9px;align-items:center;border:1px solid rgba(233,196,106,.4);color:#f0cd78;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;background:rgba(201,138,18,.08)}
+.dot{width:8px;height:8px;border-radius:50%;background:#e9c46a;box-shadow:0 0 12px #e9c46a}
+h1{font-size:clamp(42px,7vw,74px);line-height:1.03;letter-spacing:-.03em;font-weight:800;margin:24px 0 20px}
+h1 em{font-style:normal;background:linear-gradient(90deg,#f0cd78,#c98a12);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:19px;color:#b9c8bc;max-width:560px}
+.cta{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 18px}
+.note{color:#8fa295;font-size:15px;max-width:540px}
+.vault{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(233,196,106,.28);border-radius:28px;padding:28px;box-shadow:0 40px 80px rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.ring{width:132px;height:132px;margin:4px auto 20px;border-radius:50%;border:2px solid rgba(233,196,106,.55);display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 42%,#123528,#07150f 72%)}
+.ring:before{content:"";position:absolute;inset:11px;border-radius:50%;border:1.5px dashed rgba(233,196,106,.5)}
+.ring .amt{text-align:center}.ring .amt b{font-size:31px;display:block;font-variant-numeric:tabular-nums}
+.ring .amt span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#e9c46a;font-weight:800}
+.salehead{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.salehead h3{font-size:21px}.amount{font-size:24px;font-weight:800;color:#f0cd78;font-variant-numeric:tabular-nums}
+.sub{color:#93a698;font-size:14px;margin:4px 0 18px}
+.hash{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#9fd8b8;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 13px;word-break:break-all;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:13px;font-weight:700;color:#c9d6cc}
+.step i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 7px;border-radius:50%;background:rgba(255,255,255,.07);color:#93a698;font-style:normal;border:1px solid rgba(255,255,255,.14)}
+.step.done i{background:#1d6b4d;color:#fff;border-color:#1d6b4d}
+.step.now i{background:#c98a12;color:#241703;border-color:#e9c46a;box-shadow:0 0 0 6px rgba(201,138,18,.18),0 0 24px rgba(201,138,18,.5)}
+.track{height:6px;background:rgba(255,255,255,.1);border-radius:99px;margin:16px 0 6px;overflow:hidden}
+.track b{display:block;height:100%;width:50%;background:linear-gradient(90deg,#2ea36f,#e9c46a);border-radius:99px}
+.proof{display:grid;gap:14px;padding:26px 0 60px}
+.proof div{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:20px;background:rgba(255,255,255,.03)}
+.proof b{font-size:24px;display:block;margin-bottom:6px}
+.proof p{color:#a7b8ab;font-size:15px}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr;align-items:center;padding-top:72px}.proof{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){nav a{display:none}h1{font-size:43px}.vault{padding:22px 18px}}
+@media(prefers-reduced-motion:no-preference){.vault{animation:rise .8s ease both}.ring{animation:turn 26s linear infinite}
+.ring .amt{animation:turn 26s linear infinite reverse}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes turn{to{transform:rotate(360deg)}}}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div class="logo"><span class="mark"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="M10 18c-2.4-2.4-2.4-6 0-8.4C12 7.2 16 7.2 18.4 9.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M18 10c2.4 2.4 2.4 6 0 8.4C16 20.8 12 20.8 9.6 18.4" stroke="#e9c46a" stroke-width="2.4" stroke-linecap="round"/></svg></span>Caparra</div>
+  <nav><a href="#">How it works</a><a href="#">Proof</a><a href="#">My sales</a><button class="btn">Create link</button></nav>
+</header>
+<p class="label">Direction B · Dark Vault</p>
+<section class="hero">
+  <div>
+    <span class="eyebrow"><span class="dot"></span>For sellers on Instagram, WhatsApp, TikTok and Marketplace</span>
+    <h1>She will not pay before delivery. You will not ship before payment. <em>Caparra holds the money between you.</em></h1>
+    <p class="lede">Send one link in the chat where you already sell, in Lagos, Jakarta, Ohio or anywhere else. Anyone with the link can fund it, you ship with confidence, and the money releases the moment the buyer confirms the parcel arrived. No app to install and no wallet needed to start, for either of you.</p>
+    <div class="cta"><button class="btn">Create a sale link</button><button class="btn ghost">Try the guided demo</button></div>
+    <p class="note">The deposit that seals the deal, held by code until it lands. Any country, any asset, no app, no wallet, release proven by hash.</p>
+  </div>
+  <div class="vault">
+    <div class="ring"><div class="amt"><span>Held safely</span><b>$45.00</b></div></div>
+    <div class="salehead"><h3>Hand woven tote</h3><div class="amount">Funded</div></div>
+    <p class="sub">Buyer funded the link · Contract holds the money · Seller ships next</p>
+    <div class="steps">
+      <div class="step done"><i>✓</i>Fund</div>
+      <div class="step now"><i>2</i>Ship</div>
+      <div class="step"><i>3</i>Confirm</div>
+      <div class="step"><i>4</i>Claim</div>
+    </div>
+    <div class="track"><b></b></div>
+    <div class="hash">Release proof hash · a65866d3…dc43c · Check it on the explorer in a minute</div>
+  </div>
+</section>
+<section class="proof">
+  <div><b>Any asset</b><p>The buyer pays with what they hold. The contract settles the exact amount the seller priced.</p></div>
+  <div><b>No wallet</b><p>The seller claims with a link. No account, no seed phrase, no app standing in the way.</p></div>
+  <div><b>Proven release</b><p>Every fund, ship, confirm and claim leaves a hash anyone can check in a minute.</p></div>
+</section>
+</div></body></html>
