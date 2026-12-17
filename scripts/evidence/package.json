@@ -1,0 +1,1 @@
+{"dependencies":{"@stellar/stellar-sdk":"^17.5.0"},"description":"Caparra testnet evidence runner: full escrow loop, dispute, expiry refund, path payment, sponsored no-wallet seller onboarding.","engines":{"node":">=20"},"name":"caparra-evidence","private":true,"scripts":{"evidence":"node run.mjs"},"type":"module","version":"0.1.0"}

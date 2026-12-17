@@ -1,0 +1,14 @@
+{
+  "description": "Open escrow infrastructure on Stellar. Trust that travels with every transaction.",
+  "name": "caparra",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web run build",
+    "evidence": "npm --prefix scripts/evidence install && node scripts/evidence/run.mjs",
+    "start": "npm --prefix web install && npm --prefix web run dev",
+    "test:contract": "cd contracts/escrow && cargo test",
+    "test:connect": "npm --prefix web run test:connect",
+    "test:mcp": "npm --prefix mcp test"
+  },
+  "version": "0.1.0"
+}

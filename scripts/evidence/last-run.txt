@@ -1,0 +1,233 @@
+Caparra evidence run — Stellar TESTNET
+contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+contract explorer: https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+native XLM SAC (settlement asset for A-D, F): CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+
+Fresh accounts via friendbot:
+  funded buyer: GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354
+  funded seller: GDU5WR4ZV475SDAWO5TBFL7G6INFKVSLIXEYLELPXXYAFH5CFKMIN5IX
+  funded arbiter: GCMXG3PF6YPLW5MKG7F6K7B7IKOU4C6GW74RLD33W3TQE5UNMWU4ULXE
+  funded platform: GA7APIKUSMWVQKY3LVU4H7A2GQGKO3PVWFABFR5SRVSDW25ZOT5FN4MA
+  funded stranger: GCRBGWTKLK6GUAOZ6NPYQD3LHW6F5ICE2FDX4J54ZJXRNI5V6VIKGAIV
+
+[A] Open funding: seller creates link naming no buyer -> fresh account funds -> ship -> confirm -> release (5 XLM, 1% fee)
+  funded open-link buyer (fresh, named nowhere at creation): GA4EMHLUXYVEDKLZJJ4XUFQSQU4PIMSHPJJJVF6MUANWTT2FO4L3E7SO
+  create escrow (A: Ankara sneakers, size 43)
+    tx: 957200be2fe8c14fdcf2e12b830f4ce42ff926cb8c8b55044c2cf7adc51c03ea
+    https://stellar.expert/explorer/testnet/tx/957200be2fe8c14fdcf2e12b830f4ce42ff926cb8c8b55044c2cf7adc51c03ea
+    escrow id: 0
+    escrow 0 state: Created (amount 50000000, fee_bps 100, buyer none (open link, unfunded))
+  A fund (open link: buyer named nowhere at creation)
+    tx: 041ec6f82f7c5d42308e5b95c706f5d8517e12429aba65bfc17e9dde2e9d7f63
+    https://stellar.expert/explorer/testnet/tx/041ec6f82f7c5d42308e5b95c706f5d8517e12429aba65bfc17e9dde2e9d7f63
+    escrow 0 state: Funded (amount 50000000, fee_bps 100, buyer GA4EMHLUXYVEDKLZJJ4XUFQSQU4PIMSHPJJJVF6MUANWTT2FO4L3E7SO)
+  A mark_shipped (seller)
+    tx: eb1da7fd14dfac437f2cc0fc5670da9df59c46ec6085432df5f9c61d270fd286
+    https://stellar.expert/explorer/testnet/tx/eb1da7fd14dfac437f2cc0fc5670da9df59c46ec6085432df5f9c61d270fd286
+  A confirm_release (open-link buyer)
+    tx: 8c7b9775e0c3db6200f9561ea5766fe1d3c9ba23eb649150ae685bf973c02835
+    https://stellar.expert/explorer/testnet/tx/8c7b9775e0c3db6200f9561ea5766fe1d3c9ba23eb649150ae685bf973c02835  (seller +4.95 XLM, platform fee +0.05 XLM)
+    asserted A seller payout: +49500000 stroops exactly
+    asserted A platform fee: +500000 stroops exactly
+    escrow 0 state: Released (amount 50000000, fee_bps 100, buyer GA4EMHLUXYVEDKLZJJ4XUFQSQU4PIMSHPJJJVF6MUANWTT2FO4L3E7SO)
+
+[B] Dispute: create -> fund -> dispute -> arbiter resolve 70% seller / 30% buyer
+  create escrow (B: Phone case, buyer says wrong colour)
+    tx: 86307930179d7f7a3becf8ff00c7d4e7b37d94f68b08142f1f8f3bc300b08373
+    https://stellar.expert/explorer/testnet/tx/86307930179d7f7a3becf8ff00c7d4e7b37d94f68b08142f1f8f3bc300b08373
+    escrow id: 1
+  B fund (buyer)
+    tx: 019548265e433464e21846968659c09701c1c21c94be48e4d8be250ab50aa563
+    https://stellar.expert/explorer/testnet/tx/019548265e433464e21846968659c09701c1c21c94be48e4d8be250ab50aa563
+  B dispute (buyer)
+    tx: e7b15b2c2856f3c1ff2179cbe8bf8fadaa160f851714f43ad83e6f004788b368
+    https://stellar.expert/explorer/testnet/tx/e7b15b2c2856f3c1ff2179cbe8bf8fadaa160f851714f43ad83e6f004788b368
+    escrow 1 state: Disputed (amount 50000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+  B resolve (arbiter, seller_bps=7000)
+    tx: 77caa5d3254074383c876e3e961429929df387a4957758c3b646a37bcfa20249
+    https://stellar.expert/explorer/testnet/tx/77caa5d3254074383c876e3e961429929df387a4957758c3b646a37bcfa20249  (seller +3.5 XLM, buyer refund +1.5 XLM, no fee on disputes)
+    asserted B seller split: +35000000 stroops exactly
+    asserted B buyer split: +15000000 stroops exactly
+    escrow 1 state: Resolved (amount 50000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+
+[C] Expiry refund + [D] auto-release (short deadlines, waits overlap)
+  create escrow (C: Seller never ships)
+    tx: ef75aeed0ffaf8f846cad2b9fd763e1d8112e0dad731e3acc198e79696beed7b
+    https://stellar.expert/explorer/testnet/tx/ef75aeed0ffaf8f846cad2b9fd763e1d8112e0dad731e3acc198e79696beed7b
+    escrow id: 2
+  C fund (buyer)
+    tx: af45f65e7ab0e234f2ec6958de690c1d2813a4a1f946130c5dadfc71f789dedf
+    https://stellar.expert/explorer/testnet/tx/af45f65e7ab0e234f2ec6958de690c1d2813a4a1f946130c5dadfc71f789dedf
+  create escrow (D: Buyer never confirms)
+    tx: 62397a46bf9f033cedf5edd36850f3521bd9e16988e9a4ea353247bcd1b66cde
+    https://stellar.expert/explorer/testnet/tx/62397a46bf9f033cedf5edd36850f3521bd9e16988e9a4ea353247bcd1b66cde
+    escrow id: 3
+  D fund (buyer)
+    tx: 71624b81b2aa5ad2a12cb931ff9b6a57905e182c856ae712557d897b5f2bd818
+    https://stellar.expert/explorer/testnet/tx/71624b81b2aa5ad2a12cb931ff9b6a57905e182c856ae712557d897b5f2bd818
+  D mark_shipped (seller, 20s confirm window)
+    tx: 7742715ecc291555c2fd6185ce6a2b185df83b0a2b08b36d164f049a85bd8b4c
+    https://stellar.expert/explorer/testnet/tx/7742715ecc291555c2fd6185ce6a2b185df83b0a2b08b36d164f049a85bd8b4c
+  waiting 22s for ship deadline + confirm window to pass...
+  C refund_expired (permissionless trigger by stranger)
+    tx: 6b376e18cf6368ef8a9efb05adc17eb99691c78e4129af67d7aff920bbd06e21
+    https://stellar.expert/explorer/testnet/tx/6b376e18cf6368ef8a9efb05adc17eb99691c78e4129af67d7aff920bbd06e21  (buyer refunded full 5 XLM)
+    asserted C buyer refund: +50000000 stroops exactly
+    escrow 2 state: Refunded (amount 50000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+  D auto_release (permissionless trigger by stranger)
+    tx: c3934689eb77fbc8a0e3138b47d542cd7985d9addaba25fbc8626c332958134c
+    https://stellar.expert/explorer/testnet/tx/c3934689eb77fbc8a0e3138b47d542cd7985d9addaba25fbc8626c332958134c  (seller paid after window, minus 1% fee)
+    asserted D seller payout: +49500000 stroops exactly
+    asserted D platform fee: +500000 stroops exactly
+    escrow 3 state: Released (amount 50000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+
+[E] Any-asset: buyer pays PAY, escrow settles in SETL (path payment strict receive)
+  Testnet has no guaranteed canonical-USDC DEX liquidity, so SETL is a
+  platform-issued stand-in for a settlement stablecoin and PAY is the
+  buyer's asset. The mechanism is the production one: a classic
+  PathPaymentStrictReceive on the Stellar DEX, exact amount received.
+  funded market maker: GBIGJD7UMMBFEF7ZACVHWHHNDRQGLKG6CXPBF3DLYCQCDODSJ2N3JGUB
+  E setup: buyer trustlines PAY + SETL
+    tx: 8327a523874f6f255f5ef9e56be71ee99f3c1106af3c4d65bc6557ce4319a679
+    https://stellar.expert/explorer/testnet/tx/8327a523874f6f255f5ef9e56be71ee99f3c1106af3c4d65bc6557ce4319a679
+  E setup: seller trustlines SETL
+    tx: c4c5548a8cb77b9f91c629f0b5d32a6d11743774458bf770d03a85a21154b101
+    https://stellar.expert/explorer/testnet/tx/c4c5548a8cb77b9f91c629f0b5d32a6d11743774458bf770d03a85a21154b101
+  E setup: platform sends XLM float to market maker
+    tx: 677dd8de03191a05c641e74c2b5b6fe4c85d12aa315e51bc3c7604491080e1a3
+    https://stellar.expert/explorer/testnet/tx/677dd8de03191a05c641e74c2b5b6fe4c85d12aa315e51bc3c7604491080e1a3  (1 XLM float to market maker)
+  E setup: market maker trustlines SETL + PAY
+    tx: c3c2d17aed070772c05ed1b4c9c9ac80bb005cf384ee21afccade5177b8bdf57
+    https://stellar.expert/explorer/testnet/tx/c3c2d17aed070772c05ed1b4c9c9ac80bb005cf384ee21afccade5177b8bdf57
+  E setup: issuer issues 100 PAY to buyer, 1000 SETL to market maker
+    tx: 004fb2161934fb21c62c78a893c341022a3c9a83d64f49a1c1576471984d6a0e
+    https://stellar.expert/explorer/testnet/tx/004fb2161934fb21c62c78a893c341022a3c9a83d64f49a1c1576471984d6a0e
+  E setup: market maker offers SETL at 2 PAY per SETL
+    tx: 82b43cab5a8ad7a57dbeb8cc27ba2d1ea0410075f8a242ef4368c5deedfc68fa
+    https://stellar.expert/explorer/testnet/tx/82b43cab5a8ad7a57dbeb8cc27ba2d1ea0410075f8a242ef4368c5deedfc68fa
+  E path payment: buyer pays PAY, receives exactly 25 SETL
+    tx: d80db6c9a992899ddb3861ef80091d474a13ac03e2a8abfdbb87e40e775959d8
+    https://stellar.expert/explorer/testnet/tx/d80db6c9a992899ddb3861ef80091d474a13ac03e2a8abfdbb87e40e775959d8  (expected cost 50 PAY at the quoted offer)
+  E setup: fee recipient (stranger account) trustlines SETL
+    tx: 579742bfeef9969f7a0d68d7665159989c919aaa9e45bf9861d1dc90dc48c267
+    https://stellar.expert/explorer/testnet/tx/579742bfeef9969f7a0d68d7665159989c919aaa9e45bf9861d1dc90dc48c267
+  E setup: deploy SETL Stellar Asset Contract
+    tx: 74f91e6584fb3a993469db2ed04ed8e7e1059b99736c1a6e1c6ac3d3e5686285
+    https://stellar.expert/explorer/testnet/tx/74f91e6584fb3a993469db2ed04ed8e7e1059b99736c1a6e1c6ac3d3e5686285  (SAC CDCFMUI5F5TZFBEZXABKOH7YAFFXBDCJC3HS2V4PZZBLUOBHOGAGXJTJ)
+  create escrow (E: Paid in PAY, settled in SETL)
+    tx: 378363adb16ebb49d9cdaa09ca524d04cab3d2d65996e1c5c9aa35afb2d92ec7
+    https://stellar.expert/explorer/testnet/tx/378363adb16ebb49d9cdaa09ca524d04cab3d2d65996e1c5c9aa35afb2d92ec7
+    escrow id: 4
+  E fund in SETL (buyer)
+    tx: d9217634a9f991c3af4fc9a3ca4832d80ab5cbae0262a00f01d03b49cc4f7bca
+    https://stellar.expert/explorer/testnet/tx/d9217634a9f991c3af4fc9a3ca4832d80ab5cbae0262a00f01d03b49cc4f7bca
+  E mark_shipped (seller)
+    tx: 57ca096799ae5a69fb7065b5319179ffa32c3ffe3adc2b8f5cb0a1ef180b8f01
+    https://stellar.expert/explorer/testnet/tx/57ca096799ae5a69fb7065b5319179ffa32c3ffe3adc2b8f5cb0a1ef180b8f01
+  E confirm_release (buyer)
+    tx: c971005b724d04cdf3d0fe6d72065399b4f53e4ce1459a5af7cfd8fc5801d538
+    https://stellar.expert/explorer/testnet/tx/c971005b724d04cdf3d0fe6d72065399b4f53e4ce1459a5af7cfd8fc5801d538  (seller +24.75 SETL, fee +0.25 SETL)
+    asserted E seller payout (SETL): +247500000 stroops exactly
+    asserted E fee (SETL): +2500000 stroops exactly
+    escrow 4 state: Released (amount 250000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+
+[F] No-wallet seller: sponsored account creation, then paid via escrow
+  Honest mechanism: Soroban cannot create classic claimable balances,
+  so the claim link carries a fresh keypair and the platform sponsors
+  the account reserve. The seller needed no XLM and no prior wallet.
+  new seller account (not yet on-chain): GDBBYFNT2YCFA6FPT6EXCBUSKKSY7N62CVIIYHSZRRYX5R7ILKTKRIIO
+  F sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring
+    tx: 7c64068cc902c3f98bac23e8f21b47e7af6410c87ea7a5e95a8153be5e28e872
+    https://stellar.expert/explorer/testnet/tx/7c64068cc902c3f98bac23e8f21b47e7af6410c87ea7a5e95a8153be5e28e872  (reserve sponsored by platform)
+    sponsored_by: (see explorer), balances: ["0.0000000"]
+  F activation float: platform sends 3 XLM for seller tx fees
+    tx: 268244fde682df4c297454de7af75428cb2987839c7d53580b9fe7509662890e
+    https://stellar.expert/explorer/testnet/tx/268244fde682df4c297454de7af75428cb2987839c7d53580b9fe7509662890e
+  create escrow (F: First sale for a no-wallet seller)
+    tx: 81af0e720e6bb88bf75909985af13d1017c0731ce1921e9f643e1414b149576b
+    https://stellar.expert/explorer/testnet/tx/81af0e720e6bb88bf75909985af13d1017c0731ce1921e9f643e1414b149576b
+    escrow id: 5
+  F fund (buyer)
+    tx: 204bbe83d60c70f0499f1125a2b52a9ca668a4355c8ed722e47eed5e27c7bbd7
+    https://stellar.expert/explorer/testnet/tx/204bbe83d60c70f0499f1125a2b52a9ca668a4355c8ed722e47eed5e27c7bbd7
+  F mark_shipped (new seller, first ever tx as source)
+    tx: 651f7d1daeb4ec8a3fdfe83d5233911aab4573c76a2716431bf0f0fb24a1f24e
+    https://stellar.expert/explorer/testnet/tx/651f7d1daeb4ec8a3fdfe83d5233911aab4573c76a2716431bf0f0fb24a1f24e
+  F confirm_release (buyer)
+    tx: e50c1ff6d0aecd3b33042c45c66bd2d0c05b7a6d42ca87012d75248f12663222
+    https://stellar.expert/explorer/testnet/tx/e50c1ff6d0aecd3b33042c45c66bd2d0c05b7a6d42ca87012d75248f12663222  (new seller paid 4.95 XLM)
+    asserted F new seller payout: +49500000 stroops exactly
+    escrow 5 state: Released (amount 50000000, fee_bps 100, buyer GC7CXCRK2U7ANPHG6LRFLTAEQNY7KIMBNBSHAIJVDSHE6ODH7H5TY354)
+
+=== Evidence summary ===
+create escrow (A: Ankara sneakers, size 43)
+  https://stellar.expert/explorer/testnet/tx/957200be2fe8c14fdcf2e12b830f4ce42ff926cb8c8b55044c2cf7adc51c03ea
+A fund (open link: buyer named nowhere at creation)
+  https://stellar.expert/explorer/testnet/tx/041ec6f82f7c5d42308e5b95c706f5d8517e12429aba65bfc17e9dde2e9d7f63
+A mark_shipped (seller)
+  https://stellar.expert/explorer/testnet/tx/eb1da7fd14dfac437f2cc0fc5670da9df59c46ec6085432df5f9c61d270fd286
+A confirm_release (open-link buyer)
+  https://stellar.expert/explorer/testnet/tx/8c7b9775e0c3db6200f9561ea5766fe1d3c9ba23eb649150ae685bf973c02835
+create escrow (B: Phone case, buyer says wrong colour)
+  https://stellar.expert/explorer/testnet/tx/86307930179d7f7a3becf8ff00c7d4e7b37d94f68b08142f1f8f3bc300b08373
+B fund (buyer)
+  https://stellar.expert/explorer/testnet/tx/019548265e433464e21846968659c09701c1c21c94be48e4d8be250ab50aa563
+B dispute (buyer)
+  https://stellar.expert/explorer/testnet/tx/e7b15b2c2856f3c1ff2179cbe8bf8fadaa160f851714f43ad83e6f004788b368
+B resolve (arbiter, seller_bps=7000)
+  https://stellar.expert/explorer/testnet/tx/77caa5d3254074383c876e3e961429929df387a4957758c3b646a37bcfa20249
+create escrow (C: Seller never ships)
+  https://stellar.expert/explorer/testnet/tx/ef75aeed0ffaf8f846cad2b9fd763e1d8112e0dad731e3acc198e79696beed7b
+C fund (buyer)
+  https://stellar.expert/explorer/testnet/tx/af45f65e7ab0e234f2ec6958de690c1d2813a4a1f946130c5dadfc71f789dedf
+create escrow (D: Buyer never confirms)
+  https://stellar.expert/explorer/testnet/tx/62397a46bf9f033cedf5edd36850f3521bd9e16988e9a4ea353247bcd1b66cde
+D fund (buyer)
+  https://stellar.expert/explorer/testnet/tx/71624b81b2aa5ad2a12cb931ff9b6a57905e182c856ae712557d897b5f2bd818
+D mark_shipped (seller, 20s confirm window)
+  https://stellar.expert/explorer/testnet/tx/7742715ecc291555c2fd6185ce6a2b185df83b0a2b08b36d164f049a85bd8b4c
+C refund_expired (permissionless trigger by stranger)
+  https://stellar.expert/explorer/testnet/tx/6b376e18cf6368ef8a9efb05adc17eb99691c78e4129af67d7aff920bbd06e21
+D auto_release (permissionless trigger by stranger)
+  https://stellar.expert/explorer/testnet/tx/c3934689eb77fbc8a0e3138b47d542cd7985d9addaba25fbc8626c332958134c
+E setup: buyer trustlines PAY + SETL
+  https://stellar.expert/explorer/testnet/tx/8327a523874f6f255f5ef9e56be71ee99f3c1106af3c4d65bc6557ce4319a679
+E setup: seller trustlines SETL
+  https://stellar.expert/explorer/testnet/tx/c4c5548a8cb77b9f91c629f0b5d32a6d11743774458bf770d03a85a21154b101
+E setup: platform sends XLM float to market maker
+  https://stellar.expert/explorer/testnet/tx/677dd8de03191a05c641e74c2b5b6fe4c85d12aa315e51bc3c7604491080e1a3
+E setup: market maker trustlines SETL + PAY
+  https://stellar.expert/explorer/testnet/tx/c3c2d17aed070772c05ed1b4c9c9ac80bb005cf384ee21afccade5177b8bdf57
+E setup: issuer issues 100 PAY to buyer, 1000 SETL to market maker
+  https://stellar.expert/explorer/testnet/tx/004fb2161934fb21c62c78a893c341022a3c9a83d64f49a1c1576471984d6a0e
+E setup: market maker offers SETL at 2 PAY per SETL
+  https://stellar.expert/explorer/testnet/tx/82b43cab5a8ad7a57dbeb8cc27ba2d1ea0410075f8a242ef4368c5deedfc68fa
+E path payment: buyer pays PAY, receives exactly 25 SETL
+  https://stellar.expert/explorer/testnet/tx/d80db6c9a992899ddb3861ef80091d474a13ac03e2a8abfdbb87e40e775959d8
+E setup: fee recipient (stranger account) trustlines SETL
+  https://stellar.expert/explorer/testnet/tx/579742bfeef9969f7a0d68d7665159989c919aaa9e45bf9861d1dc90dc48c267
+E setup: deploy SETL Stellar Asset Contract
+  https://stellar.expert/explorer/testnet/tx/74f91e6584fb3a993469db2ed04ed8e7e1059b99736c1a6e1c6ac3d3e5686285
+create escrow (E: Paid in PAY, settled in SETL)
+  https://stellar.expert/explorer/testnet/tx/378363adb16ebb49d9cdaa09ca524d04cab3d2d65996e1c5c9aa35afb2d92ec7
+E fund in SETL (buyer)
+  https://stellar.expert/explorer/testnet/tx/d9217634a9f991c3af4fc9a3ca4832d80ab5cbae0262a00f01d03b49cc4f7bca
+E mark_shipped (seller)
+  https://stellar.expert/explorer/testnet/tx/57ca096799ae5a69fb7065b5319179ffa32c3ffe3adc2b8f5cb0a1ef180b8f01
+E confirm_release (buyer)
+  https://stellar.expert/explorer/testnet/tx/c971005b724d04cdf3d0fe6d72065399b4f53e4ce1459a5af7cfd8fc5801d538
+F sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring
+  https://stellar.expert/explorer/testnet/tx/7c64068cc902c3f98bac23e8f21b47e7af6410c87ea7a5e95a8153be5e28e872
+F activation float: platform sends 3 XLM for seller tx fees
+  https://stellar.expert/explorer/testnet/tx/268244fde682df4c297454de7af75428cb2987839c7d53580b9fe7509662890e
+create escrow (F: First sale for a no-wallet seller)
+  https://stellar.expert/explorer/testnet/tx/81af0e720e6bb88bf75909985af13d1017c0731ce1921e9f643e1414b149576b
+F fund (buyer)
+  https://stellar.expert/explorer/testnet/tx/204bbe83d60c70f0499f1125a2b52a9ca668a4355c8ed722e47eed5e27c7bbd7
+F mark_shipped (new seller, first ever tx as source)
+  https://stellar.expert/explorer/testnet/tx/651f7d1daeb4ec8a3fdfe83d5233911aab4573c76a2716431bf0f0fb24a1f24e
+F confirm_release (buyer)
+  https://stellar.expert/explorer/testnet/tx/e50c1ff6d0aecd3b33042c45c66bd2d0c05b7a6d42ca87012d75248f12663222
+
+34 transactions, all on Stellar testnet, all assertions passed.
+Contract: https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ

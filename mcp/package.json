@@ -1,0 +1,10 @@
+{
+  "name": "caparra-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Caparra Model Context Protocol server. Read only chain tools plus prepare only actions. Never signs, never releases or refunds.",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs", "test": "node --test test/mcp.test.mjs" },
+  "dependencies": { "@stellar/stellar-sdk": "^17.5.0" }
+}
