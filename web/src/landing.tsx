@@ -42,9 +42,9 @@ export function Landing({
               </a>
             </div>
             <p className="hero-note">
-              No registration to start and no connected wallet needed. The contract holds the money,
-              the seller ships after funding, and delivery releases the payout. Testnet and labelled
-              simulation today, with no real money in this build.
+              No registration to start and no connected wallet needed. Caparra holds the money safely,
+              the seller ships after funding, and delivery releases the payout. This is a demo build,
+              so no real money moves yet.
             </p>
             <ul className="proof-strip">
               <li>
@@ -53,7 +53,7 @@ export function Landing({
               </li>
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
-                <span><strong>Bounded disputes.</strong> A named arbiter decides inside 30 days, then the contract splits the money half and half.</span>
+                <span><strong>Bounded disputes.</strong> A named arbiter decides inside 30 days, then the money is split half and half.</span>
               </li>
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
@@ -86,7 +86,7 @@ export function Landing({
                 <li>Payout</li>
               </ol>
               <div className="breakdown breakdown-flat">
-                <div className="row"><span>Held by the contract</span><span className="tnum">25 XLM</span></div>
+                <div className="row"><span>Held safely by Caparra</span><span className="tnum">25 XLM</span></div>
                 <div className="row"><span>Seller receives on delivery</span><span className="tnum">24.75 XLM</span></div>
                 <div className="row"><span>Fee on release</span><span className="tnum">1 percent</span></div>
               </div>
@@ -113,7 +113,7 @@ export function Landing({
             <article className="step-card">
               <div className="step-num">2</div>
               <h3>Buyer funds the hold</h3>
-              <p>Anyone with the link can fund it and become the buyer. The exact settlement amount locks in the contract, visible to both sides.</p>
+              <p>Anyone with the link can fund it and become the buyer. The exact amount is held safely, visible to both sides.</p>
             </article>
             <article className="step-card">
               <div className="step-num">3</div>
@@ -139,7 +139,7 @@ export function Landing({
             </article>
             <article className="step-card">
               <h3>Caparra Escrow</h3>
-              <p>Open funding and contract custody on Stellar, with deadlines and release proven by hash.</p>
+              <p>Open funding with money held safely, clear deadlines, and proof for every release.</p>
               <a href="#/how">See the flow</a>
             </article>
             <article className="step-card">
@@ -159,7 +159,7 @@ export function Landing({
             </article>
             <article className="step-card">
               <h3>Caparra Connect</h3>
-              <p>Typed client and developer playground in the repository today, reading real testnet state. The hosted API is planned and labelled planned until it ships.</p>
+              <p>Tools for developers to add protected deals to their own products.</p>
               <a href="#/developers">For developers</a>
             </article>
           </div>
@@ -179,7 +179,7 @@ export function Landing({
               </div>
               <div>
                 <h3>Only tested assets are supported</h3>
-                <p>XLM settlement is tested on testnet. DEMO proves path payment conversion as a stand in. USDC is planned. The registry says so in the open.</p>
+                <p>XLM is supported today, with more currencies on the way. Every supported currency is listed openly.</p>
               </div>
               <div>
                 <h3>The arbiter is trusted, and bounded</h3>
@@ -217,13 +217,13 @@ export function Landing({
                 {judgeBusy
                   ? "Setting up your demo deal"
                   : mode === "testnet"
-                    ? "Start on Stellar testnet"
+                    ? "Start a live demo deal"
                     : "Start the simulation"}
               </button>
               <p className="hero-note">
                 {mode === "testnet"
-                  ? "Testnet mode creates the deal on the real escrow contract and funds demo accounts with friendbot. That can take a few seconds. Amounts are testnet XLM with no real value."
-                  : "Simulation mode uses pretend money and clearly labelled references. Switch to testnet any time to see real transactions."}
+                  ? "Live demo creates a real protected deal on the Stellar network with demo funds. It can take a few seconds and no real money moves."
+                  : "Practice mode uses pretend money, clearly labelled. Switch to the live demo any time to see it work for real."}
               </p>
             </div>
           </div>
@@ -267,7 +267,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
     if (current === 1 && !sellerName.trim()) return "Add your name so the buyer knows who they are paying.";
     if (current === 2 && (!Number.isFinite(value) || value <= 0)) return "Enter an amount above zero.";
     if (current === 2 && mode === "testnet" && value > 500)
-      return "Testnet demo deals are capped at 500 XLM so friendbot funding always covers them.";
+      return "Live demo deals are capped at 500 XLM.";
     if (current === 3 && (shipDays < 1 || shipDays > 90)) return "The shipping window must be between 1 and 90 days.";
     if (current === 3 && (confirmDays < 1 || confirmDays > 90)) return "The confirmation window must be between 1 and 90 days.";
     if (current === 3 && disputePolicy.trim().length < 20)
@@ -338,8 +338,8 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
             {created.item} for {created.amount} {created.settlementAsset}. Anyone with the buyer link
             can fund it, on any device, then you ship.{" "}
             {created.mode === "testnet"
-              ? "The link carries the contract escrow id, so it reads the deal from chain wherever it is opened."
-              : "Simulation deals live in this browser."}
+              ? "The link opens the same deal wherever it is shared."
+              : "Practice deals live in this browser."}
           </p>
           <div className="card">
             <SharePanel link={saleLink(created, "buyer")} escrow={created} />
@@ -466,16 +466,16 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
                 <div className="field">
                   <label htmlFor="amount">Amount</label>
                   <input id="amount" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="45" inputMode="decimal" required aria-describedby="amountHint" />
-                  <p className="hint" id="amountHint">{mode === "testnet" ? "Testnet deals settle in XLM, the tested settlement asset." : "This is the amount held for you until delivery."}</p>
+                  <p className="hint" id="amountHint">{mode === "testnet" ? "Live demo deals settle in XLM." : "This is the amount held for you until delivery."}</p>
                 </div>
                 <div className="field">
                   <label htmlFor="asset">You receive</label>
                   <select id="asset" value={mode === "testnet" ? "XLM" : asset} disabled={mode === "testnet"} onChange={(e) => setAsset(e.target.value)} aria-describedby="assetHint">
-                    <option value="USDC">USDC, simulation only today</option>
+                    <option value="USDC">USDC, practice only today</option>
                     <option value="XLM">XLM, Stellar lumens</option>
-                    <option value="EURC">EURC, simulation only</option>
+                    <option value="EURC">EURC, practice only</option>
                   </select>
-                  <p className="hint" id="assetHint">The buyer can pay in a different asset where a conversion path exists. See the asset registry for tested status.</p>
+                  <p className="hint" id="assetHint">The buyer can pay in a different asset where a conversion path exists. See supported currencies for details.</p>
                 </div>
               </div>
               <div className="field">
@@ -484,7 +484,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
               </div>
               {Number.isFinite(value) && value > 0 ? (
                 <div className="breakdown">
-                  <div className="row"><span>Held by the contract</span><span className="tnum">{value} {settlement}</span></div>
+                  <div className="row"><span>Held safely by Caparra</span><span className="tnum">{value} {settlement}</span></div>
                   <div className="row"><span>Fee on confirmed release</span><span className="tnum">1 percent</span></div>
                   <div className="row total"><span>You receive on delivery</span><span className="tnum">{mode === "testnet" ? sellerNet(value) : value} {settlement}</span></div>
                 </div>
@@ -499,7 +499,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
                 <div className="field">
                   <label htmlFor="shipDays">Ship within, days</label>
                   <input id="shipDays" type="number" min={1} max={90} value={shipDays} onChange={(e) => setShipDays(Number(e.target.value))} aria-describedby="shipHint" />
-                  <p className="hint" id="shipHint">If this passes with no shipment marked, the buyer can be refunded. Contract cap is 90 days.</p>
+                  <p className="hint" id="shipHint">If this passes with no shipment marked, the buyer can be refunded. Maximum is 90 days.</p>
                 </div>
                 <div className="field">
                   <label htmlFor="confirmDays">Confirm window, days</label>
@@ -514,7 +514,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
               <div className="notice-box">
                 <strong>Disclosed before funding.</strong> A dispute freezes the held money. The arbiter
                 has 30 days to decide and can only split this amount between buyer and seller. Silence
-                past 30 days lets anyone trigger the contract fallback, a half and half split with no
+                past 30 days the money is split half and half with no
                 fee. Software never decides a dispute.
               </div>
             </>
@@ -529,11 +529,11 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
                   {sellerCity ? ` in ${sellerCity}` : ""} will sell{" "}
                   <strong>{item || "the item"}</strong> for{" "}
                   <strong className="tnum">{amount || "0"} {settlement}</strong>. The buyer is whoever
-                  funds the link. The contract holds the full amount until delivery is confirmed.
+                  funds the link. Caparra holds the full amount until delivery is confirmed.
                 </p>
                 {description ? <p>{description}</p> : null}
                 <dl className="fact-list">
-                  <div><dt>Mode</dt><dd>{mode === "testnet" ? "Stellar testnet, real transactions, no real money" : "Simulation, pretend money, labelled references"}</dd></div>
+                  <div><dt>Mode</dt><dd>{mode === "testnet" ? "Live demo, real network, no real money" : "Practice, pretend money, clearly labelled"}</dd></div>
                   <div><dt>Seller receives</dt><dd className="tnum">{Number.isFinite(value) ? (mode === "testnet" ? sellerNet(value) : value) : 0} {settlement} on confirmed delivery</dd></div>
                   <div><dt>Ship within</dt><dd>{shipDays} days</dd></div>
                   <div><dt>Confirm window</dt><dd>{confirmDays} days after shipping</dd></div>
@@ -541,7 +541,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
                   <div><dt>Buyer contact route</dt><dd>{sellerContact || "Not stated. Signal will flag this for the buyer."}</dd></div>
                 </dl>
                 <p className="hint">
-                  On testnet these terms are committed on chain at creation and the listing words are
+                  These terms are locked in at creation and the listing words are
                   hashed, so a later edit to the link is flagged. Terms cannot change after creation.
                 </p>
               </div>
@@ -558,7 +558,7 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
                 {busy ? <span className="spinner" aria-hidden="true" /> : null}
                 {busy
                   ? mode === "testnet"
-                    ? "Creating the deal on the contract"
+                    ? "Creating your protected deal"
                     : "Creating your link"
                   : "Create the protected deal link"}
               </button>

@@ -246,7 +246,7 @@ export function DealPassport({
 
       <div className="passport-grid">
         <div className="passport-block verified">
-          <h3>{testnet ? "Verified on chain" : "Simulation record"}</h3>
+          <h3>{testnet ? "Verified record" : "Practice record"}</h3>
           <p className="hint">
             {testnet
               ? "Facts read from the contract or carried by its transactions. Anyone can check them on the explorer."
@@ -287,10 +287,10 @@ export function DealPassport({
               <dd>
                 {escrow.remote
                   ? escrow.metadataVerified
-                    ? "Match the on chain hash"
-                    : "Do not match the on chain hash"
+                    ? "Match the original listing"
+                    : "Do not match the original listing"
                   : testnet
-                    ? "Committed on chain at creation"
+                    ? "Locked in at creation"
                     : "Local words only"}
               </dd>
             </div>

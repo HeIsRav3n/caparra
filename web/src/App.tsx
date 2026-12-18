@@ -305,7 +305,7 @@ function Sidebar({ route }: { route: Route }) {
       </nav>
       <div className="sidebar-foot">
         <a href="#/create" className="btn btn-primary btn-block">Create a protected deal</a>
-        <p>Testnet and simulation. No real money moves here.</p>
+        <p>Demo build. No real money moves yet.</p>
       </div>
     </aside>
   );
@@ -390,8 +390,7 @@ function SiteFooter() {
             <Logo size={34} /> Caparra
           </div>
           <p>
-            Trust that travels with every transaction. A hackathon build for Stellar Hacks Full
-            Orbit, running on Stellar testnet or in labelled simulation. No real money moves here.
+            Trust that travels with every transaction. Demo build, no real money moves yet.
           </p>
           <p>Protected transactions for people, businesses, and intelligent applications.</p>
           <p>© {new Date().getFullYear()} Caparra. All rights reserved.</p>
@@ -761,28 +760,26 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
         <SaleProgress escrow={escrow} />
         {escrow.remote && escrow.metadataVerified === false ? (
           <div className="error-box" role="alert">
-            Warning: the listing words in this link do not match the hash stored on chain. The amount and
+            Warning: the listing words in this link do not match the original listing. The amount and
             parties below come from the contract and are safe to trust. The item words may have been tampered
             with, so check with the seller before funding.
           </div>
         ) : null}
         {escrow.remote && escrow.metadataVerified ? (
           <div className="success-box">
-            Listing verified: the words in this link match the hash the seller committed on chain. Amount,
+            Listing verified: the words in this link match the original listing. Amount,
             parties and state are read from the contract itself.
           </div>
         ) : null}
 
         {escrow.mode === "simulation" ? (
           <div className="notice-box">
-            Simulation mode. The money here is pretend and every reference is labelled as simulated. Use a testnet
-            sale when you want real transactions you can check on the explorer.
+            Practice deal. The money here is pretend and clearly labelled.
           </div>
         ) : (
           <div className="success-box">
-            Stellar testnet mode. This sale runs on the deployed Soroban escrow contract. The contract holds the
-            money, every step is a real testnet transaction with an explorer link, and anyone with this link can
-            fund it. Testnet XLM has no real value.
+            Live demo deal. Caparra holds the money safely, every step is recorded with proof you can check,
+            and anyone with this link can fund it. Demo funds have no real value.
           </div>
         )}
         {error ? <div className="error-box" role="alert">{error}</div> : null}
@@ -859,7 +856,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
               {escrow.status === "created" ? (
                 <>
                   <p className="role-intro">
-                    Your money goes into the escrow contract, not straight to {escrow.sellerName}. No buyer was named when
+                    Your money is held safely by Caparra, not sent straight to {escrow.sellerName}. No buyer was named when
                     this link was made: funding it makes you the buyer. She ships once she sees it held, and it only
                     releases when you confirm the item arrived. If it never arrives, you can open a dispute.
                   </p>
@@ -887,11 +884,11 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                   <p className="role-intro">
                     {escrow.mode === "testnet"
                       ? payAsset === "DEMO"
-                        ? `You pay ${payAmount} DEMO. A path payment strict receive converts it into exactly ${escrow.amount} XLM, then the contract is funded. DEMO is a testnet stand in asset seeded for this sale because testnet has no guaranteed stablecoin liquidity. The conversion mechanism is the production one.`
-                        : "Testnet mode settles in XLM from a demo account funded by friendbot, straight into the contract. Or pay with DEMO to watch a path payment convert another asset into the exact settlement amount."
+                        ? `You pay ${payAmount} DEMO, a demo currency. It converts into exactly ${escrow.amount} XLM, then the deal is funded.`
+                        : "Pay in XLM, or pay with DEMO to watch another currency convert into the exact amount."
                       : payAsset === escrow.settlementAsset
-                        ? `You pay ${payAmount} ${payAsset} and the seller receives the same on delivery. Quotes in simulation are illustrative.`
-                        : `You pay ${payAmount} ${payAsset}. It converts on the way in, so the seller still receives ${escrow.amount} ${escrow.settlementAsset}. Quotes in simulation are illustrative.`}
+                        ? `You pay ${payAmount} ${payAsset} and the seller receives the same on delivery. Quotes in practice mode are illustrative.`
+                        : `You pay ${payAmount} ${payAsset}. It converts on the way in, so the seller still receives ${escrow.amount} ${escrow.settlementAsset}. Quotes in practice mode are illustrative.`}
                   </p>
                   <div className="notice-box">
                     <strong>Before you fund.</strong>{" "}
@@ -1173,7 +1170,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
           <div className="card empty">
             <div className="empty-medallion" aria-hidden="true">C</div>
             <h2>This page hit a snag</h2>
-            <p>Your sales are saved in this browser and on chain where testnet was used. Reload the page to pick up where you left off.</p>
+            <p>Your deals are saved in this browser. Reload the page to pick up where you left off.</p>
             <div className="action-stack empty-actions">
               <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>Reload the page</button>
               <a className="btn btn-ghost" href="#/">Back to the home page</a>

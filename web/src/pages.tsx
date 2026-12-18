@@ -98,7 +98,7 @@ export function HowItWorks() {
     <PageShell
       eyebrow="How it works"
       title="Trust that travels with every transaction"
-      intro="Caparra turns one shareable link into a protected transaction. The link carries the terms into any chat, marketplace, or app, and a Stellar contract holds the money until the deal settles."
+      intro="Caparra turns one shareable link into a protected transaction. The link carries the terms into any chat, marketplace, or app, and Caparra holds the money safely until the deal settles."
     >
       <div className="steps">
         <article className="step-card">
@@ -119,9 +119,9 @@ export function HowItWorks() {
         </article>
         <article className="step-card">
           <div className="step-num">3</div>
-          <h2>The contract holds the money</h2>
+          <h2>Your money is held safely</h2>
           <p>
-            Funding locks the exact settlement amount in the escrow contract. Neither side can move it
+            Funding holds the exact amount safely with Caparra. Neither side can move it
             alone. The seller ships knowing the money is real and set aside.
           </p>
         </article>
@@ -139,7 +139,7 @@ export function HowItWorks() {
         <h2>Five systems, one link</h2>
         <ul className="plain-list">
           <li><strong>Caparra Link.</strong> Guided creation, an agreement preview, a QR code, and share intents for the chats people already use.</li>
-          <li><strong>Caparra Escrow.</strong> Open funding, contract custody, deadlines, and release proven by transaction hash.</li>
+          <li><strong>Caparra Escrow.</strong> Open funding, money held safely, clear deadlines, and proof for every release.</li>
           <li><strong>Deal Passport.</strong> A portable record that separates verified chain facts from claims people submitted.</li>
           <li><strong>Caparra Resolve.</strong> A neutral dispute record with evidence fingerprints, both sides stated, and a 30 day bound on silence.</li>
           <li><strong>Caparra Signal.</strong> Explainable checks from real deal data. No score and no label on any person.</li>
@@ -173,7 +173,7 @@ export function ForBuyers() {
     <PageShell
       eyebrow="For buyers"
       title="Pay with confidence, release on delivery"
-      intro="A Caparra link lets you pay a seller you have never met without sending money into the unknown. Your payment is held by a contract, and it moves only when the deal settles."
+      intro="A Caparra link lets you pay a seller you have never met without sending money into the unknown. Your payment is held safely by Caparra, and it moves only when the deal settles."
     >
       <div className="steps">
         <article className="step-card">
@@ -220,7 +220,7 @@ export function ForSellers() {
     <PageShell
       eyebrow="For sellers"
       title="Ship only after the money is held"
-      intro="Stop choosing between shipping first and losing the sale. Send a Caparra link in the chat where you already sell, and ship when the contract shows the money held for you."
+      intro="Stop choosing between shipping first and losing the sale. Send a Caparra link in the chat where you already sell, and ship when Caparra shows the money held for you."
     >
       <div className="steps">
         <article className="step-card">
@@ -253,7 +253,7 @@ export function ForSellers() {
         <ul className="plain-list">
           <li>The fee is 1 percent of the settlement amount on a confirmed release, taken from your payout.</li>
           <li>No fee applies to a dispute decision, the dispute fallback, or an expiry refund.</li>
-          <li>Testnet mode settles in XLM today. USDC settlement is planned and not tested yet.</li>
+          <li>Live demo deals settle in XLM today. USDC is on the way.</li>
           <li>Your payout lands in a Stellar account. Securing that account after the sale is part of keeping the money, and the production claim flow is still planned.</li>
         </ul>
         <a className="btn btn-primary" href="#/create">Create a protected deal</a>
@@ -378,7 +378,7 @@ const FAQ: Array<[string, string]> = [
   ],
   [
     "Who holds the money while the deal runs?",
-    "The Soroban escrow contract on Stellar testnet. Neither buyer nor seller can move it alone. It releases on delivery confirmation, on the confirm window passing, on an arbiter decision, on the dispute fallback, or as an expiry refund.",
+    "Caparra holds it safely. Neither buyer nor seller can move it alone. It releases on delivery confirmation, on the confirm window passing, on an arbiter decision, on the dispute fallback, or as an expiry refund.",
   ],
   [
     "What happens if the seller never ships?",
@@ -386,11 +386,11 @@ const FAQ: Array<[string, string]> = [
   ],
   [
     "What happens if the arbiter never decides?",
-    "The arbiter has 30 days from the dispute opening. After that anyone can trigger the contract fallback, which splits the held money half and half with no fee. Silence cannot freeze the money forever.",
+    "The arbiter has 30 days from the dispute opening. After that the money splits the held money half and half with no fee. Silence cannot freeze the money forever.",
   ],
   [
     "Which assets can settle a deal?",
-    "XLM on Stellar testnet is tested today. DEMO is a seeded stand in that proves path payment conversion. USDC is planned and not tested. EURC appears in simulation only. The asset registry page states each status.",
+    "XLM is supported today. USDC and EURC are on the way. The supported currencies page states each one clearly.",
   ],
   [
     "What does Caparra cost?",
@@ -398,7 +398,7 @@ const FAQ: Array<[string, string]> = [
   ],
   [
     "Is this real money?",
-    "No. This build runs on Stellar testnet or in a labelled local simulation. Testnet XLM has no real value, and simulation references are never presented as real transactions.",
+    "No. This is a demo build. Demo funds have no real value, and practice deals are always clearly labelled.",
   ],
   [
     "Does Caparra score sellers or buyers?",

@@ -385,13 +385,13 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
 
   const liveLine =
     live?.status === "ready"
-      ? `Live from Stellar testnet · ${live.totalOnChain ?? 0} ${plural(live.totalOnChain ?? 0, "deal", "deals")} on chain` +
+      ? `Live deals · ${live.totalOnChain ?? 0} ${plural(live.totalOnChain ?? 0, "deal", "deals")} in total` +
         ((live.totalOnChain ?? 0) > (live.shown ?? 0)
           ? `, newest ${live.shown ?? 0} shown`
           : "") +
         (live.readAt ? ` · read ${formatMoment(live.readAt)}` : "")
       : live?.status === "loading"
-        ? "Reading live deals from Stellar testnet…"
+        ? "Loading live deals…"
         : null;
 
   return (
@@ -405,7 +405,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           {liveLine && <p className="dash-live-line" role="status">{liveLine}</p>}
           {live?.status === "error" && (
             <p className="dash-live-error" role="alert">
-              Live testnet deals could not be read. Showing deals from this device only.{" "}
+              Live deals could not load. Showing deals from this device.{" "}
               {live.onRetry && (
                 <button type="button" className="dash-retry" onClick={live.onRetry}>
                   Retry
@@ -490,7 +490,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </p>
           <p className="dash-kpi-sub">
             {primaryFunds
-              ? `${primaryFunds.mode === "testnet" ? "Stellar testnet" : "Simulation"} across ${primaryFunds.count} ${plural(primaryFunds.count, "deal", "deals")}.`
+              ? `${primaryFunds.mode === "testnet" ? "Live demo" : "Practice"} across ${primaryFunds.count} ${plural(primaryFunds.count, "deal", "deals")}.`
               : "Nothing locked"}
           </p>
           {otherFunds.length > 0 && (
@@ -498,7 +498,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
               {otherFunds.map((group) => (
                 <li className="dash-funds-row" key={`${group.mode}|${group.asset}`}>
                   <span className="dash-funds-mode">
-                    {group.mode === "testnet" ? "Stellar testnet" : "Simulation"},{" "}
+                    {group.mode === "testnet" ? "Live demo" : "Practice"},{" "}
                     {group.count} {plural(group.count, "deal", "deals")}
                   </span>
                   <span className="dash-funds-amount">
@@ -529,7 +529,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
                 )}
               </div>
              ) : null}
-            <p className="dash-kpi-note">{lockedTestnet} testnet · {lockedSimulation} simulation, never summed</p>
+            <p className="dash-kpi-note">{lockedTestnet} live · {lockedSimulation} practice</p>
           </div>
         </article>
 
@@ -570,7 +570,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </div>
           {total === 0 ? (
             <EmptyState
-              title={live?.status === "loading" ? "Reading live testnet deals…" : "No deals yet. Run a demo deal."}
+              title={live?.status === "loading" ? "Loading live deals…" : "No deals yet. Run a demo deal."}
               text="Create a protected deal and its state will appear here."
             />
           ) : (
@@ -635,7 +635,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </div>
           {total === 0 ? (
             <EmptyState
-              title={live?.status === "loading" ? "Reading live testnet deals…" : "No lifecycle yet. Run a demo deal."}
+              title={live?.status === "loading" ? "Loading live deals…" : "No lifecycle yet. Run a demo deal."}
               text="Stages fill in as deals are funded, shipped and settled."
             />
           ) : (
@@ -681,7 +681,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </div>
           {total === 0 ? (
             <EmptyState
-              title={live?.status === "loading" ? "Reading live testnet deals…" : "No templates yet. Run a demo deal."}
+              title={live?.status === "loading" ? "Loading live deals…" : "No templates yet. Run a demo deal."}
               text="Deals created from a template will be counted here."
             />
           ) : (
@@ -729,7 +729,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </div>
           {feed.length === 0 ? (
             <EmptyState
-              title={live?.status === "loading" ? "Reading live testnet deals…" : "No activity yet. Run a demo deal."}
+              title={live?.status === "loading" ? "Loading live deals…" : "No activity yet. Run a demo deal."}
               text={
                 total === 0
                   ? "Create a protected deal and its first event will land here."
@@ -777,7 +777,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </div>
           {recent.length === 0 ? (
             <EmptyState
-              title={live?.status === "loading" ? "Reading live testnet deals…" : "No deals yet. Run a demo deal."}
+              title={live?.status === "loading" ? "Loading live deals…" : "No deals yet. Run a demo deal."}
               text="Create a protected deal and it will be listed here."
             />
           ) : (
@@ -817,7 +817,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
                       </td>
                       <td>
                         <span className={`dash-mode dash-mode--${escrow.mode}`}>
-                          {escrow.mode === "testnet" ? "Stellar testnet" : "Simulation"}
+                          {escrow.mode === "testnet" ? "Live demo" : "Practice"}
                         </span>
                       </td>
                       <td>
