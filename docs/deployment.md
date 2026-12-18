@@ -1,16 +1,17 @@
 # Caparra deployment
 
-Date: 2026-12-17. Testnet only. Nothing in this repository has been
-pushed, registered, hosted, or submitted yet. This document is the
-hosting instruction set for when the user gives the go ahead, plus
-the contract deployment record of what already runs on testnet.
+Date: 2026-12-17. Testnet only. The web app is hosted as a Render
+static site at https://caparra.onrender.com (first deploy verified
+2026-12-17 EST). The repository is private on GitHub and nothing
+has been registered or submitted yet. This document is the hosting
+record plus the contract deployment record of what runs on testnet.
 
 ## What is deployed today
 
 | Piece | State |
 |---|---|
 | Escrow contract | Live on Stellar testnet: `CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ`, wasm sha256 `aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b`, upload tx `fc1321224e5ff195888e6426c327bed6fc6ab29c209b163735a3d77319e1d662`, deploy tx `bf11e830fc4da5402648562e0b002563f7f5272f35ffd774697653dcbb8a3c55`. Record in `contracts/deployment.json` and `contracts/DEPLOYMENT.md` |
-| Web app | Not hosted. Verified route is local: `npm start` from the repo root |
+| Web app | Hosted: https://caparra.onrender.com (Render free static site, does not sleep; build `npm --prefix web install && npm --prefix web run build`, publish `web/dist`). Verified 2026-12-17 EST: HTTP 200, title "Caparra. Trust that travels with every transaction.", JS/CSS/theme/favicon assets 200. Response headers present: Strict-Transport-Security, X-Content-Type-Options. Header versions of Content-Security-Policy, Referrer-Policy and Permissions-Policy from `render.yaml` were not yet applied by the manually created site (meta tag CSP and referrer policy ship in the page); add them in the Render dashboard Headers section or sync the blueprint. Local route: `npm start` from the repo root |
 | Hosted API | Does not exist. Connect is a client library and playground, see `connect-api.md` |
 | Mainnet | Nothing. No mainnet contract, no real funds, no claim otherwise |
 

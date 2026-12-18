@@ -10,7 +10,7 @@ Caparra is trust that travels with every transaction: an open escrow link for so
 
 * TODO repo URL: add the public GitHub repository URL once the repository named caparra exists and the code is pushed.
 * TODO demo video URL: add the public demo video URL once the recording is uploaded and checked.
-* TODO live demo URL: add a hosted demo URL only if one is deployed and verified before submission. The current verified route is local. Run npm start from the repo root.
+* Live demo URL: https://caparra.onrender.com (Render static site, first deploy verified 2026-12-17 EST: HTTP 200, title and assets served). Local route also works: run npm start from the repo root.
 
 ## Problem
 
@@ -163,5 +163,6 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * Deadline: 29 December 2026, 20:00 UTC.
 * Network: Stellar testnet.
 * Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
-* Repo URL: TODO add at submission time.
+* Repo URL: TODO add at submission time (private until flipped public for judging).
+* Live demo URL: https://caparra.onrender.com
 * Demo video URL: TODO add at submission time.
