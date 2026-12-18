@@ -166,13 +166,8 @@ function MiniBars({ rows, summary }: { rows: MiniBarRow[]; summary: string }) {
   );
 }
 
-function EmptyState({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="dash-empty">
-      <p className="dash-empty-title">{title}</p>
-      <p className="dash-empty-text">{text}</p>
-    </div>
-  );
+function EmptyState({ title }: { title: string; text?: string }) {
+  return <p className="dash-empty-line">{title}</p>;
 }
 
 interface FundsGroup {
@@ -182,7 +177,7 @@ interface FundsGroup {
   count: number;
 }
 
-export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
+export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: Escrow[]; onRunDemo?: () => void; demoBusy?: boolean }) {
   const total = escrows.length;
 
   const byStatus = Object.fromEntries(
@@ -369,28 +364,24 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
         <div className="dash-head-copy">
           <span className="dash-eyebrow">Overview</span>
           <h1 className="dash-title">Your deals at a glance</h1>
-          <p className="dash-intro">
-            Every number here is counted from the deals in this list. Testnet and
-            simulation amounts stay separate, and nothing is estimated.
-          </p>
-          <p className="dash-head-meta">
-            {total} {plural(total, "deal", "deals")} counted here. {activeCount} active.{" "}
-            {disputeCount} {plural(disputeCount, "dispute", "disputes")} under review.
-          </p>
+          
+          <p className="dash-head-meta">{total} {plural(total, "deal", "deals")} · {activeCount} active · {disputeCount} in dispute</p>
         </div>
-        <a className="dash-cta" href="#/create">
-          Create a protected deal
-        </a>
+        <div className="dash-head-actions">
+          {onRunDemo && (
+            <button type="button" className="btn btn-primary" onClick={onRunDemo} disabled={demoBusy}>
+              {demoBusy ? "Running demo…" : "▶ Run a demo deal"}
+            </button>
+          )}
+          <a className="btn btn-ghost" href="#/create">Create deal</a>
+        </div>
       </header>
 
       <section className="dash-kpis" aria-label="Deal summary">
         <article className="dash-kpi dash-kpi--active">
           <h2 className="dash-kpi-label">Active escrows</h2>
           <p className="dash-kpi-value">{activeCount}</p>
-          <p className="dash-kpi-sub">
-            Funded {byStatus.funded}, shipped {byStatus.shipped}, ready to claim{" "}
-            {byStatus.claimable}, in dispute {byStatus.disputed}.
-          </p>
+          <p className="dash-kpi-sub">{byStatus.funded} funded · {byStatus.shipped} shipped</p>
           <div className="dash-kpi-visual">
             <svg
               className="dash-spark"
@@ -407,21 +398,14 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
               <polyline className="dash-spark-line" points={sparkLine} fill="none" />
               <circle className="dash-spark-dot" cx={sparkLast.x} cy={sparkLast.y} r="2" />
             </svg>
-            <p className="dash-kpi-note">
-              {latestEvent
-                ? `Events per day, ${SPARK_DAYS} days to ${sparkEndLabel}. ${sparkWindowTotal} ${plural(sparkWindowTotal, "event", "events")} in that window.`
-                : "No activity yet."}
-            </p>
+            
           </div>
         </article>
 
         <article className="dash-kpi dash-kpi--awaiting">
           <h2 className="dash-kpi-label">Awaiting confirmation or claim</h2>
           <p className="dash-kpi-value">{awaitingCount}</p>
-          <p className="dash-kpi-sub">
-            Shipped deals wait on buyer confirmation. Claimable deals wait on the
-            seller to claim.
-          </p>
+          <p className="dash-kpi-sub">{byStatus.shipped} shipped · {byStatus.claimable} claimable</p>
           <div className="dash-kpi-visual">
             <MiniBars
               rows={[
@@ -430,11 +414,7 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
               ]}
               summary={`Awaiting action. Shipped ${byStatus.shipped}. Claimable ${byStatus.claimable}.`}
             />
-            <p className="dash-kpi-note">
-              {awaitingCount > 0
-                ? "Open a deal below to take the next step."
-                : "Nothing is waiting right now."}
-            </p>
+            
           </div>
         </article>
 
@@ -448,7 +428,7 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
           <p className="dash-kpi-sub">
             {primaryFunds
               ? `${primaryFunds.mode === "testnet" ? "Stellar testnet" : "Simulation"} across ${primaryFunds.count} ${plural(primaryFunds.count, "deal", "deals")}.`
-              : "No funds are locked right now."}
+              : "Nothing locked"}
           </p>
           {otherFunds.length > 0 && (
             <ul className="dash-funds-list">
@@ -485,21 +465,15 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
                   </span>
                 )}
               </div>
-            ) : (
-              <p className="dash-kpi-note">No locked deals to show.</p>
-            )}
-            <p className="dash-kpi-note">
-              One dot per locked deal, {lockedTestnet} on testnet and {lockedSimulation}{" "}
-              in simulation. Testnet and simulation amounts are never added together.
-              Claimable money has been released and is not counted as locked.
-            </p>
+             ) : null}
+            <p className="dash-kpi-note">{lockedTestnet} testnet · {lockedSimulation} simulation, never summed</p>
           </div>
         </article>
 
         <article className="dash-kpi dash-kpi--completed">
           <h2 className="dash-kpi-label">Completed</h2>
           <p className="dash-kpi-value">{completedCount}</p>
-          <p className="dash-kpi-sub">Claimed, resolved and refunded deals.</p>
+          <p className="dash-kpi-sub">{byStatus.claimed} paid · {byStatus.refunded} refunded</p>
           <div className="dash-kpi-visual">
             <MiniBars
               rows={[
@@ -519,9 +493,7 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
                 ? `${disputeCount} ${plural(disputeCount, "dispute needs", "disputes need")} attention.`
                 : "No disputes need attention."}
             </p>
-            {completedCount === 0 && disputeCount === 0 && (
-              <p className="dash-kpi-note">Nothing has settled yet.</p>
-            )}
+
           </div>
         </article>
       </section>
@@ -532,11 +504,10 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
             <h2 className="dash-card-title" id="dash-donut-title">
               Deal states
             </h2>
-            <p className="dash-card-sub">Where every deal in this list stands today.</p>
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No deals yet"
+              title="No deals yet. Run a demo deal."
               text="Create a protected deal and its state will appear here."
             />
           ) : (
@@ -598,11 +569,10 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
             <h2 className="dash-card-title" id="dash-funnel-title">
               Deal lifecycle
             </h2>
-            <p className="dash-card-sub">How many deals reached each stage.</p>
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No lifecycle yet"
+              title="No lifecycle yet. Run a demo deal."
               text="Stages fill in as deals are funded, shipped and settled."
             />
           ) : (
@@ -636,11 +606,6 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
                   </div>
                 ))}
               </div>
-              <p className="dash-card-note">
-                Read from each deal status and its recorded events. A refunded deal
-                can settle without becoming claimable, so the settled bar can be
-                wider than the one before it.
-              </p>
             </>
           )}
         </article>
@@ -650,11 +615,10 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
             <h2 className="dash-card-title" id="dash-templates-title">
               Template mix
             </h2>
-            <p className="dash-card-sub">Which deal templates shaped these terms.</p>
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No templates yet"
+              title="No templates yet. Run a demo deal."
               text="Deals created from a template will be counted here."
             />
           ) : (
@@ -699,11 +663,10 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
             <h2 className="dash-card-title" id="dash-feed-title">
               Latest activity
             </h2>
-            <p className="dash-card-sub">The most recent recorded events across your deals.</p>
           </div>
           {feed.length === 0 ? (
             <EmptyState
-              title="No activity yet"
+              title="No activity yet. Run a demo deal."
               text={
                 total === 0
                   ? "Create a protected deal and its first event will land here."
@@ -748,11 +711,10 @@ export function OverviewDashboard({ escrows }: { escrows: Escrow[] }) {
             <h2 className="dash-card-title" id="dash-recent-title">
               Recent deals
             </h2>
-            <p className="dash-card-sub">Newest first. Open a deal to see its full record.</p>
           </div>
           {recent.length === 0 ? (
             <EmptyState
-              title="No deals yet"
+              title="No deals yet. Run a demo deal."
               text="Create a protected deal and it will be listed here."
             />
           ) : (

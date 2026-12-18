@@ -1278,6 +1278,34 @@ export default function App() {
     });
   }, []);
 
+  const [demoBusy, setDemoBusy] = useState(false);
+  async function runDemoDeals() {
+    if (demoBusy) return;
+    setDemoBusy(true);
+    try {
+      const seeds = [
+        { item: "Demo · Woven tote bag", amount: 45, sellerName: "Maya (demo seller)", stage: "shipped" },
+        { item: "Demo · Logo design pack", amount: 120, sellerName: "Jonas (demo seller)", stage: "claimable" },
+        { item: "Demo · Sneakers, size 42", amount: 80, sellerName: "Aisha (demo seller)", stage: "claimed" },
+      ] as const;
+      await Promise.all(seeds.map(async (seed) => {
+        let e = await createEscrow({
+          item: seed.item,
+          description: "Labelled simulation demo deal. No real money moves.",
+          amount: seed.amount, settlementAsset: "USDC",
+          sellerName: seed.sellerName, sellerCity: "Demo", sellerContact: "Demo chat",
+          terms: { shipDays: 7, confirmDays: 3, disputePolicy: "Demo dispute policy. A named arbiter decides inside 30 days." },
+        }, "simulation");
+        e = await fundEscrow(e, "USDC", seed.amount, "Demo buyer");
+        e = await shipEscrow(e);
+        if (seed.stage !== "shipped") e = await confirmEscrow(e);
+        if (seed.stage === "claimed") e = await claimEscrow(e);
+        upsert(e);
+      }));
+    } catch { /* demo seeding is best effort; dashboard stays honest */ }
+    finally { setDemoBusy(false); }
+  }
+
   async function judgeDemo(mode: ChainMode) {
     setJudgeBusy(true);
     setJudgeError("");
@@ -1382,7 +1410,7 @@ export default function App() {
       case "terms": return <TermsPage />;
       case "privacy": return <PrivacyPage />;
       case "contact": return <ContactPage />;
-      case "overview": return <OverviewDashboard escrows={escrows} />;
+      case "overview": return <OverviewDashboard escrows={escrows} onRunDemo={runDemoDeals} demoBusy={demoBusy} />;
       case "received": return <ReceivedDeals escrows={escrows} />;
       case "disputes": return <DisputesPage escrows={escrows} />;
       case "signal": return <SignalPage escrows={escrows} />;
@@ -1467,7 +1495,6 @@ export default function App() {
           <div className="shell-main">
             <Topbar escrows={escrows} theme={theme} onToggleTheme={toggleTheme} />
             {body}
-            <SiteFooter />
           </div>
           <MobileNav route={route} />
         </div>
