@@ -6,6 +6,7 @@ import { track } from "./analytics";
 import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath, passportLink, saleLink } from "./systems";
 import { CreateSale, Landing } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
+import { OverviewDashboard } from "./dashboard";
 import {
   AssetsPage,
   ContactPage,
@@ -18,7 +19,6 @@ import {
   HowItWorks,
   MyTransactions,
   Notifications,
-  Overview,
   PassportIndex,
   PrivacyPage,
   ReceivedDeals,
@@ -232,6 +232,148 @@ function Header({
         </div>
       </nav>
     </header>
+  );
+}
+
+
+/* App shell: grouped sidebar and command bar, after the reference
+   dashboards. Public pages keep the marketing header. */
+
+const SIDE_GROUPS: Array<{ label: string; links: Array<[string, string, string, string]> }> = [
+  { label: "Deals", links: [
+    ["#/overview", "Overview", "overview", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"],
+    ["#/create", "Create Deal", "create", "M12 5v14M5 12h14"],
+    ["#/sales", "My Transactions", "sales", "M4 7h16M4 12h16M4 17h10"],
+    ["#/received", "Received Deals", "received", "M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"],
+  ]},
+  { label: "Trust", links: [
+    ["#/passport", "Deal Passport", "passport", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"],
+    ["#/milestones", "Milestones", "milestones", "M5 21V4m0 1h11l-2.5 3.5L16 12H5"],
+    ["#/disputes", "Disputes", "disputes", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"],
+    ["#/signal", "Caparra Signal", "signal", "M4 14c2-6 4-9 6-9s3 12 5 12 3-5 5-5"],
+  ]},
+  { label: "Build", links: [
+    ["#/dev", "Developer Hub", "dev", "m8 8-4 4 4 4m8-8 4 4-4 4"],
+    ["#/agents", "Agent Centre", "agents", "M12 3a4 4 0 0 1 4 4c3 1 5 3.5 5 7a7 7 0 0 1-14 0c0-3.5 2-6 5-7a4 4 0 0 1 0-8Z"],
+    ["#/notifications", "Notifications", "notifications", "M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"],
+    ["#/settings", "Settings", "settings", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"],
+  ]},
+];
+
+const APP_PAGES = new Set(["overview","received","disputes","signal","dev","notifications","settings","milestones","agents"]);
+
+function isAppRoute(route: Route): boolean {
+  return route.name === "create" || route.name === "sales" || route.name === "passport" ||
+    route.name === "escrow" || (route.name === "page" && APP_PAGES.has(route.page));
+}
+
+function SideIcon({ d }: { d: string }) {
+  return (
+    <svg className="side-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Sidebar({ route }: { route: Route }) {
+  const page = route.name === "page" ? route.page : route.name;
+  return (
+    <aside className="sidebar">
+      <a className="sidebar-brand" href="#/" aria-label="Caparra home">
+        <Logo />
+        <span>
+          <span className="logo-name">Caparra</span>
+          <span className="logo-tag">Trust that travels</span>
+        </span>
+      </a>
+      <nav aria-label="App">
+        {SIDE_GROUPS.map((group) => (
+          <div className="side-group" key={group.label}>
+            <span className="side-group-label">{group.label}</span>
+            {group.links.map(([href, label, key, d]) => (
+              <a key={key} href={href} className={page === key ? "side-link active" : "side-link"} aria-current={page === key ? "page" : undefined}>
+                <SideIcon d={d} />
+                {label}
+              </a>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="sidebar-foot">
+        <a href="#/create" className="btn btn-primary btn-block">Create a protected deal</a>
+        <p>Testnet and simulation. No real money moves here.</p>
+      </div>
+    </aside>
+  );
+}
+
+function Topbar({ escrows, theme, onToggleTheme }: { escrows: Escrow[]; theme: Theme; onToggleTheme: () => void }) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const q = query.trim().toLowerCase();
+  const results = q
+    ? escrows.filter((e) => [e.item, e.sellerName, e.settlementAsset, STATUS_LABEL[e.status]].join(" ").toLowerCase().includes(q)).slice(0, 6)
+    : [];
+  return (
+    <div className="topbar">
+      <a className="topbar-brand" href="#/" aria-label="Caparra home"><Logo size={30} /><span className="logo-name">Caparra</span></a>
+      <div className="topbar-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input
+          type="search"
+          value={query}
+          placeholder="Search deals, sellers, assets"
+          aria-label="Search deals"
+          onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => window.setTimeout(() => setOpen(false), 160)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && results[0]) { go(escrowPath(results[0], "seller")); setOpen(false); }
+            if (e.key === "Escape") setOpen(false);
+          }}
+        />
+        {open && q ? (
+          <div className="search-results" role="listbox" aria-label="Search results">
+            {results.length === 0 ? (
+              <p className="search-empty">No deals on this device match that search.</p>
+            ) : results.map((e) => (
+              <a key={e.id} href={`#${escrowPath(e, "seller")}`} role="option" aria-selected="false">
+                <strong>{e.item}</strong>
+                <span>{e.sellerName} · {e.amount} {e.settlementAsset} · {STATUS_LABEL[e.status]}</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div className="topbar-actions">
+        <a href="#/notifications" className="topbar-icon" aria-label="Notifications">
+          <SideIcon d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0" />
+        </a>
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        <a href="#/create" className="btn btn-primary btn-small topbar-create">Create a deal</a>
+      </div>
+    </div>
+  );
+}
+
+function MobileNav({ route }: { route: Route }) {
+  const page = route.name === "page" ? route.page : route.name;
+  const links: Array<[string, string, string, string]> = [
+    ["#/overview", "Overview", "overview", SIDE_GROUPS[0].links[0][3]],
+    ["#/sales", "Deals", "sales", SIDE_GROUPS[0].links[2][3]],
+    ["#/create", "Create", "create", SIDE_GROUPS[0].links[1][3]],
+    ["#/passport", "Passport", "passport", SIDE_GROUPS[1].links[0][3]],
+    ["#/settings", "Settings", "settings", SIDE_GROUPS[2].links[3][3]],
+  ];
+  return (
+    <nav className="mobile-nav" aria-label="App">
+      {links.map(([href, label, key, d]) => (
+        <a key={key} href={href} className={page === key ? "active" : ""} aria-current={page === key ? "page" : undefined}>
+          <SideIcon d={d} />
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
   );
 }
 
@@ -1240,7 +1382,7 @@ export default function App() {
       case "terms": return <TermsPage />;
       case "privacy": return <PrivacyPage />;
       case "contact": return <ContactPage />;
-      case "overview": return <Overview escrows={escrows} />;
+      case "overview": return <OverviewDashboard escrows={escrows} />;
       case "received": return <ReceivedDeals escrows={escrows} />;
       case "disputes": return <DisputesPage escrows={escrows} />;
       case "signal": return <SignalPage escrows={escrows} />;
@@ -1319,9 +1461,23 @@ export default function App() {
       >
         Skip to the main content
       </a>
-      <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
-      {body}
-      <SiteFooter />
+      {isAppRoute(route) ? (
+        <div className="shell">
+          <Sidebar route={route} />
+          <div className="shell-main">
+            <Topbar escrows={escrows} theme={theme} onToggleTheme={toggleTheme} />
+            {body}
+            <SiteFooter />
+          </div>
+          <MobileNav route={route} />
+        </div>
+      ) : (
+        <>
+          <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
+          {body}
+          <SiteFooter />
+        </>
+      )}
     </ErrorBoundary>
   );
 }
