@@ -2418,3 +2418,64 @@ svg.dash-donut {
   .dash-table caption{display:none}
   .dash-legend-label{font-size:.76rem}
 }
+
+/* Live testnet dashboard source line, error and loading skeleton */
+.dash-live-line { color: var(--muted); font-size: .8rem; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.dash-live-error { color: var(--danger); font-size: .85rem; margin: 6px 0 0; }
+.dash-retry {
+  min-height: 36px; padding: 6px 14px; margin-left: 6px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card-bg); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
+}
+.dash-skeleton-card { min-height: 96px; }
+.dash-skeleton-bar {
+  display: block; height: 12px; border-radius: 6px; margin-top: 10px;
+  background: var(--track); animation: pulse-soft 1.4s ease-in-out infinite;
+}
+.dash-skeleton-bar--label { width: 55%; height: 10px; margin-top: 0; }
+.dash-skeleton-bar--value { width: 38%; height: 26px; }
+@media (prefers-reduced-motion: reduce) {
+  .dash-skeleton-bar { animation: none; }
+}
+
+/* ---- Compact app pages (same density as the dashboard) ----
+   Inside the shell every screen is a working app page, not a marketing
+   page: no eyebrow pill, a dashboard-size title, a one-look intro line,
+   and cards at dashboard padding. Public pages keep the big hero type
+   because they render outside .shell. Copy is unchanged, only sized. */
+.shell .page { padding: 14px clamp(12px, 3vw, 36px) 28px; }
+.shell .page > .wrap > .eyebrow,
+.shell .page > .narrow > .eyebrow { display: none; }
+.shell .page h1 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+.shell .page .page-sub { font-size: .88rem; line-height: 1.45; margin: 0 0 14px; max-width: 72ch; }
+.shell .page h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.shell .page h3 { font-size: .95rem; margin: 0 0 6px; }
+.shell .card, .shell .step-card { padding: 14px; border-radius: 16px; margin-bottom: 12px; }
+.shell .card p, .shell .step-card p { font-size: .92rem; line-height: 1.5; margin: 0 0 8px; }
+.shell .system-grid, .shell .steps { gap: 12px; }
+.shell .empty { text-align: left; padding: 16px; }
+.shell .empty h2 { font-size: 1rem; }
+.shell .empty p { margin: 0 0 4px; font-size: .9rem; }
+.shell .empty-actions { justify-items: stretch; margin-top: 12px; gap: 8px; }
+.shell .empty-actions .btn { min-width: 0; min-height: 44px; padding: 10px 14px; font-size: .92rem; }
+.shell .empty-medallion { display: none; }
+.shell .deal-rows { gap: 10px; }
+.shell .sale-row { padding: 12px 14px; border-radius: 16px; gap: 10px; flex-wrap: wrap; }
+.shell .sale-row-main { min-height: 0; }
+.shell .sale-meta { font-size: .82rem; }
+.shell .sale-row > .btn { min-height: 38px; padding: 8px 14px; font-size: .88rem; }
+.shell .notification-list { gap: 10px; }
+.shell .notification { padding: 12px 14px; }
+.shell .field { margin-bottom: 12px; }
+.shell .create-steps { margin: 0 0 14px; gap: 6px 14px; font-size: .88rem; }
+.shell .action-stack { margin-top: 12px; gap: 8px; }
+@media (max-width: 640px) {
+  .shell .page { padding: 10px 10px 24px; }
+  .shell .page h1 { font-size: 1.22rem; }
+  .shell .card, .shell .step-card { padding: 12px; }
+  .shell .sale-row > .btn { width: 100%; }
+}
+@media (max-width: 360px) {
+  .mobile-nav { left: 8px; right: 8px; padding: 6px; }
+  .mobile-nav a, .mobile-nav button, .mobile-nav .side-link { font-size: .62rem; padding: 6px 2px; }
+}

@@ -15,7 +15,7 @@ import {
   xdr,
 } from "@stellar/stellar-sdk";
 import { config, sellerNet } from "../config";
-import type { ChainAdapter, Escrow, EscrowStatus, Role, StepResult } from "./types";
+import type { ChainAdapter, ChainIndexResult, Escrow, EscrowStatus, Role, StepResult } from "./types";
 import { canonicalListing, decodeListing, eventId, newId } from "./types";
 
 /**
@@ -322,6 +322,66 @@ function requireSecret(secret: string | undefined, role: string): Keypair {
     );
   }
   return Keypair.fromSecret(secret);
+}
+
+const CHAIN_STATE_LABEL = [
+  "Waiting for funding",
+  "Money held",
+  "Shipped",
+  "Seller paid",
+  "Dispute under review",
+  "Arbiter decided",
+  "Buyer refunded",
+  "Cancelled",
+];
+
+/**
+ * Map one raw contract escrow to a dashboard row. Public chain facts
+ * only: the listing words are not on chain, so the item is a generic
+ * testnet label, and no creation date is invented (the contract stores
+ * deadlines, not a creation time). A non native settlement token is
+ * labelled by its contract id, never dressed up as XLM.
+ */
+function chainIndexEscrow(id: number, raw: ChainEscrow, readAt: number): Escrow | null {
+  if (raw.amount > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  const status = CHAIN_STATUS[Number(raw.state)] ?? "created";
+  const amount = Number(raw.amount) / STROOPS;
+  const isNative = raw.token === NATIVE_SAC;
+  const asset = isNative ? "XLM" : `token ${raw.token.slice(0, 6)}…`;
+  return {
+    id: `chain-${id}`,
+    item: `Testnet deal #${id}`,
+    description:
+      "Read live from the Stellar testnet escrow contract. Listing words stay in the " +
+      "share link, so only contract facts are shown here.",
+    amount,
+    settlementAsset: asset,
+    sellerName: `Seller ${raw.seller.slice(0, 6)}…`,
+    sellerCity: "",
+    sellerContact: "",
+    buyerName: raw.buyer ? `Buyer ${raw.buyer.slice(0, 6)}…` : "",
+    mode: "testnet",
+    status,
+    createdAt: 0,
+    remote: true,
+    paidWith: raw.buyer ? asset : undefined,
+    paidAmount: raw.buyer ? amount : undefined,
+    events: [
+      {
+        id: `chain-read-${id}`,
+        label: `Live testnet state: ${CHAIN_STATE_LABEL[Number(raw.state)] ?? status}`,
+        detail: `Escrow ${id} holds ${amount} ${asset} on Stellar testnet.`,
+        at: readAt,
+      },
+    ],
+    chain: {
+      contractEscrowId: id,
+      escrowAddress: config.contractId,
+      sellerAddress: raw.seller,
+      arbiterAddress: raw.arbiter,
+      buyerAddress: raw.buyer ?? undefined,
+    },
+  };
 }
 
 export const testnetAdapter: ChainAdapter = {
@@ -644,6 +704,35 @@ export const testnetAdapter: ChainAdapter = {
         txHash: hash,
       },
     };
+  },
+
+  async readChainIndex(limit: number): Promise<ChainIndexResult> {
+    const totalOnChain = Number(await simulate("escrow_count", []));
+    const bounded = Math.max(0, Math.min(Math.floor(limit) || 0, 48));
+    const firstId = Math.max(0, totalOnChain - bounded);
+    const ids: number[] = [];
+    for (let id = totalOnChain - 1; id >= firstId; id -= 1) ids.push(id);
+    const readAt = Date.now();
+    const escrows: Escrow[] = [];
+    // Small batches so a phone on a slow network is not hit with a burst
+    // of parallel simulations, and one unreadable escrow cannot sink the
+    // whole dashboard. Failures are skipped, never invented.
+    for (let start = 0; start < ids.length; start += 6) {
+      const batch = ids.slice(start, start + 6);
+      const settled = await Promise.allSettled(
+        batch.map(async (id) => {
+          const raw = (await simulate("get_escrow", [u64(id)])) as ChainEscrow;
+          return chainIndexEscrow(id, raw, readAt);
+        }),
+      );
+      for (const result of settled) {
+        if (result.status === "fulfilled" && result.value) escrows.push(result.value);
+      }
+    }
+    if (totalOnChain > 0 && escrows.length === 0) {
+      throw new Error("No escrows could be read from the testnet contract.");
+    }
+    return { totalOnChain, escrows, readAt };
   },
 
   async syncStatus(escrow: Escrow): Promise<EscrowStatus | null> {

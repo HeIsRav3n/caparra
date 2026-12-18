@@ -177,7 +177,25 @@ interface FundsGroup {
   count: number;
 }
 
-export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: Escrow[]; onRunDemo?: () => void; demoBusy?: boolean }) {
+export interface LiveDealsState {
+  status: "loading" | "ready" | "error";
+  /** Total escrows on the testnet contract, when read. */
+  totalOnChain?: number;
+  /** How many live escrows are merged into this dashboard. */
+  shown?: number;
+  /** When the live snapshot was read, epoch ms. */
+  readAt?: number;
+  onRetry?: () => void;
+}
+
+function dealHref(escrow: Escrow): string {
+  const contractId = escrow.chain.contractEscrowId;
+  return contractId === undefined
+    ? `#/s/${escrow.id}/seller`
+    : `#/s/${escrow.id}/seller?c=${contractId}`;
+}
+
+export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escrows: Escrow[]; onRunDemo?: () => void; demoBusy?: boolean; live?: LiveDealsState }) {
   const total = escrows.length;
 
   const byStatus = Object.fromEntries(
@@ -354,9 +372,27 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
     });
   const templateMax = Math.max(0, ...templateRows.map((row) => row.count));
 
+  /* Live chain deals carry no invented creation date, so recency falls
+     back to their latest recorded event (the live read) and contract id. */
+  const recentKey = (escrow: Escrow) => {
+    const created = validDate(escrow.createdAt)?.getTime() ?? 0;
+    const latestEventAt = Math.max(0, ...escrow.events.map((event) => validDate(event.at)?.getTime() ?? 0));
+    return Math.max(created, latestEventAt) * 1000 + (escrow.chain.contractEscrowId ?? 0);
+  };
   const recent = [...escrows]
-    .sort((a, b) => (validDate(b.createdAt)?.getTime() ?? 0) - (validDate(a.createdAt)?.getTime() ?? 0))
+    .sort((a, b) => recentKey(b) - recentKey(a))
     .slice(0, RECENT_LIMIT);
+
+  const liveLine =
+    live?.status === "ready"
+      ? `Live from Stellar testnet · ${live.totalOnChain ?? 0} ${plural(live.totalOnChain ?? 0, "deal", "deals")} on chain` +
+        ((live.totalOnChain ?? 0) > (live.shown ?? 0)
+          ? `, newest ${live.shown ?? 0} shown`
+          : "") +
+        (live.readAt ? ` · read ${formatMoment(live.readAt)}` : "")
+      : live?.status === "loading"
+        ? "Reading live deals from Stellar testnet…"
+        : null;
 
   return (
     <main className="dash-page">
@@ -366,6 +402,17 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           <h1 className="dash-title">Your deals at a glance</h1>
           
           <p className="dash-head-meta">{total} {plural(total, "deal", "deals")} · {activeCount} active · {disputeCount} in dispute</p>
+          {liveLine && <p className="dash-live-line" role="status">{liveLine}</p>}
+          {live?.status === "error" && (
+            <p className="dash-live-error" role="alert">
+              Live testnet deals could not be read. Showing deals from this device only.{" "}
+              {live.onRetry && (
+                <button type="button" className="dash-retry" onClick={live.onRetry}>
+                  Retry
+                </button>
+              )}
+            </p>
+          )}
         </div>
         <div className="dash-head-actions">
           {onRunDemo && (
@@ -377,7 +424,23 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
         </div>
       </header>
 
-      <section className="dash-kpis" aria-label="Deal summary">
+      {live?.status === "loading" && total === 0 ? (
+        <section className="dash-kpis dash-skeleton" aria-label="Loading live deals" aria-busy="true">
+          {[0, 1, 2, 3].map((slot) => (
+            <div className="dash-kpi dash-skeleton-card" key={slot} aria-hidden="true">
+              <span className="dash-skeleton-bar dash-skeleton-bar--label" />
+              <span className="dash-skeleton-bar dash-skeleton-bar--value" />
+              <span className="dash-skeleton-bar" />
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      <section
+        className="dash-kpis"
+        aria-label="Deal summary"
+        hidden={live?.status === "loading" && total === 0}
+      >
         <article className="dash-kpi dash-kpi--active">
           <h2 className="dash-kpi-label">Active escrows</h2>
           <p className="dash-kpi-value">{activeCount}</p>
@@ -507,7 +570,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No deals yet. Run a demo deal."
+              title={live?.status === "loading" ? "Reading live testnet deals…" : "No deals yet. Run a demo deal."}
               text="Create a protected deal and its state will appear here."
             />
           ) : (
@@ -572,7 +635,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No lifecycle yet. Run a demo deal."
+              title={live?.status === "loading" ? "Reading live testnet deals…" : "No lifecycle yet. Run a demo deal."}
               text="Stages fill in as deals are funded, shipped and settled."
             />
           ) : (
@@ -618,7 +681,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           </div>
           {total === 0 ? (
             <EmptyState
-              title="No templates yet. Run a demo deal."
+              title={live?.status === "loading" ? "Reading live testnet deals…" : "No templates yet. Run a demo deal."}
               text="Deals created from a template will be counted here."
             />
           ) : (
@@ -666,7 +729,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           </div>
           {feed.length === 0 ? (
             <EmptyState
-              title="No activity yet. Run a demo deal."
+              title={live?.status === "loading" ? "Reading live testnet deals…" : "No activity yet. Run a demo deal."}
               text={
                 total === 0
                   ? "Create a protected deal and its first event will land here."
@@ -679,7 +742,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
                 <li className="dash-feed-item" key={`${escrow.id}|${event.id}`}>
                   <a
                     className="dash-feed-link"
-                    href={`#/s/${escrow.id}/seller`}
+                    href={dealHref(escrow)}
                     aria-label={`${event.label}. ${escrow.item}. ${formatMoment(event.at)}.`}
                   >
                     <span
@@ -714,7 +777,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
           </div>
           {recent.length === 0 ? (
             <EmptyState
-              title="No deals yet. Run a demo deal."
+              title={live?.status === "loading" ? "Reading live testnet deals…" : "No deals yet. Run a demo deal."}
               text="Create a protected deal and it will be listed here."
             />
           ) : (
@@ -740,7 +803,7 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy }: { escrows: E
                       <th scope="row">
                         <a
                           className="dash-table-link"
-                          href={`#/s/${escrow.id}/seller`}
+                          href={dealHref(escrow)}
                           aria-label={`Open ${escrow.item}. ${STATUS_LABEL[escrow.status]}.`}
                         >
                           {escrow.item}

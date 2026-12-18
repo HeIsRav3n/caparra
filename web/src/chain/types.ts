@@ -228,6 +228,23 @@ export interface ChainAdapter {
   ): Promise<StepResult>;
   /** Current on-chain status for a local testnet sale, or null if unreadable. */
   syncStatus?(escrow: Escrow): Promise<EscrowStatus | null>;
+  /**
+   * Read the newest escrows straight from chain for the dashboard, so a
+   * fresh visitor sees real testnet state instead of device local zeros.
+   * Bounded by `limit`. Public chain facts only: listing words are not on
+   * chain (only their hash is), so items carry generic testnet labels.
+   */
+  readChainIndex?(limit: number): Promise<ChainIndexResult>;
+}
+
+/** Result of a bounded chain index read for the dashboard. */
+export interface ChainIndexResult {
+  /** Total escrows that exist on the contract. */
+  totalOnChain: number;
+  /** Newest escrows read, newest contract id first. */
+  escrows: Escrow[];
+  /** When this snapshot was read from chain, epoch ms. */
+  readAt: number;
 }
 
 export function newId(): string {

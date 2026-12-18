@@ -7,6 +7,8 @@ import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath,
 import { CreateSale, Landing } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
 import { OverviewDashboard } from "./dashboard";
+import type { LiveDealsState } from "./dashboard";
+import type { ChainIndexResult } from "./chain/types";
 import {
   AssetsPage,
   ContactPage,
@@ -35,6 +37,8 @@ import {
   disputeEscrow,
   fundEscrow,
   loadEscrows,
+  loadLiveDeals,
+  mergeDeals,
   prepareWalletTx,
   quotePayAmount,
   readRemoteEscrow,
@@ -1279,6 +1283,38 @@ export default function App() {
   }, []);
 
   const [demoBusy, setDemoBusy] = useState(false);
+
+  // Live testnet deals for the dashboard: read from chain when the
+  // overview opens, so a fresh visitor sees real state, not zeros.
+  // Device deals stay the source for listing words and timelines;
+  // mergeDeals dedupes by contract escrow id.
+  const [liveIndex, setLiveIndex] = useState<ChainIndexResult | null>(null);
+  const [liveStatus, setLiveStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const loadLive = useCallback((force = false) => {
+    setLiveStatus("loading");
+    loadLiveDeals(force)
+      .then((result) => {
+        setLiveIndex(result);
+        setLiveStatus("ready");
+      })
+      .catch(() => setLiveStatus("error"));
+  }, []);
+  const onOverview = route.name === "page" && route.page === "overview";
+  useEffect(() => {
+    if (onOverview && liveStatus === "idle") loadLive();
+  }, [onOverview, liveStatus, loadLive]);
+  const dashboardEscrows = useMemo(
+    () => mergeDeals(escrows, liveIndex?.escrows ?? []),
+    [escrows, liveIndex],
+  );
+  const liveState: LiveDealsState = {
+    status: liveStatus === "idle" ? "loading" : liveStatus,
+    totalOnChain: liveIndex?.totalOnChain,
+    shown: liveIndex?.escrows.length,
+    readAt: liveIndex?.readAt,
+    onRetry: () => loadLive(true),
+  };
+
   async function runDemoDeals() {
     if (demoBusy) return;
     setDemoBusy(true);
@@ -1410,7 +1446,7 @@ export default function App() {
       case "terms": return <TermsPage />;
       case "privacy": return <PrivacyPage />;
       case "contact": return <ContactPage />;
-      case "overview": return <OverviewDashboard escrows={escrows} onRunDemo={runDemoDeals} demoBusy={demoBusy} />;
+      case "overview": return <OverviewDashboard escrows={dashboardEscrows} onRunDemo={runDemoDeals} demoBusy={demoBusy} live={liveState} />;
       case "received": return <ReceivedDeals escrows={escrows} />;
       case "disputes": return <DisputesPage escrows={escrows} />;
       case "signal": return <SignalPage escrows={escrows} />;

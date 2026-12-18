@@ -1,4 +1,4 @@
-import type { ChainAdapter, ChainMode, CreateInput, Escrow, EscrowStatus, Role } from "./chain/types";
+import type { ChainAdapter, ChainIndexResult, ChainMode, CreateInput, Escrow, EscrowStatus, Role } from "./chain/types";
 import { newId } from "./chain/types";
 import { simulationAdapter } from "./chain/simulation";
 
@@ -146,6 +146,65 @@ export async function submitWalletTx(
   const result = await adapter.submitWalletTx(escrow, action, signedXdr, address);
   const next = apply(escrow, action === "fund" ? "funded" : "claimable", result);
   return buyerName ? { ...next, buyerName } : next;
+}
+
+const LIVE_CACHE_KEY = "caparra.liveIndex.v1";
+const LIVE_CACHE_MS = 60_000;
+export const LIVE_DEAL_LIMIT = 24;
+
+function readLiveCache(): ChainIndexResult | null {
+  try {
+    const raw = sessionStorage.getItem(LIVE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ChainIndexResult;
+    if (!parsed || !Array.isArray(parsed.escrows) || typeof parsed.readAt !== "number") return null;
+    return Date.now() - parsed.readAt < LIVE_CACHE_MS ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Newest real testnet escrows for the dashboard, read from chain on
+ * overview load and cached briefly in session storage so flipping
+ * between pages does not refetch. `force` skips the cache for retry.
+ */
+export async function loadLiveDeals(force = false): Promise<ChainIndexResult> {
+  if (!force) {
+    const cached = readLiveCache();
+    if (cached) return cached;
+  }
+  const adapter = await adapterFor("testnet");
+  if (!adapter.readChainIndex) throw new Error("Live testnet reading is unavailable.");
+  const result = await adapter.readChainIndex(LIVE_DEAL_LIMIT);
+  try {
+    sessionStorage.setItem(LIVE_CACHE_KEY, JSON.stringify(result));
+  } catch {
+    // Private browsing can refuse session storage. The read still counts.
+  }
+  return result;
+}
+
+/**
+ * Merge device deals with live chain deals for the dashboard. A deal
+ * created on this device also exists on chain, so dedupe by contract
+ * escrow id and keep the device copy, which carries the listing words
+ * and timeline. Simulation deals never collide: they have no contract id.
+ */
+export function mergeDeals(device: Escrow[], live: Escrow[]): Escrow[] {
+  const deviceContractIds = new Set(
+    device
+      .map((escrow) => escrow.chain.contractEscrowId)
+      .filter((id): id is number => id !== undefined),
+  );
+  const seen = new Set<number>();
+  const fresh = live.filter((escrow) => {
+    const id = escrow.chain.contractEscrowId;
+    if (id === undefined || deviceContractIds.has(id) || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  return [...device, ...fresh];
 }
 
 /** Refresh a local testnet sale status from chain. Returns null if unreadable. */
