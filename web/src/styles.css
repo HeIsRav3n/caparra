@@ -2479,3 +2479,214 @@ svg.dash-donut {
   .mobile-nav { left: 8px; right: 8px; padding: 6px; }
   .mobile-nav a, .mobile-nav button, .mobile-nav .side-link { font-size: .62rem; padding: 6px 2px; }
 }
+
+/* ---- Futuristic polish (2026-12-18, from user phone screenshot) ----
+   Fixes: donut centre label was centred in a 224px overlay over a 104px
+   ring, so it sat low and clipped under the ring. Ring and overlay now
+   share one --donut-size. Bottom nav clearance raised so floating nav
+   never covers the last card. Fluid type, aurora glows, glass sheen,
+   glowing bars, chart entrances. Reduced motion kills all of it. */
+
+/* Donut: one size drives ring and centre label at every width. */
+.dash-donut-wrap { --donut-size: clamp(116px, 33vw, 152px); }
+svg.dash-donut {
+  width: var(--donut-size);
+  height: var(--donut-size);
+  filter: drop-shadow(0 6px 18px rgba(64, 110, 255, 0.35));
+  animation: donut-in 0.8s var(--ease-out) both;
+}
+:root[data-theme="light"] svg.dash-donut { filter: drop-shadow(0 6px 16px rgba(43, 79, 216, 0.22)); }
+.dash-donut-wrap .dash-donut-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--donut-size);
+  height: var(--donut-size);
+  aspect-ratio: auto;
+  padding: 0;
+  gap: 1px;
+}
+.dash-donut-total { font-size: clamp(1.35rem, 6vw, 1.8rem); line-height: 1; }
+.dash-donut-caption {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@keyframes donut-in {
+  from { opacity: 0; transform: rotate(-24deg) scale(0.92); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+.dash-donut-seg { stroke-linecap: butt; }
+
+/* Fluid type scale across shell, dashboard and landing. */
+.shell .page h1 { font-size: clamp(1.22rem, 4.6vw, 1.45rem); }
+.dash-head h1 { font-size: clamp(1.25rem, 5vw, 1.6rem); letter-spacing: -0.02em; }
+.dash-card-title { font-size: clamp(0.92rem, 3.6vw, 1.02rem); letter-spacing: -0.01em; }
+.dash-kpi-value { font-size: clamp(1.3rem, 5.4vw, 1.7rem); }
+.dash-legend-item, .dash-funnel-label, .dash-funnel-value { font-size: clamp(0.76rem, 3.2vw, 0.85rem); }
+.hero h1 { font-size: clamp(2.3rem, 8.5vw, 4.1rem); }
+
+/* Card consistency: one radius, one padding rhythm, glass sheen. */
+.dash-card, .dash-kpi, .shell .card, .shell .step-card, .shell .sale-row {
+  border-radius: 18px;
+  position: relative;
+}
+.dash-card::before, .dash-kpi::before { z-index: 0; }
+:root[data-theme="dark"] .dash-card, :root[data-theme="dark"] .dash-kpi {
+  background:
+    linear-gradient(160deg, rgba(126, 162, 255, 0.1), rgba(126, 162, 255, 0) 42%),
+    var(--card-bg);
+  border-color: rgba(140, 170, 255, 0.2);
+}
+:root[data-theme="light"] .dash-card, :root[data-theme="light"] .dash-kpi {
+  background:
+    linear-gradient(160deg, rgba(43, 79, 216, 0.05), rgba(43, 79, 216, 0) 46%),
+    #ffffff;
+}
+.dash-kpi, .dash-card, .shell .sale-row {
+  transition: transform 0.25s var(--ease-out), border-color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+@media (hover: hover) {
+  .dash-kpi:hover, .dash-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow), 0 0 24px rgba(64, 110, 255, 0.16);
+  }
+}
+.dash-kpi:active, .btn:active, .mobile-nav a:active { transform: scale(0.98); }
+
+/* Aurora backdrop: drifting cobalt, ice and violet glows plus a faint
+   grid in dark; luminous wash in light. Fixed, behind everything,
+   never intercepts touch. */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(42% 34% at 18% 12%, var(--glow-1), transparent 70%),
+    radial-gradient(38% 30% at 84% 22%, var(--glow-2), transparent 70%),
+    radial-gradient(44% 36% at 55% 92%, var(--glow-3), transparent 72%);
+  animation: aurora-drift 26s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.07); }
+}
+:root[data-theme="dark"] body::after {
+  background:
+    linear-gradient(rgba(140, 170, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(140, 170, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(75% 60% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(75% 60% at 50% 0%, #000 30%, transparent 100%);
+}
+:root[data-theme="light"] body::after {
+  background:
+    radial-gradient(50% 36% at 50% -6%, rgba(120, 170, 255, 0.16), transparent 72%);
+}
+
+/* Glowing progress: funnel, bars, minibars, sparkline. */
+.dash-funnel-fill, .dash-bar-fill, .dash-minibar-fill {
+  box-shadow: 0 0 10px rgba(95, 208, 242, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: bar-grow 0.9s var(--ease-out) both;
+  transform-origin: left center;
+}
+:root[data-theme="light"] .dash-funnel-fill,
+:root[data-theme="light"] .dash-bar-fill,
+:root[data-theme="light"] .dash-minibar-fill {
+  box-shadow: 0 0 8px rgba(43, 79, 216, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dash-spark { filter: drop-shadow(0 3px 8px rgba(95, 208, 242, 0.5)); }
+.dash-dot.active, .dash-dot--testnet, .dash-dot--simulation {
+  box-shadow: 0 0 8px rgba(126, 162, 255, 0.8);
+}
+.dash-feed-marker { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 10px rgba(126, 162, 255, 0.65); }
+.dash-live-line::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 9px var(--mint);
+  animation: live-pulse 2.2s ease-in-out infinite;
+  vertical-align: 1px;
+}
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* Chart and card entrances, staggered by grid position. */
+.dash-grid > *, .dash-lower > * { animation: rise 0.55s var(--ease-out) both; }
+.dash-grid > :nth-child(2), .dash-lower > :nth-child(2) { animation-delay: 0.07s; }
+.dash-grid > :nth-child(3) { animation-delay: 0.14s; }
+
+/* Bottom nav: stronger glass, glowing active pill, and clearance so
+   content always scrolls fully clear of the floating bar. */
+@media (max-width: 900px) {
+  .shell-main { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+  .shell .page { padding-bottom: 34px; }
+  .dash-page { padding-bottom: 34px; }
+  html { scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-nav {
+    background: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: var(--shadow), 0 0 28px rgba(64, 110, 255, 0.22);
+  }
+  .mobile-nav a.active, .mobile-nav button.active,
+  .mobile-nav .side-link.active, .mobile-nav a[aria-current="page"] {
+    box-shadow: 0 6px 20px rgba(43, 79, 216, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+@media (max-width: 640px) {
+  .dash-page { padding: 10px 10px 34px; }
+  .shell .page { padding: 10px 10px 34px; }
+}
+
+/* Landing alignment: same aurora energy behind the hero. */
+.hero { position: relative; overflow: hidden; }
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 130%;
+  background:
+    radial-gradient(38% 44% at 22% 30%, var(--glow-1), transparent 72%),
+    radial-gradient(34% 40% at 80% 18%, var(--glow-2), transparent 72%),
+    radial-gradient(30% 38% at 55% 88%, var(--glow-3), transparent 74%);
+  animation: aurora-drift 30s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.hero > * { position: relative; z-index: 1; }
+.btn-primary, .dash-cta {
+  background-size: 160% 160%;
+  transition: filter 0.18s var(--ease-out), transform 0.18s var(--ease-spring),
+    background-position 0.5s var(--ease-out);
+}
+.btn-primary:hover, .dash-cta:hover { background-position: 85% 50%; }
+
+/* Reduced motion: no drift, pulse, grow or lift. */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .hero::before, svg.dash-donut,
+  .dash-funnel-fill, .dash-bar-fill, .dash-minibar-fill,
+  .dash-live-line::before, .dash-grid > *, .dash-lower > * {
+    animation: none !important;
+  }
+  .dash-kpi:hover, .dash-card:hover, .dash-kpi:active,
+  .btn:active, .mobile-nav a:active { transform: none; }
+}
+
+/* Light active nav pill: same luminous gradient as dark. */
+:root[data-theme="light"] .mobile-nav a.active,
+:root[data-theme="light"] .mobile-nav button.active,
+:root[data-theme="light"] .mobile-nav .side-link.active,
+:root[data-theme="light"] .mobile-nav a[aria-current="page"] {
+  background: var(--gradient-active);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(43, 79, 216, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
