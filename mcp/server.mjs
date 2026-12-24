@@ -16,7 +16,20 @@
  */
 import { appendFileSync } from "node:fs";
 import readline from "node:readline";
-import { CaparraCore, AuditLog, RateLimiter, TEMPLATES } from "caparra-ecosystem/core";
+// The shared core lives in ../ecosystem with its own dependencies. If they
+// were never installed the import fails deep inside Node; say what to run.
+// Diagnostics go to stderr: stdout is the MCP protocol channel.
+let core_;
+try {
+  core_ = await import("caparra-ecosystem/core");
+} catch (err) {
+  process.stderr.write(
+    `[caparra-mcp] Could not load the shared Caparra core: ${err?.message ?? err}\n` +
+    `[caparra-mcp] Run: npm --prefix ../ecosystem install   (from the mcp folder)\n`,
+  );
+  process.exit(1);
+}
+const { CaparraCore, AuditLog, RateLimiter, TEMPLATES } = core_;
 
 const ACTION_TOKEN = process.env.CAPARRA_MCP_TOKEN || "";
 const AUDIT_FILE = process.env.CAPARRA_MCP_AUDIT_FILE || "";

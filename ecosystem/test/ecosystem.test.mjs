@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert";
 import { execFile } from "node:child_process";
@@ -76,7 +77,7 @@ test("rate limiter caps calls per minute", () => {
 test("CLI init, auth placeholder, create draft, evidence, json errors", async () => {
   const home = mkdtempSync(join(tmpdir(), "caparra-cli-"));
   const env = { ...process.env, CAPARRA_HOME: home };
-  const cli = new URL("../src/cli.mjs", import.meta.url).pathname;
+  const cli = fileURLToPath(new URL("../src/cli.mjs", import.meta.url));
   const init = await exec("node", [cli, "init", "--name", "Test Merchant", "--json"], { env });
   assert.equal(JSON.parse(init.stdout).auth, "local-profile-only");
   const status = await exec("node", [cli, "auth", "status", "--json"], { env });

@@ -1,23 +1,48 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert";
 import { spawn } from "node:child_process";
 
-function client(env = {}) {
-  const proc = spawn("node", ["server.mjs"], { cwd: new URL("..", import.meta.url), env: { ...process.env, ...env } });
-  let buf = ""; const waiters = new Map();
+// Live testnet reads can be slow; anything past this is a real failure.
+const CALL_TIMEOUT_MS = Number(process.env.CAPARRA_MCP_TEST_TIMEOUT_MS || 45000);
+const live = new Set();
+after(() => { for (const p of live) p.kill(); });
+
+/**
+ * Spawn the server and talk JSON-RPC over stdio. A call never waits
+ * forever: it rejects on timeout or if the server exits, with the
+ * server's stderr attached, so a crash reads as a crash and not a hang.
+ */
+function client(t, env = {}) {
+  const proc = spawn(process.execPath, ["server.mjs"], { cwd: new URL("..", import.meta.url), env: { ...process.env, ...env } });
+  live.add(proc);
+  t.after(() => { proc.kill(); live.delete(proc); });
+  let buf = ""; let stderr = ""; let exited = null; const waiters = new Map();
+  proc.stderr.on("data", (d) => { stderr = (stderr + d).slice(-4000); });
+  proc.on("exit", (code, signal) => {
+    exited = `server exited (code ${code}, signal ${signal})`;
+    for (const { reject } of waiters.values()) reject(new Error(`${exited}\n${stderr}`));
+    waiters.clear();
+  });
   proc.stdout.on("data", (d) => { buf += d; let i;
     while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1);
       if (!line.trim()) continue; const msg = JSON.parse(line);
-      if (waiters.has(msg.id)) { waiters.get(msg.id)(msg); waiters.delete(msg.id); } } });
+      const w = waiters.get(msg.id);
+      if (w) { clearTimeout(w.timer); waiters.delete(msg.id); w.resolve(msg); } } });
   let nextId = 1;
-  const call = (method, params) => new Promise((resolve) => {
-    const id = nextId++; waiters.set(id, resolve);
+  const call = (method, params) => new Promise((resolve, reject) => {
+    if (exited) { reject(new Error(`${exited}\n${stderr}`)); return; }
+    const id = nextId++;
+    const timer = setTimeout(() => {
+      waiters.delete(id);
+      reject(new Error(`${method} got no reply in ${CALL_TIMEOUT_MS}ms\n${stderr}`));
+    }, CALL_TIMEOUT_MS);
+    waiters.set(id, { resolve: (m) => resolve(m), reject: (e) => { clearTimeout(timer); reject(e); }, timer });
     proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
   return { proc, call };
 }
 
-test("initialize, list tools, no dangerous tools", async () => {
-  const { proc, call } = client();
+test("initialize, list tools, no dangerous tools", async (t) => {
+  const { proc, call } = client(t);
   const init = await call("initialize", { protocolVersion: "2025-06-18" });
   assert.equal(init.result.serverInfo.name, "caparra-mcp");
   const list = await call("tools/list", {});
@@ -30,8 +55,8 @@ test("initialize, list tools, no dangerous tools", async () => {
   proc.kill();
 });
 
-test("policy check denies never delegable and over limit", async () => {
-  const { proc, call } = client();
+test("policy check denies never delegable and over limit", async (t) => {
+  const { proc, call } = client(t);
   await call("initialize", {});
   const denied = await call("tools/call", { name: "caparra_policy_check", arguments: { operation: "release-funds" } });
   assert.equal(denied.result.structuredContent.allowed, false);
@@ -43,8 +68,8 @@ test("policy check denies never delegable and over limit", async () => {
   proc.kill();
 });
 
-test("draft preparation creates nothing, approval stays pending", async () => {
-  const { proc, call } = client();
+test("draft preparation creates nothing, approval stays pending", async (t) => {
+  const { proc, call } = client(t);
   await call("initialize", {});
   const draft = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "Logo design", amount: 40, confirm: true } });
   assert.match(draft.result.structuredContent.nextStep, /created nothing/);
@@ -55,8 +80,8 @@ test("draft preparation creates nothing, approval stays pending", async () => {
   proc.kill();
 });
 
-test("action tools require token when configured", async () => {
-  const { proc, call } = client({ CAPARRA_MCP_TOKEN: "test-token" });
+test("action tools require token when configured", async (t) => {
+  const { proc, call } = client(t, { CAPARRA_MCP_TOKEN: "test-token" });
   await call("initialize", {});
   const denied = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "x", amount: 1, confirm: true } });
   assert.equal(denied.result.isError, true);
@@ -65,8 +90,8 @@ test("action tools require token when configured", async () => {
   proc.kill();
 });
 
-test("live testnet reads: count, escrow 0, passport, dispute", async () => {
-  const { proc, call } = client();
+test("live testnet reads: count, escrow 0, passport, dispute", async (t) => {
+  const { proc, call } = client(t);
   await call("initialize", {});
   const count = await call("tools/call", { name: "caparra_escrow_count", arguments: {} });
   assert.ok(count.result.structuredContent.escrowCount > 0, JSON.stringify(count.result));
@@ -82,8 +107,8 @@ test("live testnet reads: count, escrow 0, passport, dispute", async () => {
   proc.kill();
 });
 
-test("ecosystem tools: confirmation gate, prepare only, reputation, evidence", async () => {
-  const { proc, call } = client();
+test("ecosystem tools: confirmation gate, prepare only, reputation, evidence", async (t) => {
+  const { proc, call } = client(t);
   await call("initialize", {});
   const unconfirmed = await call("tools/call", { name: "create_transaction",
     arguments: { item: "Laptop", amount: 500 } });
@@ -109,8 +134,8 @@ test("ecosystem tools: confirmation gate, prepare only, reputation, evidence", a
   proc.kill();
 });
 
-test("live ecosystem reads: get and verify transaction 6", async () => {
-  const { proc, call } = client();
+test("live ecosystem reads: get and verify transaction 6", async (t) => {
+  const { proc, call } = client(t);
   await call("initialize", {});
   const got = await call("tools/call", { name: "get_transaction", arguments: { escrowId: 6 } });
   assert.equal(got.result.structuredContent.state, "Released");

@@ -7,7 +7,8 @@
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/mcp.test.mjs"
+    "test": "node --test test/mcp.test.mjs",
+    "pretest": "npm --prefix ../ecosystem install --no-audit --no-fund"
   },
   "dependencies": {
     "caparra-ecosystem": "file:../ecosystem"

@@ -263,11 +263,14 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
     if (current === 0 && imageUrl.trim() && !/^https:\/\/[^\s]+$/.test(imageUrl.trim()))
       return "The photo link must start with https:// so buyers only load it over a secure connection.";
     if (current === 1 && !sellerName.trim()) return "Add your name so the buyer knows who they are paying.";
+    if (current === 2 && !/^\d+(\.\d+)?$/.test(amount.trim())) return "Enter the amount as a plain number, like 45 or 12.50.";
     if (current === 2 && (!Number.isFinite(value) || value <= 0)) return "Enter an amount above zero.";
+    if (current === 2 && (amount.trim().split(".")[1]?.length ?? 0) > (mode === "testnet" ? 7 : 2))
+      return mode === "testnet" ? "XLM amounts can have at most 7 decimal places." : "Use at most 2 decimal places.";
     if (current === 2 && mode === "testnet" && value > 500)
       return "Live demo deals are capped at 500 XLM.";
-    if (current === 3 && (shipDays < 1 || shipDays > 90)) return "The shipping window must be between 1 and 90 days.";
-    if (current === 3 && (confirmDays < 1 || confirmDays > 90)) return "The confirmation window must be between 1 and 90 days.";
+    if (current === 3 && (!Number.isInteger(shipDays) || shipDays < 1 || shipDays > 90)) return "The shipping window must be a whole number of days between 1 and 90.";
+    if (current === 3 && (!Number.isInteger(confirmDays) || confirmDays < 1 || confirmDays > 90)) return "The confirmation window must be between 1 and 90 days.";
     if (current === 3 && disputePolicy.trim().length < 20)
       return "State the dispute policy in plain words the buyer can read before funding.";
     return "";
@@ -281,6 +284,13 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    // Enter in a field on an earlier step submits the form implicitly.
+    // Treat that as Continue, never as creating the deal early.
+    if (step < CREATE_STEPS.length - 1) {
+      next();
+      return;
+    }
+    if (busy) return;
     for (let index = 0; index < CREATE_STEPS.length - 1; index += 1) {
       const problem = validateStep(index);
       if (problem) {

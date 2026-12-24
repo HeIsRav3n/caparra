@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ChainMode, Escrow, Role } from "./chain/types";
 import { config, sellerNet } from "./config";
@@ -6,10 +6,6 @@ import { track } from "./analytics";
 import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath, passportLink, saleLink } from "./systems";
 import { CreateSale, Landing } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
-import { OverviewDashboard } from "./dashboard";
-import { ProofPage, StoreDemoPage } from "./proofPage";
-import { VerifyPage } from "./verify";
-import { TelegramMiniApp } from "./telegram";
 import { checkClaim, claimCodeStatus, setClaimCode } from "./claimGuard";
 import type { LiveDealsState } from "./dashboard";
 import type { ChainIndexResult } from "./chain/types";
@@ -52,6 +48,28 @@ import {
   submitWalletTx,
   syncEscrowStatus,
 } from "./store";
+
+// Route pages that only some visitors open load on demand, so the
+// landing page and a shared deal link do not download them.
+const OverviewDashboard = lazy(() => import("./dashboard").then((m) => ({ default: m.OverviewDashboard })));
+const ProofPage = lazy(() => import("./proofPage").then((m) => ({ default: m.ProofPage })));
+const StoreDemoPage = lazy(() => import("./proofPage").then((m) => ({ default: m.StoreDemoPage })));
+const VerifyPage = lazy(() => import("./verify").then((m) => ({ default: m.VerifyPage })));
+const TelegramMiniApp = lazy(() => import("./telegram").then((m) => ({ default: m.TelegramMiniApp })));
+
+function PageFallback() {
+  return (
+    <main className="page" id="main" tabIndex={-1} aria-busy="true">
+      <div className="narrow">
+        <div className="skeleton" aria-hidden="true">
+          <div className="skeleton-bar short" />
+          <div className="skeleton-bar mid" />
+          <div className="skeleton-bar tall" />
+        </div>
+      </div>
+    </main>
+  );
+}
 
 /* Routing: hash based so a sale link works from any static host with no server rewrites. */
 
@@ -241,15 +259,15 @@ const SIDE_GROUPS: Array<{ label: string; links: Array<[string, string, string, 
   ]},
   { label: "Trust", links: [
     ["#/passport", "Deal Passport", "passport", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"],
-    ["#/disputes", "Disputes", "disputes", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"],
+    ["#/disputes", "Disputes", "disputes", "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"],
   ]},
   { label: "Build", links: [
     ["#/dev", "Developer Hub", "dev", "m8 8-4 4 4 4m8-8 4 4-4 4"],
-    ["#/proof", "Proof", "proof", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"],
+    ["#/proof", "Proof", "proof", "M7 3h7l5 5v13H7zM14 3v5h5M9.5 14.5l2 2 4-4"],
     ["#/telegram", "Telegram App", "telegram", "M21 4 3 11l6 2 2 6 3-4 5 4z"],
     ["#/verify", "Verify", "verify", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4"],
     ["#/store-demo", "Demo Store", "store-demo", "M4 7h16l-1.5 9h-13zM8 7a4 4 0 0 1 8 0"],
-    ["#/agents", "Agent Centre", "agents", "M12 3a4 4 0 0 1 4 4c3 1 5 3.5 5 7a7 7 0 0 1-14 0c0-3.5 2-6 5-7a4 4 0 0 1 0-8Z"],
+    ["#/agents", "Agent Centre", "agents", "M12 4V2M8 8h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM9.5 13h.01M14.5 13h.01M2 13v2M22 13v2"],
     ["#/settings", "Settings", "settings", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"],
   ]},
 ];
@@ -294,7 +312,7 @@ function Sidebar({ route }: { route: Route }) {
         ))}
       </nav>
       <div className="sidebar-foot">
-        <a href="#/create" className="btn btn-primary btn-block">Create a protected deal</a>
+        <a href="#/create" className="btn btn-primary btn-block">Create a deal</a>
         <p>Testnet demo. No real money yet.</p>
       </div>
     </aside>
@@ -357,7 +375,7 @@ function MobileNav({ route }: { route: Route }) {
     ["#/sales", "Deals", "sales", SIDE_GROUPS[0].links[2][3]],
     ["#/create", "Create", "create", SIDE_GROUPS[0].links[1][3]],
     ["#/passport", "Passport", "passport", SIDE_GROUPS[1].links[0][3]],
-    ["#/settings", "Settings", "settings", SIDE_GROUPS[2].links[2][3]],
+    ["#/settings", "Settings", "settings", SIDE_GROUPS[2].links.find((l) => l[2] === "settings")![3]],
   ];
   return (
     <nav className="mobile-nav" aria-label="App">
@@ -397,19 +415,14 @@ function SiteFooter() {
           <h2>Trust</h2>
           <a href="#/security">Security</a>
           <a href="#/developers">Developers</a>
-          <a href="#/terms">Terms</a>
-          <a href="#/privacy">Privacy</a>
+          <a href="#/proof">Proof</a>
           <a href="#/contact">Contact</a>
         </nav>
         <nav aria-label="Legal">
           <h2>Legal</h2>
           <a href="#/privacy">Privacy Policy</a>
           <a href="#/terms">Terms of Service</a>
-          <a href="#/security">Security</a>
           <a href="#/notices">Third party notices</a>
-          <a href="#/assets">Supported Networks</a>
-          <a href="#/developers">Developer Resources</a>
-          <a href="#/contact">Contact</a>
         </nav>
         <nav aria-label="App">
           <h2>App</h2>
@@ -718,15 +731,25 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
   // opened after action on another device shows the chain state, not a
   // stale local copy. Local claimed stays claimed once the seller secured
   // the wallet here.
+  // The poll reads the latest escrow through a ref, so an interval tick
+  // never writes back a stale copy over evidence or events added since.
+  const latestRef = useRef(escrow);
+  latestRef.current = escrow;
   useEffect(() => {
     if (escrow.mode !== "testnet") return;
     let live = true;
     const check = () => {
-      syncEscrowStatus(escrow).then((chainStatus) => {
-        if (!live || !chainStatus || chainStatus === escrow.status) return;
-        if (escrow.status === "claimed" && chainStatus === "claimable") return;
-        update({ ...escrow, status: chainStatus });
-      });
+      const current = latestRef.current;
+      syncEscrowStatus(current)
+        .then((chainStatus) => {
+          const now = latestRef.current;
+          if (!live || !chainStatus || chainStatus === now.status) return;
+          if (now.status === "claimed" && chainStatus === "claimable") return;
+          update({ ...now, status: chainStatus });
+        })
+        .catch(() => {
+          // A failed read keeps the local state. The next tick tries again.
+        });
     };
     check();
     // A seller watching the page sees the funding land without reloading.
@@ -852,7 +875,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                 <>
                   <p className="role-intro">
                     Your money is held safely by Caparra, not sent straight to {escrow.sellerName}. No buyer was named when
-                    this link was made: funding it makes you the buyer. She ships once she sees it held, and it only
+                    this link was made: funding it makes you the buyer. The seller ships once the money shows as held, and it only
                     releases when you confirm the item arrived. If it never arrives, you can open a dispute.
                   </p>
                   <div className="field">
@@ -912,7 +935,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                 <>
                   <p className="role-intro">
                     {escrow.sellerName} marked your item shipped. When the parcel is in your hands and it is what you
-                    ordered, confirm delivery and her money becomes claimable.
+                    ordered, confirm delivery and the seller's money becomes claimable.
                   </p>
                   {escrow.mode !== "testnet" || escrow.chain.buyerSecret ? (
                     <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("confirm", () => confirmEscrow(escrow))}>
@@ -929,7 +952,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                 <div className="waiting">
                   <div className="big" aria-hidden="true">✓</div>
                   <p><strong>Delivery confirmed.</strong></p>
-                  <p>The money is ready for {escrow.sellerName} to claim from her seller view.</p>
+                  <p>The money is ready for {escrow.sellerName} to claim from the seller view.</p>
                 </div>
               ) : null}
               {escrow.status === "claimed" ? (
@@ -972,7 +995,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                 <>
                   <p className="role-intro">
                     The buyer funded the escrow. {escrow.amount} {escrow.settlementAsset} is set aside for you and
-                    releases when she confirms delivery. Ship now, then mark it here so she knows it is coming.
+                    releases when the buyer confirms delivery. Ship now, then mark it here so the buyer knows it is coming.
                   </p>
                   <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("ship", () => shipEscrow(escrow))}>
                     {busy === "ship" ? <span className="spinner" aria-hidden="true" /> : null}
@@ -1057,7 +1080,7 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
             </>
           ) : null}
 
-          {role === "seller" && escrow.status !== "claimed" && !escrow.chain.claimCodeHash ? (
+          {role === "seller" && ["created", "funded", "shipped", "claimable"].includes(escrow.status) && !escrow.chain.claimCodeHash ? (
             <div className="panel-divider">
               <h3>Protect this claim</h3>
               <p className="role-intro">
@@ -1111,6 +1134,15 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                     </button>
                   </div>
                 </>
+              ) : escrow.status === "resolved" || escrow.status === "refunded" ? (
+                <div className="waiting">
+                  <p><strong>This dispute is decided.</strong></p>
+                  <p>
+                    {escrow.status === "refunded"
+                      ? `The held ${escrow.amount} ${escrow.settlementAsset} went back to the buyer.`
+                      : "The contract paid out exactly as ruled. The timeline and the explorer carry the proof."}
+                  </p>
+                </div>
               ) : (
                 <div className="waiting">
                   <p><strong>No dispute on this sale.</strong></p>
@@ -1306,8 +1338,10 @@ export default function App() {
           message: err instanceof Error ? err.message : "The sale could not be read from chain.",
         }),
       );
+    // remoteState is a dependency so "Try reading it again" (which clears
+    // it) starts a fresh read; the key check above stops repeat reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, escrows]);
+  }, [route, escrows, remoteState]);
 
   const upsert = useCallback((escrow: Escrow) => {
     setEscrows((prev) => {
@@ -1337,6 +1371,20 @@ export default function App() {
   useEffect(() => {
     if (onOverview && liveStatus === "idle") loadLive();
   }, [onOverview, liveStatus, loadLive]);
+  // Inside the app shell, warm the live read once the browser is idle, so
+  // the overview is usually ready before it is opened. Public pages and
+  // shared deal links never pay for it.
+  const inApp = isAppRoute(route);
+  useEffect(() => {
+    if (!inApp || liveStatus !== "idle") return;
+    // Safari has no requestIdleCallback; a short timeout stands in.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const handle = hasIdle ? window.requestIdleCallback(() => loadLive()) : window.setTimeout(() => loadLive(), 1500);
+    return () => {
+      if (hasIdle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, [inApp, liveStatus, loadLive]);
   const dashboardEscrows = useMemo(
     () => mergeDeals(escrows, liveIndex?.escrows ?? []),
     [escrows, liveIndex],
@@ -1420,7 +1468,7 @@ export default function App() {
                 <h2>That deal could not be read from chain</h2>
                 <p>{remoteState.message}</p>
                 <div className="action-stack empty-actions">
-                  <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+                  <button type="button" className="btn btn-primary" onClick={() => setRemoteState(null)}>
                     Try reading it again
                   </button>
                   <a className="btn btn-ghost" href="#/">Run the guided demo</a>
@@ -1541,7 +1589,7 @@ export default function App() {
   } else if (route.name === "escrow") {
     const escrow = escrows.find((e) => e.id === route.id);
     if (escrow) {
-      body = <EscrowPage escrow={escrow} role={route.role} update={upsert} />;
+      body = <EscrowPage key={escrow.id} escrow={escrow} role={route.role} update={upsert} />;
     } else if (route.contractEscrowId !== undefined) {
       body = remoteBody(route.id, route.contractEscrowId);
     } else {
@@ -1568,14 +1616,14 @@ export default function App() {
           <Sidebar route={route} />
           <div className="shell-main">
             <Topbar escrows={escrows} theme={theme} onToggleTheme={toggleTheme} />
-            {body}
+            <Suspense fallback={<PageFallback />}>{body}</Suspense>
           </div>
           <MobileNav route={route} />
         </div>
       ) : (
         <>
           <Header route={route} theme={theme} onToggleTheme={toggleTheme} />
-          {body}
+          <Suspense fallback={<PageFallback />}>{body}</Suspense>
           <SiteFooter />
         </>
       )}
