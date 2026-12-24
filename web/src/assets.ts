@@ -33,11 +33,11 @@ export const ASSET_REGISTRY: RegistryAsset[] = [
   },
   {
     code: "USDC",
-    role: "Intended production settlement",
-    status: "planned",
-    statusLabel: "Planned, not tested",
+    role: "Scripted testnet settlement, not in web picker",
+    status: "standin",
+    statusLabel: "Tested on testnet by script, not in web app",
     detail:
-      "No issuer or contract address is wired in code yet. USDC becomes supported only after trustline handling and an end to end testnet run are recorded. Simulation offers it with pretend money only.",
+      "Circle testnet USDC settled escrow 7 on 2026-12-22 after a path payment into exactly 5 USDC, seller paid 4.95 and fee 0.05 asserted. Issuer GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5, SAC CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA. The web app still pins settlement to XLM and refuses other tokens in a sale link. Testnet USDC has no real value and testnet DEX liquidity is thin. Simulation offers USDC with pretend money only.",
   },
   {
     code: "EURC",

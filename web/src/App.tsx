@@ -7,6 +7,10 @@ import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath,
 import { CreateSale, Landing } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
 import { OverviewDashboard } from "./dashboard";
+import { ProofPage, StoreDemoPage } from "./proofPage";
+import { VerifyPage } from "./verify";
+import { TelegramMiniApp } from "./telegram";
+import { checkClaim, claimCodeStatus, setClaimCode } from "./claimGuard";
 import type { LiveDealsState } from "./dashboard";
 import type { ChainIndexResult } from "./chain/types";
 import {
@@ -71,6 +75,10 @@ type PageName =
   | "settings"
   | "milestones"
   | "agents"
+  | "proof"
+  | "verify"
+  | "telegram"
+  | "store-demo"
   | "notices";
 
 type Route =
@@ -101,6 +109,10 @@ const PAGE_ROUTES: Record<string, PageName> = {
   settings: "settings",
   milestones: "milestones",
   agents: "agents",
+  proof: "proof",
+  verify: "verify",
+  telegram: "telegram",
+  "store-demo": "store-demo",
   notices: "notices",
 };
 
@@ -167,7 +179,7 @@ function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }
           <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
         </svg>
       )}
-      <span className="theme-toggle-text">{next === "dark" ? "Dark mode" : "Light mode"}</span>
+      <span className="theme-toggle-text">{next === "dark" ? "Switch to dark" : "Switch to light"}</span>
     </button>
   );
 }
@@ -189,20 +201,6 @@ function Header({
     ["#/developers", "Developers", "developers"],
     ["#/security", "Security", "security"],
     ["#/assets", "Assets", "assets"],
-  ];
-  const appLinks: Array<[string, string, string]> = [
-    ["#/overview", "Overview", "overview"],
-    ["#/create", "Create", "create"],
-    ["#/sales", "My Transactions", "sales"],
-    ["#/received", "Received Deals", "received"],
-    ["#/passport", "Deal Passport", "passport"],
-    ["#/disputes", "Disputes", "disputes"],
-    ["#/milestones", "Milestones", "milestones"],
-    ["#/agents", "Agent Centre", "agents"],
-    ["#/signal", "Signal", "signal"],
-    ["#/dev", "Developer Hub", "dev"],
-    ["#/notifications", "Notifications", "notifications"],
-    ["#/settings", "Settings", "settings"],
   ];
   return (
     <header className="header">
@@ -226,15 +224,6 @@ function Header({
           </a>
         </nav>
       </div>
-      <nav className="app-nav" aria-label="App">
-        <div className="wrap app-nav-inner">
-          {appLinks.map(([href, label, key]) => (
-            <a key={key} href={href} aria-current={page === key ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
-        </div>
-      </nav>
     </header>
   );
 }
@@ -252,19 +241,20 @@ const SIDE_GROUPS: Array<{ label: string; links: Array<[string, string, string, 
   ]},
   { label: "Trust", links: [
     ["#/passport", "Deal Passport", "passport", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"],
-    ["#/milestones", "Milestones", "milestones", "M5 21V4m0 1h11l-2.5 3.5L16 12H5"],
     ["#/disputes", "Disputes", "disputes", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"],
-    ["#/signal", "Caparra Signal", "signal", "M4 14c2-6 4-9 6-9s3 12 5 12 3-5 5-5"],
   ]},
   { label: "Build", links: [
     ["#/dev", "Developer Hub", "dev", "m8 8-4 4 4 4m8-8 4 4-4 4"],
+    ["#/proof", "Proof", "proof", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"],
+    ["#/telegram", "Telegram App", "telegram", "M21 4 3 11l6 2 2 6 3-4 5 4z"],
+    ["#/verify", "Verify", "verify", "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4"],
+    ["#/store-demo", "Demo Store", "store-demo", "M4 7h16l-1.5 9h-13zM8 7a4 4 0 0 1 8 0"],
     ["#/agents", "Agent Centre", "agents", "M12 3a4 4 0 0 1 4 4c3 1 5 3.5 5 7a7 7 0 0 1-14 0c0-3.5 2-6 5-7a4 4 0 0 1 0-8Z"],
-    ["#/notifications", "Notifications", "notifications", "M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"],
     ["#/settings", "Settings", "settings", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7-3a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5.4 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"],
   ]},
 ];
 
-const APP_PAGES = new Set(["overview","received","disputes","signal","dev","notifications","settings","milestones","agents"]);
+const APP_PAGES = new Set(["overview","received","disputes","signal","dev","notifications","settings","milestones","agents","proof","verify","telegram","store-demo"]);
 
 function isAppRoute(route: Route): boolean {
   return route.name === "create" || route.name === "sales" || route.name === "passport" ||
@@ -305,7 +295,7 @@ function Sidebar({ route }: { route: Route }) {
       </nav>
       <div className="sidebar-foot">
         <a href="#/create" className="btn btn-primary btn-block">Create a protected deal</a>
-        <p>Demo build. No real money moves yet.</p>
+        <p>Testnet demo. No real money yet.</p>
       </div>
     </aside>
   );
@@ -367,7 +357,7 @@ function MobileNav({ route }: { route: Route }) {
     ["#/sales", "Deals", "sales", SIDE_GROUPS[0].links[2][3]],
     ["#/create", "Create", "create", SIDE_GROUPS[0].links[1][3]],
     ["#/passport", "Passport", "passport", SIDE_GROUPS[1].links[0][3]],
-    ["#/settings", "Settings", "settings", SIDE_GROUPS[2].links[3][3]],
+    ["#/settings", "Settings", "settings", SIDE_GROUPS[2].links[2][3]],
   ];
   return (
     <nav className="mobile-nav" aria-label="App">
@@ -390,7 +380,7 @@ function SiteFooter() {
             <Logo size={34} /> Caparra
           </div>
           <p>
-            Trust that travels with every transaction. Demo build, no real money moves yet.
+            Trust that travels with every transaction. Testnet demo, no real money yet.
           </p>
           <p>Protected transactions for people, businesses, and intelligent applications.</p>
           <p>© {new Date().getFullYear()} Caparra. All rights reserved.</p>
@@ -428,6 +418,8 @@ function SiteFooter() {
           <a href="#/sales">My Transactions</a>
           <a href="#/passport">Deal Passport</a>
           <a href="#/disputes">Disputes</a>
+          <a href="#/proof">Proof</a>
+          <a href="#/store-demo">Demo Store</a>
         </nav>
       </div>
     </footer>
@@ -645,6 +637,9 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
   const [disputeReason, setDisputeReason] = useState("");
   const [disputeCategory, setDisputeCategory] = useState("Item never arrived");
   const [imageFailed, setImageFailed] = useState(false);
+  const [claimConfirmed, setClaimConfirmed] = useState(false);
+  const [claimCodeInput, setClaimCodeInput] = useState("");
+  const [newClaimCode, setNewClaimCode] = useState("");
 
   const payAmount = useMemo(
     () =>
@@ -997,7 +992,27 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                     Delivery is confirmed and the contract has released your money. You never needed a wallet to make
                     this sale. Claiming secures the wallet the link created for you.
                   </p>
-                  <button type="button" className="btn btn-gold btn-block" disabled={busy !== ""} onClick={() => run("claim", () => claimEscrow(escrow))}>
+                  <div className="field">
+                    <label>
+                      <input type="checkbox" checked={claimConfirmed} onChange={(e) => setClaimConfirmed(e.target.checked)} />{" "}
+                      I am the seller and the payout wallet from this link is mine.
+                    </label>
+                  </div>
+                  {escrow.chain.claimCodeHash && !escrow.chain.claimCodeUsedAt ? (
+                    <div className="field">
+                      <label htmlFor="claimCode">Claim code</label>
+                      <input id="claimCode" type="password" autoComplete="one-time-code" value={claimCodeInput} onChange={(e) => setClaimCodeInput(e.target.value)} placeholder="The code you set for this sale" />
+                    </div>
+                  ) : null}
+                  <p className="role-intro">{claimCodeStatus(escrow.chain)}</p>
+                  <button type="button" className="btn btn-gold btn-block" disabled={busy !== ""} onClick={() => run("claim", async () => {
+                    const check = await checkClaim(escrow.chain, escrow.id, { confirmed: claimConfirmed, code: claimCodeInput });
+                    if (!check.ok) throw new Error(check.reason);
+                    const claimed = await claimEscrow(escrow);
+                    return check.consumeCode
+                      ? { ...claimed, chain: { ...claimed.chain, claimCodeUsedAt: Date.now() } }
+                      : claimed;
+                  })}>
                     {busy === "claim" ? <span className="spinner" aria-hidden="true" /> : null}
                     {busy === "claim" ? "Securing your wallet" : `Claim ${escrow.mode === "testnet" ? sellerNet(escrow.amount) : escrow.amount} ${escrow.settlementAsset}`}
                   </button>
@@ -1040,6 +1055,28 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
                 </div>
               ) : null}
             </>
+          ) : null}
+
+          {role === "seller" && escrow.status !== "claimed" && !escrow.chain.claimCodeHash ? (
+            <div className="panel-divider">
+              <h3>Protect this claim</h3>
+              <p className="role-intro">
+                Set a one-time claim code. Only its hash is stored, it expires in 30 days, and it is
+                asked for once at claim. It guards a shared device. It does not protect compromised
+                browser storage, where the demo seller key lives on testnet.
+              </p>
+              <div className="field">
+                <label htmlFor="newClaimCode">New claim code, at least 6 characters</label>
+                <input id="newClaimCode" type="password" autoComplete="new-password" value={newClaimCode} onChange={(e) => setNewClaimCode(e.target.value)} placeholder="Keep it somewhere only you can reach" />
+              </div>
+              <button type="button" className="btn btn-ghost btn-block" disabled={busy !== ""} onClick={() => run("claim-code", async () => {
+                const guard = await setClaimCode(escrow.id, newClaimCode);
+                setNewClaimCode("");
+                return { ...escrow, chain: { ...escrow.chain, ...guard } };
+              })}>
+                Set claim code
+              </button>
+            </div>
           ) : null}
 
           {role === "arbiter" ? (
@@ -1451,6 +1488,10 @@ export default function App() {
       case "notifications": return <Notifications escrows={escrows} />;
       case "milestones": return <MilestonesPage escrows={escrows} />;
       case "agents": return <AgentCentre />;
+      case "proof": return <ProofPage />;
+      case "verify": return <VerifyPage />;
+      case "telegram": return <TelegramMiniApp />;
+      case "store-demo": return <StoreDemoPage />;
       case "notices": return <NoticesPage />;
       case "settings":
         return (

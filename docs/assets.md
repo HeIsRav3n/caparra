@@ -1,6 +1,6 @@
 # Caparra asset registry
 
-Date: 2026-12-17. The explicit list of what Caparra settles in, pays
+Date: 2026-12-17, USDC row updated 2026-12-22. The explicit list of what Caparra settles in, pays
 with, and merely shows in simulation. **No universal crypto claim**:
 an asset is supported only when it appears below as tested. The
 contract itself is asset-agnostic (it custodies whatever Stellar
@@ -15,7 +15,7 @@ product truth.
 | XLM (native) | Settlement in web testnet mode and evidence A to D, F | **Tested** on Stellar testnet | Native asset; SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` on testnet | 7 (stroops) | None needed for native | Buyer demo account (friendbot) or buyer own wallet signs `fund` | Contract pays seller minus 1% fee, or split/refund, in XLM |
 | DEMO | Buyer pay-with asset in web testnet mode | **Tested as a stand-in only** | Issued fresh per sale by a throwaway issuer account created in the browser; no canonical issuer | 7 | Buyer and market maker open trustlines during the flow | Issuer mints DEMO to the buyer; a seeded offer (2 DEMO = 1 XLM) lets a path-payment strict-receive deliver exactly the XLM settlement amount, then `fund` runs | Never paid out; leftover DEMO is worthless testnet residue |
 | PAY / SETL | Evidence step E only | **Tested as stand-ins only** | Issued by the evidence platform account per run | 7 | Opened by evidence accounts | Path payment PAY to SETL at exact received amount, then escrow settles in SETL | Seller paid in SETL in the evidence run |
-| USDC | Intended production settlement | **Planned, not tested** | No issuer or SAC address is wired anywhere in code; do not quote one from memory | 7 on Stellar when wired | Required for issued assets; not implemented in UI | Not implemented | Not implemented |
+| USDC | Scripted testnet settlement, intended production settlement | **Tested on testnet by script, not in web app** | Circle testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (Circle published, checked 2026-12-22), SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` derived and asserted in `scripts/evidence/fresh-proof.mjs` | 7 | Buyer, seller and platform trustlines opened in the script; not implemented in UI | Buyer path-paid XLM into exactly 5 USDC on the testnet DEX, then funded escrow 7 | Seller +4.95 USDC, platform fee +0.05 USDC, asserted. Testnet USDC has no real value, liquidity thin |
 | EURC | Simulation picker only | **Simulation only** | None | n/a | n/a | Illustrative quote only | Pretend |
 | USDC / XLM (simulation) | Simulation settlement choices | **Simulation only** | None | n/a | n/a | Pretend money, illustrative quotes | Pretend |
 
@@ -48,10 +48,11 @@ product truth.
    refuses to display or fund a chain escrow whose token is not the
    native XLM SAC or whose fee is not the configured 100 bps. A link
    cannot quietly re-denominate a sale.
-2. USDC (or any issued asset) becomes supported only after it is
-   wired with its real issuer/SAC, trustline handling for buyer and
-   seller, and an end-to-end testnet run recorded in evidence. Until
-   then every surface must say planned.
+2. USDC scripted testnet settlement is proven (escrow 7). USDC in the
+   web app becomes supported only after trustline handling for buyer,
+   seller and fee recipient, a liquidity quote with a slippage bound
+   the buyer approves, and the link reader pin updated from XLM only.
+   Until then every web surface must say scripted testnet only.
 3. Any-asset language means: buyer pays with an asset that has a
    Stellar path into the settlement asset, converted before funding.
    It never means the contract accepts arbitrary tokens at face value,

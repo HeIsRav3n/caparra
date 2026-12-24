@@ -1,15 +1,15 @@
 # Caparra
 
-The deposit that seals the deal, held by code until it lands.
+She will not pay first. You will not ship first. One link holds money until delivery. Agents read and prepare. Humans sign. Contract decides.
 
 ## One liner
 
-Caparra is trust that travels with every transaction: an open escrow link for social commerce worldwide. Anyone with the link can fund a sale, converting by path payment into the settlement asset. The seller ships. The buyer confirms. The contract releases the money, and the release is proven by hash. Every deal deserves protection.
+Caparra breaks the pay first ship first standoff with one open escrow link anyone can fund from chat, no shared app bank country or wallet to start, bounded MCP agents that prepare but never sign, and release proven by hash.
 
 ## Fields to fill at submission time
 
-* TODO repo URL: add the public GitHub repository URL once the repository named caparra exists and the code is pushed.
-* TODO demo video URL: add the public demo video URL once the recording is uploaded and checked.
+* Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
+* Demo video URL: optional for Full Orbit, add only after the final build recording is uploaded and checked.
 * Live demo URL: https://caparra.onrender.com (Render static site, first deploy verified 2026-12-17 EST: HTTP 200, title and assets served). Local route also works: run npm start from the repo root.
 
 ## Problem
@@ -72,7 +72,7 @@ Stellar is load bearing here, not decoration.
 
 Contract on Stellar testnet: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
 
-The README proof table is the source of record for transaction hashes. It links eight headline transactions on the explorer, each from a scripted run that exercised six escrows on testnet with 34 transactions, every one confirmed successful. The paths covered there are open funding by a buyer named nowhere at creation, confirm and release with the seller paid minus fee, a dispute resolved by the arbiter with a 70 and 30 split, a full refund when the seller never shipped, auto release after the buyer went silent, payment in another asset with exact settlement received, a sponsored account for a seller with no wallet, and that seller shipping and being paid.
+The proof table in docs/proof.md is the source of record for transaction hashes, all 48 proof transactions by escrow (34 original evidence plus 14 fresh proof). The README links headline transactions on the explorer, from scripted runs that exercised eight escrows on testnet (0 to 7) with 48 proof transactions, every one confirmed successful. The paths covered there are open funding by a buyer named nowhere at creation, confirm and release with the seller paid minus fee, a dispute resolved by the arbiter with a 70 and 30 split, a full refund when the seller never shipped, auto release after the buyer went silent, payment in another asset with exact settlement received, a sponsored account for a seller with no wallet, and that seller shipping and being paid.
 
 Any judge can rerun the evidence against the deployed contract from the repo root:
 
@@ -82,7 +82,7 @@ npm run evidence
 
 Fresh friendbot accounts, no secret keys, no environment variables. Expect a few minutes while testnet confirms each step. The full labelled output of the saved run sits in scripts/evidence/last-run.txt.
 
-Connect client tests: 15 unit tests passing, plus a live testnet read integration test covering escrows 0 to 4, unsupported asset flagging, link reader refusal, expiry refund and auto release states, and transaction verification. All 34 evidence hashes were rechecked on Horizon during final verification and every one reports successful. Journeys, responsive widths, bundle sizes, and blocked items are recorded in docs/verification-2.0.md. Feature status for every major feature sits in docs/limitations.md.
+Connect client tests: 15 unit tests passing, plus a live testnet read integration test covering escrows 0 to 4, unsupported asset flagging, link reader refusal, expiry refund and auto release states, and transaction verification. All 48 proof hashes, plus contract upload and deploy (50 total), were rechecked on Horizon on 2026-12-22 and every one reports successful. Journeys, responsive widths, bundle sizes, and blocked items are recorded in docs/verification-2.0.md. Feature status for every major feature sits in docs/limitations.md.
 
 Contract unit tests: 36 passing. They cover the happy path, open funding by a buyer named nowhere at creation, seller and arbiter barred from funding their own escrow, fee math including a 100 percent fee and a 10^30 amount, dispute splits and dispute window closure, auto release timing, expiry refund, unauthorized and unsigned callers, double transitions, deadline caps, fake token funding rejected by the exact balance check, and pooled custody exactness. Run them with npm run test:contract. Rust and the wasm target are required, and exact versions and install commands sit in contracts/README.md.
 
@@ -92,7 +92,7 @@ To run the app from the repo root:
 npm start
 ```
 
-That installs the web dependencies and starts the app. Open the printed local address. The judge demo runs with zero setup. Walk the buyer, seller and arbiter roles in one browser, fund a sale, mark it shipped, confirm delivery and watch the timeline. Simulation mode is the default and labels itself. Testnet mode runs the same loop as real calls to the deployed contract, each step with an explorer hash in the timeline. Testnet links carry the contract escrow id, so a link opened on a fresh device reads the sale state from chain and can fund it there.
+That installs the web dependencies and starts the app. Open the printed local address. The judge demo runs with zero setup. Walk the buyer, seller and arbiter roles in one browser, fund a sale, mark it shipped, confirm delivery and watch the timeline. Testnet is the default judge path. Simulation is secondary labelled practice. Testnet mode runs the same loop as real calls to the deployed contract, each step with an explorer hash in the timeline. Testnet links carry the contract escrow id, so a link opened on a fresh device reads the sale state from chain and can fund it there.
 
 ## Rubric mapping
 
@@ -101,7 +101,7 @@ That installs the web dependencies and starts the app. Open the printed local ad
 Evidence a judge can check:
 
 * A deployed Soroban contract on Stellar testnet, address above, openable on the explorer.
-* Six escrows and 34 confirmed transactions in the saved evidence run, with headline hashes linked in the README proof table.
+* Eight evidence escrows (0 to 7) and 48 confirmed proof transactions, including fresh escrow 6 no-wallet seller and escrow 7 Circle testnet USDC settlement from 2026-12-22, every hash in docs/proof.md and on the in-app Proof page one click from the hero.
 * One command reruns that evidence with fresh accounts and no secrets: npm run evidence.
 * One command starts the app with a zero setup judge demo: npm start.
 * The web testnet screens call the deployed contract directly for create, fund, ship, confirm, dispute and resolve.
@@ -132,7 +132,7 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 ## Honest caveats
 
 * Testnet only, unaudited. Nothing here has touched real money.
-* Simulation mode is the default in the web demo and labels itself. Testnet mode is the real contract path.
+* Testnet is the default judge path and Overview loads real deals first. Simulation is secondary labelled practice and never summed with testnet.
 * The web UI settles in testnet XLM, and the buyer can pay in DEMO, a testnet stand in asset seeded fresh for the sale, converted by a path payment strict receive into the exact settlement amount in the screens. Buyers can also fund and confirm from their own testnet wallet by signing the transaction XDR. Listing words ride in the share link, checked against the on chain hash, with tampering flagged.
 * The path payment evidence uses self seeded test assets because testnet has no guaranteed stablecoin liquidity. The mechanism is the production one. Liquidity and slippage are unproven.
 * Demo role keys live in browser storage so a judge needs no wallet. They only sign the calls the contract authorises for that role. Custody is the contract, never the keys. Production keys belong in smart accounts, not a web page.
@@ -149,7 +149,7 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 
 ## What is next
 
-1. Host the static demo with the headers in docs/deployment.md, confirm the playground live read on a normal network, and rerun the dependency audit where the registry endpoint is reachable.
+1. Keep the hosted demo current at https://caparra.onrender.com, confirm the playground live read on a normal network, and rerun the dependency audit where the registry endpoint is reachable.
 2. Replace the DEMO stand in asset with canonical stablecoin liquidity and anchor cash out, so any asset payment works with real assets in production.
 3. Replace demo browser keys with smart accounts and passkey signing, so production keys never live in a web page.
 4. Add anchor based cash out so a seller can settle to local money, and test real stablecoin liquidity and slippage on mainnet sized tickets.
@@ -163,6 +163,6 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * Deadline: 29 December 2026, 20:00 UTC.
 * Network: Stellar testnet.
 * Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
-* Repo URL: TODO add at submission time (private until flipped public for judging).
+* Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
 * Live demo URL: https://caparra.onrender.com
-* Demo video URL: TODO add at submission time.
+* Demo video URL: optional, add after final recording is checked.

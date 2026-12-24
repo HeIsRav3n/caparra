@@ -4,6 +4,14 @@ Length: 90 seconds. One take if possible. Two devices on screen or cut between t
 
 Setup before recording: the app running in testnet mode on the seller device, a second device ready to open the sale link as the buyer, a second escrow already funded and disputed for the dispute glimpse, the Deal Passport for the first escrow ready to open, the Developer Hub playground ready with escrow 0, and an explorer tab ready for the release hash. Full preparation sits in the recording checklist at the end.
 
+## 30 second hook cut, record this first
+
+0:00 Chat standoff. "She will not pay first. You will not ship first."
+0:05 Fund the link on a second phone. "One link holds money until goods land."
+0:12 MCP reads the same escrow. "Agents read and prepare. They can never sign, release or decide. Humans keep keys."
+0:22 Explorer release hash. "Six escrows. Thirty four transactions. Caparra. Trust that travels with every transaction."
+Then create, fund, ship, confirm, dispute, passport, close in 60 seconds.
+
 ## Beat 1. The pain. 0:00 to 0:08
 
 On screen: a chat thread between a buyer and a seller. The buyer asks to pay on delivery. The seller asks for full payment before shipping. Hold on the standoff for two seconds. No app UI yet.
@@ -12,9 +20,9 @@ Spoken line: "She will not pay before delivery. You will not ship before payment
 
 ## Beat 2. The answer in one line. 0:08 to 0:15
 
-On screen: cut to the Caparra landing screen on the seller device. The hero line, the 3D glass escrow core, and the theme toggle are visible. Tap the toggle once so both obsidian dark and warm ivory light appear, then settle on the theme that reads best on camera.
+On screen: cut to the Caparra landing hero. Hook, proof strip and real testnet deal CTA in frame. No theme toggle beat.
 
-Spoken line: "Caparra is trust that travels with every transaction. Every deal deserves protection. The deposit that seals the deal, held by code until it lands."
+Spoken line: "One Caparra link holds the money until delivery. No shared app, bank, country or wallet to start. Agents read and prepare. Humans sign. Contract decides."
 
 ## Beat 3. Create the link. 0:15 to 0:30
 
@@ -62,14 +70,14 @@ Spoken lines: "Every deal carries a passport, with verified facts separated from
 
 ## Beat 8. Close with the wedge. 1:20 to 1:30
 
-On screen: open the Developer Hub playground, read escrow 0, and show the passport JSON with no warnings. Then back to the Caparra landing screen. Name and tagline in frame. End card shows the repo URL and the contract address once both are final.
+On screen: MCP or Developer Hub reads the same escrow just released, agent prepares the next step and stops before signing. Show passport JSON, then landing hook. End card: live link, repo URL after public flip, contract address.
 
-Spoken lines: "Builders get the same truth through a typed client, reading real testnet state. Escrow already exists, locked to one app, one country, one currency. Caparra is the open link. Trust that travels with every transaction, held by code until it lands."
+Spoken lines: "Agents read and prepare over MCP. They never sign, release or decide. Escrow already exists, locked to one app, one country, one currency. Caparra is the open link. Trust that travels with every transaction."
 
 ## Lines we never say
 
 * Never claim Caparra is first, and never claim the category is empty. EscrowPay, OPay Shield Pay, TrustLink, Handover, Confam and Commitment exist, and the README names them.
-* Never say any currency. Say conversion by path payment into the settlement asset, XLM tested today, USDC planned.
+* Never say any currency. Say conversion by path payment into the settlement asset, XLM tested in the web app today, Circle testnet USDC settlement proven by script in escrow 7 but not in the web picker.
 * Never claim a hosted API, webhook delivery, or mainnet. Connect is a client and playground in the repository.
 * Never claim the demo arbiter is independent. The demo proves contract bounds.
 * Never imply real money. This is testnet, and the mode label stays visible.
@@ -101,4 +109,4 @@ After the take:
 * Check the spoken claims against the screen. If a number or state does not match, rerecord that beat.
 * Confirm the final length is 90 seconds or close enough that no beat feels rushed.
 * Upload, open the public link in a private window, and confirm it plays without sign in.
-* Paste the video URL into docs/submission.md where the TODO marker sits, and into the DoraHacks form.
+* Paste the video URL into docs/submission.md and the DoraHacks form. Record only the final packaging build.

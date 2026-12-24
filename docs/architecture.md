@@ -87,7 +87,7 @@ Properties enforced in code and covered by 36 unit tests:
 The contract is asset agnostic: it custodies the Stellar Asset
 Contract address chosen at creation. Product support is narrower and
 lives in `assets.md`: XLM tested on testnet, DEMO a tested stand in
-for path payment conversion, USDC planned, EURC simulation only.
+for path payment conversion, Circle testnet USDC settlement script-proven in escrow 7 but not in the web picker, EURC simulation only.
 
 Conversion happens before funding, never inside the contract. The
 buyer converts into the exact settlement amount with a classic path
@@ -165,10 +165,13 @@ contrast pairs at WCAG AA or better in both themes, targets at least
 
 ## Evidence layer
 
-`scripts/evidence/run.mjs` runs six escrows through 34 asserted
+`scripts/evidence/run.mjs` runs the original six escrows (0 to 5) through 34 asserted
 testnet transactions: open funding, dispute split 70 and 30, expiry
 refund, auto release, PAY to SETL path payment, and sponsored no
-wallet seller onboarding. Balance deltas are asserted exactly, not
+wallet seller onboarding. `scripts/evidence/fresh-proof.mjs` added escrows 6 and 7
+on 2026-12-22 (14 transactions: fresh no-wallet seller, Circle testnet USDC
+settlement), for 8 evidence escrows and 48 proof transactions in total;
+see `docs/proof.md`. Balance deltas are asserted exactly, not
 just printed. Saved output in `scripts/evidence/last-run.txt`,
 headline hashes in the README proof table. Any judge can rerun it
 with `npm run evidence` using fresh friendbot accounts and no
