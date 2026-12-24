@@ -38,7 +38,7 @@ status truth: [docs/limitations.md](docs/limitations.md). Agent and MCP
 detail: [docs/mcp-and-agents.md](docs/mcp-and-agents.md). Connect:
 [docs/connect-api.md](docs/connect-api.md).
 
-Trust that travels with every transaction. Caparra is the Italian word
+Caparra is the Italian word
 for the earnest deposit: money set aside to bind a deal until it
 completes, here in a link anyone can fund. A seller shares one link for
 a sale agreed in chat. Anyone with the link can fund it, in the asset
