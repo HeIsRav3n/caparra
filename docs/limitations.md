@@ -1,6 +1,6 @@
 # Caparra limitations, risks, and feature status
 
-Date: 2026-12-17. Testnet only, unaudited externally, no users, no
+Date: 2026-12-22. Testnet only, unaudited externally, no users, no
 traction, no willingness to pay evidence. This file is the status
 truth for every major feature. Where another document disagrees with
 this table, this table wins until both are corrected.
@@ -20,7 +20,7 @@ Status meanings:
 
 | Feature | Status | Evidence and honest gap |
 |---|---|---|
-| Soroban escrow contract, 12 functions, bounded deadlines | Implemented and tested | 36 contract unit tests, evidence run 34 transactions, live testnet contract. Internal review only, no independent audit |
+| Soroban escrow contract, 12 functions, bounded deadlines | Implemented and tested | 36 contract unit tests, 8 evidence escrows and 48 proof transactions, live testnet contract. Internal review only, no independent audit |
 | Open funding link, buyer set at fund time | Implemented and tested | Evidence escrow 0 funded by an account named nowhere at creation |
 | Cross device link read with listing hash verification | Implemented and tested | Integration test reads escrow 0 through the product link reader. Unverified listing words suppressed |
 | Non XLM or non standard fee escrow refusal in link reader | Implemented and tested | Integration test: escrow 4 settling in SETL is refused. Connect passport flags instead of refusing |
@@ -48,15 +48,15 @@ Status meanings:
 | Developer playground | Implemented | Runs the client in the browser. Live read proven through the same client in Node. Browser read blocked by sandbox egress during verification and showed the handled error. Needs one confirmation on a normal network after hosting |
 | Hosted REST API with keys and rate limits | Planned | Specified in `connect-api.md`. No server exists |
 | Webhook delivery | Planned | Event types and signature scheme specified. Nothing sends webhooks |
-| USDC settlement | Planned | No issuer or contract address wired, no trustline handling, not tested. See `assets.md` |
+| USDC settlement | Partial | Circle testnet USDC scripted end to end in escrow 7 on 2026-12-22, fee asserted. Web app still pins XLM, no UI trustline handling. See `assets.md` and `proof.md` |
 | EURC | Planned, simulation only today | Illustrative quote in simulation, nothing wired |
 | Production claim and securing flow | Planned | Web claim step reads the payout balance back. Sponsored account creation exists in evidence step F only. A claim link carrying a key is a bearer instrument until secured |
 | Arbiter independence | Blocked for real funds | Demo arbiter key is generated on the seller device and disclosed. Production needs arbiter signing from their own device or account |
 | Production signing, passkey or smart accounts | Planned | Demo keys in browser local storage are a judge convenience, never for real money |
-| Hosted demo URL | Blocked on user go ahead | Static build ready, headers specified in `deployment.md`. Nothing hosted yet |
-| Public repository | Blocked on user step | Repo named `caparra` must be created, then code pushed. Nothing pushed yet |
-| DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Nothing registered or submitted |
-| Demo video | Blocked on user step | Script updated in `demo-script.md`. Not recorded |
+| Hosted demo URL | Implemented | Live at https://caparra.onrender.com, Render static site, security headers and root no-cache verified 2026-12-18 |
+| Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, snapshot pushed, README PNG binaries still to land, flip public at submission |
+| DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Registration and submission still to do, submit early |
+| Demo video | Partial | Optional for Full Orbit. Script and 92.4s narration ready, final build recording not yet made |
 | Mainnet deployment | Planned, gated | Needs independent audit, arbiter independence, production signing, tested stablecoin settlement, hosted headers, dependency audit where reachable, and legal review per market |
 | Dependency vulnerability status | Blocked in this environment | `npm audit` returns 403 policy denied for web and evidence packages. Status is unverified, not clean. Lockfiles committed, versions current generation |
 | Independent security audit | Planned | Internal review in `security-audit.md` must never be described as independent |
@@ -127,3 +127,12 @@ Status meanings:
 10. **No adoption evidence.** No users, no willingness to pay, no
     distribution proof. Incumbent entry proves the market exists,
     not that Caparra wins it.
+
+- Contract TTL operations: on 2026-12-22 the deployed testnet contract
+  was unwritable because remaining instance and code TTL had fallen
+  under the contract 100,000 ledger threshold and writes quoted a rent
+  fee above the transaction fee cap. TTL was extended in increments to
+  260,000 ledgers remaining with friendbot funds
+  (`scripts/evidence/extend-ttl.mjs`). Rerun before remaining TTL falls
+  under 100,000. A production deploy needs smaller TTL extension steps
+  so one write can always pay its own rent.

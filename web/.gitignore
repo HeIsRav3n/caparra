@@ -2,3 +2,4 @@ node_modules/
 dist/
 *.tsbuildinfo
 .connect-test-dist/
+.claim-test-dist/

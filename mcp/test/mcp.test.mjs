@@ -23,7 +23,10 @@ test("initialize, list tools, no dangerous tools", async () => {
   const list = await call("tools/list", {});
   const names = list.result.tools.map((t) => t.name);
   assert.ok(names.includes("caparra_escrow_status"));
-  assert.ok(!names.some((n) => /release|refund|resolve|sign|submit/.test(n)), names.join(","));
+  assert.ok(!names.some((n) => /release|refund|resolve|sign|submit_transaction|fund/.test(n)), names.join(","));
+  for (const required of ["create_transaction","get_transaction","verify_transaction","verify_evidence",
+    "submit_evidence","raise_dispute","get_reputation","get_merchant_analytics"])
+    assert.ok(names.includes(required), required);
   proc.kill();
 });
 
@@ -43,9 +46,9 @@ test("policy check denies never delegable and over limit", async () => {
 test("draft preparation creates nothing, approval stays pending", async () => {
   const { proc, call } = client();
   await call("initialize", {});
-  const draft = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "Logo design", amount: 40 } });
+  const draft = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "Logo design", amount: 40, confirm: true } });
   assert.match(draft.result.structuredContent.nextStep, /created nothing/);
-  const bad = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "nope", item: "x", amount: 1 } });
+  const bad = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "nope", item: "x", amount: 1, confirm: true } });
   assert.equal(bad.result.isError, true);
   const approval = await call("tools/call", { name: "caparra_request_approval", arguments: { action: "create", summary: "Logo design 40 XLM" } });
   assert.equal(approval.result.structuredContent.status, "pending-human");
@@ -55,9 +58,9 @@ test("draft preparation creates nothing, approval stays pending", async () => {
 test("action tools require token when configured", async () => {
   const { proc, call } = client({ CAPARRA_MCP_TOKEN: "test-token" });
   await call("initialize", {});
-  const denied = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "x", amount: 1 } });
+  const denied = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "x", amount: 1, confirm: true } });
   assert.equal(denied.result.isError, true);
-  const ok = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "x", amount: 1, _token: "test-token" } });
+  const ok = await call("tools/call", { name: "caparra_prepare_draft", arguments: { template: "freelance", item: "x", amount: 1, confirm: true, _token: "test-token" } });
   assert.ok(ok.result.structuredContent.draft);
   proc.kill();
 });
@@ -76,5 +79,42 @@ test("live testnet reads: count, escrow 0, passport, dispute", async () => {
   assert.equal(typeof dispute.result.structuredContent.disputeOpen, "boolean");
   const invalid = await call("tools/call", { name: "caparra_escrow_status", arguments: { escrowId: -1 } });
   assert.equal(invalid.result.isError, true);
+  proc.kill();
+});
+
+test("ecosystem tools: confirmation gate, prepare only, reputation, evidence", async () => {
+  const { proc, call } = client();
+  await call("initialize", {});
+  const unconfirmed = await call("tools/call", { name: "create_transaction",
+    arguments: { item: "Laptop", amount: 500 } });
+  assert.equal(unconfirmed.result.isError, true);
+  assert.match(unconfirmed.result.content[0].text, /confirmation/);
+  const draft = await call("tools/call", { name: "create_transaction",
+    arguments: { item: "Laptop", amount: 500, confirm: true } });
+  assert.equal(draft.result.structuredContent.status, "prepared-not-created");
+  const dispute = await call("tools/call", { name: "raise_dispute",
+    arguments: { escrowId: 6, reason: "wrong colour", confirm: true } });
+  assert.equal(dispute.result.structuredContent.status, "prepared-not-raised");
+  const evidence = await call("tools/call", { name: "submit_evidence",
+    arguments: { escrowId: 6, evidenceText: "tracking 123", confirm: true } });
+  assert.equal(evidence.result.structuredContent.status, "prepared-not-submitted");
+  const check = await call("tools/call", { name: "verify_evidence",
+    arguments: { evidenceText: "tracking 123",
+      expectedHash: evidence.result.structuredContent.evidenceHashHex } });
+  assert.equal(check.result.structuredContent.matches, true);
+  const rep = await call("tools/call", { name: "get_reputation", arguments: {} });
+  assert.equal(rep.result.structuredContent.escrows, 8);
+  const analytics = await call("tools/call", { name: "get_merchant_analytics", arguments: {} });
+  assert.match(analytics.result.structuredContent.analyticsNote, /planned, not built/);
+  proc.kill();
+});
+
+test("live ecosystem reads: get and verify transaction 6", async () => {
+  const { proc, call } = client();
+  await call("initialize", {});
+  const got = await call("tools/call", { name: "get_transaction", arguments: { escrowId: 6 } });
+  assert.equal(got.result.structuredContent.state, "Released");
+  const verified = await call("tools/call", { name: "verify_transaction", arguments: { escrowId: 6 } });
+  assert.equal(verified.result.structuredContent.verified, true);
   proc.kill();
 });

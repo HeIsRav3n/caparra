@@ -1,0 +1,19 @@
+{
+  "name": "caparra-ecosystem",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Caparra unified core API layer, CLI, Telegram bot logic and Watchtower. Prepare and read only: never signs, releases, refunds or resolves.",
+  "bin": { "caparra": "src/cli.mjs" },
+  "exports": {
+    "./core": "./src/core.mjs",
+    "./telegram": "./src/telegram.mjs",
+    "./watchtower": "./src/watchtower.mjs"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs --help",
+    "test": "node --test test/ecosystem.test.mjs test/telegram.test.mjs test/watchtower.test.mjs"
+  },
+  "dependencies": { "@stellar/stellar-sdk": "^17.5.0" },
+  "engines": { "node": ">=20" }
+}

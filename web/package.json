@@ -24,7 +24,8 @@
     "build": "tsc -b && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test:connect": "esbuild src/connect/tests/connect.test.ts src/connect/tests/integration.test.ts --bundle --platform=node --format=esm --outdir=.connect-test-dist && node --test .connect-test-dist/connect.test.js .connect-test-dist/integration.test.js"
+    "test:connect": "esbuild src/connect/tests/connect.test.ts src/connect/tests/integration.test.ts --bundle --platform=node --format=esm --outdir=.connect-test-dist && node --test .connect-test-dist/connect.test.js .connect-test-dist/integration.test.js",
+    "test:claim": "esbuild src/tests/claimGuard.test.ts --bundle --platform=node --format=esm --outdir=.claim-test-dist && node --test .claim-test-dist/claimGuard.test.js"
   },
   "type": "module",
   "version": "0.1.0"

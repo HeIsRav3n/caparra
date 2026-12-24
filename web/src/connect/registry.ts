@@ -28,7 +28,7 @@ const EXTRA: Record<
 > = {
   XLM: { decimals: 7, tokenContract: NATIVE_XLM_SAC_TESTNET, trustlineRequired: false },
   DEMO: { decimals: 7, tokenContract: null, trustlineRequired: true },
-  USDC: { decimals: 7, tokenContract: null, trustlineRequired: true },
+  USDC: { decimals: 7, tokenContract: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", trustlineRequired: true },
   EURC: { decimals: null, tokenContract: null, trustlineRequired: null },
 };
 
