@@ -14,7 +14,7 @@ function ev(by: EvidenceItem["by"], label: string, note: string, hash = label + 
 function deal(over: Partial<Escrow> = {}): Escrow {
   return {
     id: "d1", item: "Laptop", description: "", amount: 500, settlementAsset: "USDC",
-    sellerName: "Kemi", sellerCity: "", sellerContact: "", buyerName: "Bola",
+    sellerName: "Nova", sellerCity: "", sellerContact: "", buyerName: "Liam",
     mode: "simulation", status: "shipped", createdAt: FUNDED - DAY,
     events: [
       { id: "1", label: "Link created", detail: "", at: FUNDED - DAY, simulatedRef: "x" },
@@ -57,8 +57,8 @@ test("flags a dispatch date before funding", () => {
 test("flags different tracking numbers from each side", () => {
   const a = analyzeDeal(deal({
     status: "disputed", disputeBy: "buyer", disputeCategory: "Item never arrived", disputeOpenedAt: FUNDED + 2 * DAY,
-    disputeReason: "Seller gave tracking GIG7781209999",
-    evidence: [ev("seller", "Courier receipt", "tracking GIG7781203345")],
+    disputeReason: "Seller gave tracking FX7781209999",
+    evidence: [ev("seller", "Courier receipt", "tracking FX7781203345")],
   }));
   assert.ok(a.findings.some((f) => f.title === "Buyer and seller quote different tracking numbers"));
   assert.equal(a.needsHumanReview, true);
@@ -108,7 +108,7 @@ test("reputation counts outcomes only and never merges testnet with practice", (
   const real = deal({ mode: "testnet", status: "claimed", chain: { sellerAddress: seller } });
   const real2 = deal({ id: "d2", mode: "testnet", status: "refunded", chain: { sellerAddress: seller } });
   const open = deal({ id: "d3", mode: "testnet", status: "disputed", chain: { sellerAddress: seller } });
-  const practice = deal({ id: "d4", mode: "simulation", status: "claimed", sellerName: "Kemi" });
+  const practice = deal({ id: "d4", mode: "simulation", status: "claimed", sellerName: "Nova" });
   const profiles = buildProfiles([real, real2, open, practice]);
   const onChain = profiles.find((p) => p.key === seller)!;
   assert.equal(onChain.verified, true);
@@ -117,7 +117,7 @@ test("reputation counts outcomes only and never merges testnet with practice", (
   assert.equal(onChain.outcomes.disputed, 1);
   assert.equal(onChain.completionRate, 0.5, "an open dispute is not counted against anyone");
   assert.deepEqual(onChain.settled, { USDC: 500 });
-  const sim = profiles.find((p) => p.key === "sim:kemi")!;
+  const sim = profiles.find((p) => p.key === "sim:nova")!;
   assert.equal(sim.verified, false);
   assert.equal(sim.deals.length, 1);
 });

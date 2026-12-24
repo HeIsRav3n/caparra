@@ -4,7 +4,7 @@
 
 Length: about 2 minutes. Two scenarios, one infrastructure. Every claim spoken here is visible on screen or checkable in docs/proof.md and docs/security-report.md.
 
-Story: Ada wants a $500 laptop from an Instagram seller she has never met, and the deal completes. Bola tries the same purchase from another seller, and it goes wrong, and Caparra shows how a dispute is handled without anyone trusting first.
+Story: Emma wants a $500 laptop from an Instagram seller she has never met, and the deal completes. Liam tries the same purchase from another seller, and it goes wrong, and Caparra shows how a dispute is handled without anyone trusting first.
 
 Setup before recording: the live site open on the homepage, a second tab on `#/verify?c=6`, the explorer ready on a release hash, and the MCP or CLI terminal ready. Clear browser storage first so the practice profiles start empty.
 
@@ -30,7 +30,7 @@ Spoken: "Escrow holds the money. Proof of Commerce records every step on Stellar
 
 On screen: click Run both scenarios, then open "Demo · Laptop from an Instagram seller" from Deals. Walk the timeline: created, funded with 500 USDC, shipped with DHL tracking and receipt, delivery confirmed, released.
 
-Spoken: "Ada funds 500 USDC into escrow. Tunde ships and uploads the courier receipt. Every file gets a SHA 256 fingerprint. Ada confirms delivery and the money releases. The AI review finds nothing to flag, so no human needs to step in."
+Spoken: "Emma funds 500 USDC into escrow. Mason ships and uploads the courier receipt. Every file gets a SHA 256 fingerprint. Emma confirms delivery and the money releases. The AI review finds nothing to flag, so no human needs to step in."
 
 Then, testnet proof: switch to the verify tab (`#/verify?c=6`) and the explorer hash. "On testnet these are real transactions against the deployed contract. Anyone can check them."
 
@@ -46,13 +46,13 @@ On screen: the disputed deal in the arbiter view. Point at each part of the AI I
 6. The timeline, with chain facts marked apart from claims and evidence.
 7. The neutral summary and the questions for each side.
 
-Spoken: "Bola says the laptop never arrived. Caparra's AI reads the evidence from both sides. It builds the timeline, finds the receipt dated before payment, the two different tracking numbers, the amount that does not match, and the missing proof of delivery. Then it writes a neutral summary. It never decides. It cannot release or refund, and it never calls anyone guilty."
+Spoken: "Liam says the laptop never arrived. Caparra's AI reads the evidence from both sides. It builds the timeline, finds the receipt dated before payment, the two different tracking numbers, the amount that does not match, and the missing proof of delivery. Then it writes a neutral summary. It never decides. It cannot release or refund, and it never calls anyone guilty."
 
 Then resolve as arbiter. "A human arbiter decides. The arbiter can only split money already in escrow, and can never take it."
 
 ## Beat 5. Reputation updates. 1:30 to 1:45
 
-On screen: the Reputation page. Show Tunde with one completed deal and Kemi with the dispute outcome. Then show the "Verified on chain" profiles.
+On screen: the Reputation page. Show Mason with one completed deal and Nova with the dispute outcome. Then show the "Verified on chain" profiles.
 
 Spoken: "Reputation updates from outcomes only. No stars and no reviews to fake. Testnet profiles come from the chain and are never mixed with practice deals."
 

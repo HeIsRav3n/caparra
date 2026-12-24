@@ -35,7 +35,7 @@ const LAPTOP = {
   description: "MacBook Air M3, 13 inch, 16 GB, used for six months, with charger and box. Sold through an Instagram shop. Labelled simulation demo deal.",
   amount: 500,
   settlementAsset: "USDC",
-  sellerCity: "Lagos",
+  sellerCity: "Austin",
   sellerContact: "Instagram @tunde.gadgets (demo)",
   terms: {
     shipDays: 5,
@@ -47,15 +47,15 @@ const LAPTOP = {
 
 /** Scenario 1: the happy path, end to end. */
 export async function completedLaptop(): Promise<Escrow> {
-  let e = await createEscrow({ ...LAPTOP, item: "Demo · Laptop from an Instagram seller", sellerName: "Tunde Gadgets (demo seller)" }, "simulation");
-  e = await fundEscrow(e, "USDC", 500, "Ada (demo buyer)");
+  let e = await createEscrow({ ...LAPTOP, item: "Demo · Laptop from an Instagram seller", sellerName: "Mason Electronics (demo seller)" }, "simulation");
+  e = await fundEscrow(e, "USDC", 500, "Emma (demo buyer)");
   const fundedAt = Date.now();
   e = await shipEscrow(e);
   e = {
     ...e,
     evidence: [
       await evidence("seller", "Courier receipt", `Dropped at DHL Ikeja on ${day(fundedAt)}. Waybill tracking JD014600006284719.`, Date.now(), "dhl-receipt.jpg"),
-      await evidence("seller", "Delivery scan", `DHL delivered and signed by Ada on ${day(fundedAt + 2 * DAY)}, tracking JD014600006284719.`, Date.now(), "dhl-pod.pdf"),
+      await evidence("seller", "Delivery scan", `DHL delivered and signed by Emma on ${day(fundedAt + 2 * DAY)}, tracking JD014600006284719.`, Date.now(), "dhl-pod.pdf"),
     ],
   };
   return confirmEscrow(e);
@@ -63,20 +63,20 @@ export async function completedLaptop(): Promise<Escrow> {
 
 /** Scenario 2: a disputed delivery with records that do not line up. */
 export async function disputedLaptop(): Promise<Escrow> {
-  let e = await createEscrow({ ...LAPTOP, item: "Demo · Laptop, buyer disputes delivery", sellerName: "Kemi Tech (demo seller)" }, "simulation");
-  e = await fundEscrow(e, "USDC", 500, "Bola (demo buyer)");
+  let e = await createEscrow({ ...LAPTOP, item: "Demo · Laptop, buyer disputes delivery", sellerName: "Nova Tech (demo seller)" }, "simulation");
+  e = await fundEscrow(e, "USDC", 500, "Liam (demo buyer)");
   const fundedAt = Date.now();
   e = await shipEscrow(e);
   e = {
     ...e,
     evidence: [
-      await evidence("seller", "Courier receipt", `Shipped with GIG Logistics on ${day(fundedAt - 2 * DAY)}, tracking GIG7781203345.`, Date.now(), "gig-receipt.jpg"),
+      await evidence("seller", "Courier receipt", `Shipped with FedEx on ${day(fundedAt - 2 * DAY)}, tracking FX7781203345.`, Date.now(), "gig-receipt.jpg"),
     ],
   };
   e = await disputeEscrow(
     e,
     "buyer",
-    "Nothing has arrived. The seller sent me tracking GIG7781209999 in chat and the courier says that parcel went to Abuja.",
+    "Nothing has arrived. The seller sent me tracking FX7781209999 in chat and the courier says that parcel went to Denver.",
     "Item never arrived",
   );
   return {
@@ -85,7 +85,7 @@ export async function disputedLaptop(): Promise<Escrow> {
     disputeResponseBy: "seller",
     evidence: [
       ...(e.evidence ?? []),
-      await evidence("buyer", "Instagram chat screenshot", "Chat where we agreed the price and delivery to Ikeja. Seller sent tracking GIG7781209999.", Date.now() + 1000, "ig-chat.png"),
+      await evidence("buyer", "Instagram chat screenshot", "Chat where we agreed the price and delivery to Ikeja. Seller sent tracking FX7781209999.", Date.now() + 1000, "ig-chat.png"),
     ],
   };
 }

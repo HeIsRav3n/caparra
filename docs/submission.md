@@ -17,7 +17,7 @@ Caparra is programmable trust infrastructure for online commerce, powered by Ste
 
 ## Demo in one click
 
-On the homepage, click **Run both scenarios**. Scenario one: Ada buys a $500 laptop from an Instagram seller, funds 500 USDC, the seller ships with a DHL receipt, she confirms and funds release. Scenario two: a second laptop deal where the buyer says it never arrived. The AI review flags a receipt dated before funding, two different tracking numbers, a 520 USD claim against 500 held, and missing proof of delivery, then hands a neutral summary to the human arbiter. The Reputation page updates from both outcomes.
+On the homepage, click **Run both scenarios**. Scenario one: Emma buys a $500 laptop from an Instagram seller, funds 500 USDC, the seller ships with a DHL receipt, she confirms and funds release. Scenario two: a second laptop deal where the buyer says it never arrived. The AI review flags a receipt dated before funding, two different tracking numbers, a 520 USD claim against 500 held, and missing proof of delivery, then hands a neutral summary to the human arbiter. The Reputation page updates from both outcomes.
 
 ## Fields to fill at submission time
 
