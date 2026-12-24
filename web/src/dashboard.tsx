@@ -230,8 +230,8 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
     if (a.mode !== b.mode) return a.mode === "testnet" ? -1 : 1;
     return a.asset.localeCompare(b.asset);
   });
-  const primaryFunds = fundsGroups[0];
-  const otherFunds = fundsGroups.slice(1);
+  const primaryFunds = fundsGroups.find((group) => group.mode === "testnet");
+  const otherFunds = fundsGroups.filter((group) => group !== primaryFunds);
   const lockedTestnet = locked.filter((escrow) => escrow.mode === "testnet").length;
   const lockedSimulation = locked.length - lockedTestnet;
 
@@ -490,8 +490,8 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
           </p>
           <p className="dash-kpi-sub">
             {primaryFunds
-              ? `${primaryFunds.mode === "testnet" ? "Live demo" : "Practice"} across ${primaryFunds.count} ${plural(primaryFunds.count, "deal", "deals")}.`
-              : "Nothing locked"}
+              ? `Live testnet across ${primaryFunds.count} ${plural(primaryFunds.count, "deal", "deals")}.`
+              : "No live funds locked. Practice stays secondary below."}
           </p>
           {otherFunds.length > 0 && (
             <ul className="dash-funds-list">

@@ -1,66 +1,51 @@
 # Caparra
 
-She will not pay before delivery. You will not ship before payment.
-That standoff plays out every day in chat threads and comment sections
-where people sell to strangers: Instagram and WhatsApp sellers, TikTok
-shops, Facebook Marketplace listings. Lagos to Jakarta to Ohio, the
-shape is the same. The shop is a phone. The payment is a leap of faith.
+She will not pay first. You will not ship first.
+One Caparra link holds the money until delivery. No shared app, bank,
+country or wallet to start. Agents read and prepare. Humans sign.
+Contract decides.
 
-Caparra is the open escrow link: any country, no app to join first, no
-registration to start, release proven by hash. Settlement assets are
-stated honestly in the registry: XLM tested on testnet today, USDC
-planned.
+Caparra is the open escrow link for social commerce: anyone can fund a
+sale from a chat thread, the contract holds money until delivery, the
+seller needs no wallet to start, and bounded agents over MCP can read
+every deal and prepare every action while humans keep keys.
 
-**Trust that travels with every transaction. Every deal deserves
-protection.** Protected transactions for people, businesses, and
-intelligent applications. Secure the agreement. Protect the exchange.
-Settle with confidence.
+**Live:** https://caparra.onrender.com
+**Run in 10 minutes:** `npm start` from the repo root, then open the
+printed local address. Overview loads the real testnet deals first.
+Simulation is secondary, labelled practice money, never summed with
+testnet amounts.
+**Proof:** contract `CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ`,
+8 evidence escrows (0 to 7), 48 confirmed proof transactions, 36 contract tests, release and 1 percent fee by hash. The 2026-12-22 fresh proof is escrow 6, a no-wallet seller paid in XLM, and escrow 7 settling in Circle testnet USDC. All 48 proof hashes plus contract upload and deploy (50 total) were rechecked successful on Horizon on 2026-12-22. Full table: [docs/proof.md](docs/proof.md). In the app, one click from the hero: Proof page. Public verification: `#/verify?c=6` with QR, Proof of Commerce timeline and evidence hash checker. Master specification audit: [docs/master-spec-audit-2026-12-24.md](docs/master-spec-audit-2026-12-24.md). Threat model: [THREAT_MODEL.md](THREAT_MODEL.md).
 
-Caparra is the Italian word for the earnest deposit. Every culture
-invented some version of that deposit: money set aside to bind a
-deal until it completes. Caparra puts it in a link anyone on earth
-can fund, and releases it the moment delivery is confirmed.
+| Closed escrow today | Caparra |
+|---|---|
+| Roughly 1.5 to 4.05 percent in published escrow fees in the markets we measured, with flat fee and capped exceptions, each locked to one country, currency or app | 1 percent demo fee on release only, open link, testnet labelled. A demo parameter on testnet, before arbiter, cash out and compliance costs; no user has paid it yet |
 
-A seller shares one link for a sale agreed in chat. Anyone with the
-link can fund it, in the asset they hold. The money waits in a Stellar
-escrow contract while the seller ships. The buyer confirms delivery
-and the funds release. If a deal goes wrong, either side opens a
-dispute and a named arbiter decides the split. The arbiter never holds
-the money. A seller who has never owned a wallet can claim through
-the link and get paid.
+Honest bounds: testnet only, no real money yet, USDC proven by script on testnet but not in the web picker, MCP local
+and prepare only, hosted API planned, unaudited, no users yet. Full
+status truth: [docs/limitations.md](docs/limitations.md). Agent and MCP
+detail: [docs/mcp-and-agents.md](docs/mcp-and-agents.md). Connect:
+[docs/connect-api.md](docs/connect-api.md).
+
+Trust that travels with every transaction. Caparra is the Italian word
+for the earnest deposit: money set aside to bind a deal until it
+completes, here in a link anyone can fund. A seller shares one link for
+a sale agreed in chat. Anyone with the link can fund it, in the asset
+they hold. The money waits in a Stellar escrow contract while the seller
+ships. The buyer confirms delivery and the funds release. If a deal goes
+wrong, either side opens a dispute and a named arbiter decides the
+split. The arbiter never holds the money. A seller who has never owned
+a wallet can claim through the link and get paid.
 
 Escrow for social selling already exists, and this README names the
 services that prove it. Each one works inside one country, one
-currency, one app or one identity system. Caparra is built for the
-sale that crosses those lines, or where neither side wants to join
-anything first.
+currency, one app or one identity system. Caparra is built for the sale
+that crosses those lines, or where neither side wants to join anything
+first. Built for Stellar Hacks: Full Orbit.
 
-Built for Stellar Hacks: Full Orbit. Testnet only in this build.
-Caparra is the chosen working brand while alternative names keep
-being checked separately, so it stays one word that can be swapped
-in a single pass. When the GitHub repo is created, its name should
-be `caparra`.
-
-Two themes ship in the product, obsidian dark and warm ivory light,
-with a toggle in the header that remembers the choice and follows the
-device until the person picks. Five systems surround every deal:
-Caparra Link, Escrow, Deal Passport, Resolve, and Signal, with a
-lazy 3D glass escrow core on the landing hero and still fallbacks
-for reduced motion. Caparra Connect adds a typed TypeScript client
-and a developer playground in the repository: real testnet reads,
-passport data as JSON, and write intents the authorised account
-signs. The hosted API is planned and labelled planned. The full
-frontend record is in [docs/frontend-2.0.md](docs/frontend-2.0.md),
-the Connect specification in [docs/connect-api.md](docs/connect-api.md),
-and the feature status truth in [docs/limitations.md](docs/limitations.md).
-Seven deal templates, a Transaction Observatory driven by real deal
-state, an Agent Centre with bounded grants, and a local MCP server
-with read tools on live testnet plus prepare only actions are in
-[docs/mcp-and-agents.md](docs/mcp-and-agents.md). Hosted API, hosted
-MCP and a hosted agent service are planned and labelled planned.
-
-![Caparra landing on a phone, light mode](docs/2.0-landing-light-390.png)
-![Caparra landing on a phone, dark mode](docs/2.0-landing-dark-390.png)
+![Caparra landing on a phone](docs/9.0-landing-light-390.png)
+![Caparra overview on a phone](docs/9.0-overview-light-390.png)
 
 ## Proof first
 
@@ -68,8 +53,9 @@ Contract on Stellar testnet:
 `CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ`
 ([explorer](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ))
 
-A scripted run exercised six escrows on testnet with 34 transactions,
-every one confirmed successful, with the state after each step and the
+Scripted runs exercised eight escrows on testnet (0 to 7) with 48 proof
+transactions (34 in the original evidence run, escrows 0 to 5, plus 14 in
+the 2026-12-22 fresh proof, escrows 6 and 7), every one confirmed successful, with the state after each step and the
 exact payout balance deltas asserted by the runner, not just printed. The full labelled output is saved in
 [scripts/evidence/last-run.txt](scripts/evidence/last-run.txt) and any
 judge can rerun it. Headline hashes, each openable on the explorer:
@@ -84,13 +70,18 @@ judge can rerun it. Headline hashes, each openable on the explorer:
 | Buyer pays in another asset, exact settlement received | [d80db6c9](https://stellar.expert/explorer/testnet/tx/d80db6c9a992899ddb3861ef80091d474a13ac03e2a8abfdbb87e40e775959d8) |
 | Seller with no wallet gets a sponsored account | [7c64068c](https://stellar.expert/explorer/testnet/tx/7c64068cc902c3f98bac23e8f21b47e7af6410c87ea7a5e95a8153be5e28e872) |
 | That seller ships and is paid | [e50c1ff6](https://stellar.expert/explorer/testnet/tx/e50c1ff6d0aecd3b33042c45c66bd2d0c05b7a6d42ca87012d75248f12663222) |
+| Fresh no-wallet seller paid, escrow 6, 2026-12-22 | [e9002bdc](https://stellar.expert/explorer/testnet/tx/e9002bdc477c2f922655d86437857768d7e15796fdd3db0ad43646aa7a78c3c4) |
+| Circle testnet USDC release, escrow 7, 2026-12-22 | [9893ecdf](https://stellar.expert/explorer/testnet/tx/9893ecdfa51d6d6de2c1357d333a104d527f802efd01616228f02b808e9c5851) |
+
+Every one of the 48 proof transactions (34 original evidence plus 14 fresh
+proof) is listed by escrow in [docs/proof.md](docs/proof.md).
 
 Connect client tests: 15 unit tests passing, plus a live testnet
 read integration test that reads escrows 0 to 4, flags the escrow
 settling outside the asset registry, proves the product link reader
-refuses it, and verifies the release hash on Horizon. All 34 evidence
-hashes were rechecked on Horizon during final verification and every
-one reports successful. The full verification record, journeys,
+refuses it, and verifies the release hash on Horizon. All 48 proof
+hashes, plus contract upload and deploy, were rechecked on Horizon on
+2026-12-22 and every one reports successful (50 of 50). The full verification record, journeys,
 responsive widths, bundle sizes, and blocked items sit in
 [docs/verification-2.0.md](docs/verification-2.0.md).
 
@@ -113,8 +104,7 @@ npm start
 That installs the web dependencies and starts the app. Open the printed
 local address. The judge demo runs with zero setup: walk the buyer,
 seller and arbiter roles in one browser, fund a sale, mark it shipped,
-confirm delivery, and watch the timeline. Simulation mode is the
-default and labels itself. Testnet mode runs the same loop as real
+confirm delivery, and watch the timeline. Testnet is the default judge path and loads real deals first. Simulation is secondary labelled practice. Testnet mode runs the same loop as real
 calls to the deployed contract: create, open funding by whoever opens
 the link, ship, confirm, dispute and resolve, each with an explorer
 hash in the timeline. Testnet links carry the contract escrow id, so
@@ -207,7 +197,7 @@ so we say so instead of guessing. Full notes and links sit in
 | Handover (South Africa) | Link yes, but both sides sign in with an email code | No. Local payment into escrow | No wallet, but email sign in is required | South Africa. Funds held by TradeSafe | Buyer protection fee of 3 percent, with a minimum and maximum |
 | Confam Safe Pay (Nigeria) | Unverified. Account based Safe Pay deal | No. Naira, partner bank holds funds | No. Confam account, with account levels | Nigeria, naira | 2.5 percent of the deal, never more than 25,000 naira |
 | Commitment app (Nigeria) | No. Deal created in the app, second party invited | No. Naira wallet through Flutterwave | No. App account required | Nigeria, naira | 110 to 250 naira by deal size, plus 1.4 percent capped at 2,000 naira on card funding |
-| Caparra | Yes. Anyone with the link can fund, buyer set at fund time | Path payment conversion proven with stand in assets. XLM settlement tested, USDC planned | No wallet or account to start. Sponsored account proven in evidence, production claim flow planned | None in the design. Settlement asset is chosen per sale, product support stated in the registry | 1 percent in the demo contract, set by fee_bps at creation, release only |
+| Caparra | Yes. Anyone with the link can fund, buyer set at fund time | Path payment conversion proven with stand in assets and into Circle testnet USDC by script. XLM settlement tested in the web app | No wallet or account to start. Sponsored account proven in evidence, production claim flow planned | None in the design. Settlement asset is chosen per sale, product support stated in the registry | 1 percent in the demo contract, set by fee_bps at creation, release only |
 
 Two honest notes on that table. Handover describes courier delivery
 in its terms, and its site says courier delivery is not switched on
@@ -332,3 +322,13 @@ product.
 - `docs/limitations.md` feature status table, limitations, risks.
 - `docs/verification-2.0.md` final verification record.
 - `DESIGN.md` technical design and trust model.
+
+## Ecosystem: CLI, MCP, Telegram, Watchtower
+
+One trust layer, every platform. The CLI, MCP server, Telegram bot
+logic, Telegram Mini App (`#/telegram`) and Watchtower all call one
+shared core (`ecosystem/src/core.mjs`): real testnet reads and
+prepare-only drafts with explicit human confirmation. No interface
+signs, releases, refunds or resolves. Hosted API, auth and bot
+registration are planned, not built. Guides and honest status:
+[docs/ecosystem](docs/ecosystem/README.md).

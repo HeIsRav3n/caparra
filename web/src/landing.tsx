@@ -22,42 +22,40 @@ export function Landing({
   judgeBusy: boolean;
   judgeError: string;
 }) {
-  const [mode, setMode] = useState<ChainMode>("simulation");
+  const [mode, setMode] = useState<ChainMode>("testnet");
   return (
     <main id="main" tabIndex={-1}>
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">Trust that travels with every transaction</span>
-            <h1>Every deal deserves protection.</h1>
+            <span className="eyebrow">Open escrow link for social commerce</span>
+            <h1>She will not pay first. You will not ship first.</h1>
             <p className="hero-sub">
-              Secure the agreement. Protect the exchange. Settle with confidence. Protected transactions for people, businesses, and intelligent applications.
+              One Caparra link holds the money until delivery. No shared app, bank, country or wallet to start. Agents read and prepare. Humans sign. Contract decides.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#/create">
                 Create a protected deal
               </a>
-              <a className="btn btn-ghost" href="#/how">
-                Explore Caparra
+              <a className="btn btn-ghost" href="#/proof">
+                See a real testnet deal
               </a>
             </div>
             <p className="hero-note">
-              No registration to start and no connected wallet needed. Caparra holds the money safely,
-              the seller ships after funding, and delivery releases the payout. This is a demo build,
-              so no real money moves yet.
+              Testnet demo. No real money yet.
             </p>
             <ul className="proof-strip">
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
-                <span><strong>Open funding.</strong> No buyer is named in advance. Whoever funds the link becomes the buyer.</span>
+                <span><strong>8 evidence escrows.</strong> <a href="#/proof">Proof table with every hash</a>, including fresh no-wallet escrow 6 and USDC escrow 7.</span>
               </li>
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
-                <span><strong>Bounded disputes.</strong> A named arbiter decides inside 30 days, then the money is split half and half.</span>
+                <span><strong>48 transactions.</strong> Every proof step confirmed on Horizon, release and 1 percent fee proven by hash.</span>
               </li>
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
-                <span><strong>Proof that travels.</strong> The Deal Passport separates verified chain facts from submitted claims.</span>
+                <span><strong>36 contract tests.</strong> Bounded agents prepare. They never sign, release or decide.</span>
               </li>
             </ul>
           </div>
@@ -238,11 +236,11 @@ const CREATE_STEPS = ["Details", "Parties", "Asset and amount", "Deadlines and d
 export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void }) {
   const [step, setStep] = useState(0);
   const [templateId, setTemplateId] = useState("social-commerce");
-  const [mode, setMode] = useState<ChainMode>("simulation");
+  const [mode, setMode] = useState<ChainMode>("testnet");
   const [item, setItem] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [asset, setAsset] = useState("USDC");
+  const [asset, setAsset] = useState("XLM");
   const [sellerName, setSellerName] = useState("");
   const [sellerCity, setSellerCity] = useState("");
   const [sellerContact, setSellerContact] = useState("");

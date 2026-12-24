@@ -56,13 +56,13 @@ test("formatUnits never uses floating point", () => {
   assert.equal(formatUnits("10000000000000000000000000000000"), "1000000000000000000000000");
 });
 
-test("registry states tested, stand in, planned, and simulation honestly", () => {
+test("registry states tested, stand in, scripted USDC, and simulation honestly", () => {
   const assets = supportedAssets();
   assert.equal(assets.find((a) => a.code === "XLM")?.status, "tested");
   assert.equal(assets.find((a) => a.code === "XLM")?.tokenContract, NATIVE_XLM_SAC_TESTNET);
   assert.equal(assets.find((a) => a.code === "DEMO")?.status, "standin");
-  assert.equal(assets.find((a) => a.code === "USDC")?.status, "planned");
-  assert.equal(assets.find((a) => a.code === "USDC")?.tokenContract, null);
+  assert.equal(assets.find((a) => a.code === "USDC")?.status, "standin");
+  assert.equal(assets.find((a) => a.code === "USDC")?.tokenContract, "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA");
   assert.equal(assets.find((a) => a.code === "EURC")?.status, "simulation");
   const policies = supportedPolicies();
   assert.equal(policies.standardFeeBps, 100);

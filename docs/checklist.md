@@ -32,11 +32,11 @@ Honest gaps: path payment liquidity and slippage are unproven because the eviden
 
 Evidence: one complete thin loop plus the 2.0 systems around it. Create, open fund, ship, confirm, auto release, expiry refund, dispute, bounded dispute expiry, and arbiter resolve run against the deployed testnet contract. Link, Escrow, Deal Passport, Resolve, and Signal ship in the app with obsidian and ivory themes and a lazy 3D hero. Caparra Connect ships as a typed client with a developer playground, write intents, and tested webhook, idempotency, and agent policy reference code. Role checks on every transition, checked arithmetic, deadlines against ledger time, events on every transition, terminal states closed. 36 contract unit tests and 15 Connect unit tests pass, plus a live Connect integration read. Honest caveats sit in the README and the feature status table in docs/limitations.md.
 
-Honest gaps: testnet only and unaudited. Simulation mode is the web default and labels itself, so a judge must switch to testnet mode for the real contract path. The web UI settles in testnet XLM, with DEMO stand in asset path payment funding and own wallet signing in the screens. Demo role keys live in browser storage. Seller and arbiter actions run on the creating device. The claim link is a bearer credential until the seller secures the account. No hosted live demo exists yet, so the verified route is npm start from a local clone.
+Honest gaps: testnet only and unaudited. Testnet is the default judge path, Overview loads real deals first, simulation is secondary labelled practice. The web UI settles in testnet XLM, with DEMO stand in asset path payment funding and own wallet signing in the screens. Demo role keys live in browser storage. Seller and arbiter actions run on the creating device. The claim link is a bearer credential until the seller secures the account. Hosted demo is live at https://caparra.onrender.com, local route is npm start.
 
 ## Stage 6. Evidence and benchmarking. Partial.
 
-Evidence: the README proof table links eight headline transactions on the explorer from a scripted run of six escrows and 34 confirmed transactions. The saved output sits in scripts/evidence/last-run.txt. Any judge can rerun the whole run with npm run evidence, using fresh friendbot accounts and no secrets. All 34 hashes were rechecked on Horizon during final verification and every one reports successful. Failure paths are shown next to successes: full refund when the seller never ships, auto release when the buyer goes silent, dispute split by the arbiter, unsupported asset refusal. The verification record in docs/verification-2.0.md carries journeys A to E, responsive widths, bundle sizes, and the bugs found and fixed. Incumbent fees are tabled for comparison.
+Evidence: the README proof table links ten headline transactions on the explorer from scripted runs of eight escrows (0 to 7) and 48 confirmed proof transactions (34 original evidence plus 14 fresh proof from 2026-12-22). The saved outputs sit in scripts/evidence/last-run.txt and scripts/evidence/fresh-proof-2026-12-22.txt. Any judge can rerun the original run with npm run evidence, using fresh friendbot accounts and no secrets. All 48 proof hashes, plus upload and deploy (50 total), were rechecked on Horizon on 2026-12-22 and every one reports successful. Failure paths are shown next to successes: full refund when the seller never ships, auto release when the buyer goes silent, dispute split by the arbiter, unsupported asset refusal. The verification record in docs/verification-2.0.md carries journeys A to E, responsive widths, bundle sizes, and the bugs found and fixed. Incumbent fees are tabled for comparison.
 
 Honest gaps: the rerun takes a few minutes while testnet confirms each step, so the instant check is the proof table, not the rerun. There is no traction, no user count and no benchmark against a live incumbent transaction. The any asset proof uses self seeded test assets, so real liquidity remains unproven.
 
@@ -44,7 +44,7 @@ Honest gaps: the rerun takes a few minutes while testnet confirms each step, so 
 
 Evidence: the judge demo runs with zero setup from npm start, walking buyer, seller and arbiter roles in one browser. A seller needs no wallet and no account to start. A buyer needs only the link, and funding works from a fresh device that reads sale state from chain. The Developer Hub playground lets a builder read a real escrow and inspect passport JSON with no setup. Themes follow the device until the person picks, targets and focus states are built for touch and keyboard, and reduced motion swaps the 3D core for a still. The demo script in docs/demo-script.md walks the loop in 90 seconds.
 
-Honest gaps: production signing is not solved. Demo keys in browser storage are fine for judging and never for real money, and smart accounts with passkey signing are still future work. The claim link bearer risk needs a securing flow a first time seller can actually follow. No hosted demo link exists yet, so first run still starts with a clone and a local command.
+Honest gaps: production signing is not solved. Demo keys in browser storage are fine for judging and never for real money, and smart accounts with passkey signing are still future work. The claim link bearer risk needs a securing flow a first time seller can actually follow. Hosted demo is live, clone and npm start remains the judge run route.
 
 ## Presentation standard
 
@@ -54,23 +54,23 @@ Evidence: the README opens with the standoff, puts the proof table and contract 
 
 Gap: proof links must be clicked once more on the public repo, since a rename pass can break paths.
 
-### Live demo link that actually works, verified before submission. Fail.
+### Live demo link that actually works, verified before submission. Pass, reverify at submission.
 
-Evidence: none yet. The verified route today is local, npm start from the repo root.
+Evidence: https://caparra.onrender.com live, root no-cache and security headers verified 2026-12-18, local route npm start.
 
-Gap: either deploy a hosted demo and verify it in a private window, or submit with the local route stated plainly and the demo video carrying the proof. Do not print a demo URL that has not been opened and walked end to end.
+Gap: reverify served build and user phone sight check after final packaging deploy.
 
-### Demo video with problem first, product doing the thing, proof on screen, clean. Fail.
+### Demo video with problem first, product doing the thing, proof on screen, clean. Partial, optional.
 
 Evidence: docs/demo-script.md is written, timestamped to 90 seconds, with exact on screen actions, spoken lines and a recording checklist.
 
-Gap: the video is not recorded or uploaded yet. The dispute escrow must be prepared before the take, and the final export must be watched in full for errors, stray text and any visible secret.
+Gap: narration ready, final build video not recorded or uploaded yet. Optional for Full Orbit. The dispute escrow must be prepared before the take, and the final export must be watched in full for errors, stray text and any visible secret.
 
 ### Submission text written for the track and rubric, every claim checkable. Pass as a draft.
 
-Evidence: docs/submission.md maps each rubric item to evidence in the repo, points to the README proof table instead of restating hashes, names incumbents, and carries honest caveats and TODO markers for the repo URL and video URL.
+Evidence: docs/submission.md maps each rubric item to evidence in the repo, points to the README proof table instead of restating hashes, names incumbents, and carries honest caveats, repo and live URLs, video optional.
 
-Gap: the TODO markers must be replaced with real URLs at submission time, and the final text must be read once against the live repo so no claim outruns the shipped code.
+Gap: final text must be read once against the public repo at flip so no claim outruns the shipped code.
 
 ### Winner skills used as the working toolkit. Partial.
 
@@ -82,16 +82,16 @@ Gap: this checklist cannot verify which named skills were invoked during the bui
 
 User steps, in order:
 
-1. Create the GitHub repository named caparra. The Muse GitHub App cannot create repositories, but the browser route worked for triad on 2026-12-16, so this can be done for the user on their go-ahead.
+1. Private repo https://github.com/HeIsRav3n/caparra exists. Flip public at submission only, after final screenshots and secret scan.
 2. Register on DoraHacks for Stellar Hacks Full Orbit well before 29 December 2026 at 20:00 UTC. Do not leave registration to the final day.
 3. Record the demo video from docs/demo-script.md, upload it, and confirm the public link plays in a private window with no sign in.
-4. Confirm the final name spelling everywhere: Caparra, with the tagline "The deposit that seals the deal, held by code until it lands."
+4. Confirm the final name spelling everywhere: Caparra, hook "She will not pay first. You will not ship first."
 
 Build and verification steps, in order:
 
-1. Push the code to the caparra repository and confirm the repo is public.
+1. Push final packaging and screenshot PNGs, then flip the repo public at submission and confirm judges can clone.
 2. Confirm the Caparra rename in the final build: search the repo for the old working name and confirm zero judge visible matches remain outside git history.
-3. Replace both TODO markers in docs/submission.md with the real repo URL and demo video URL. Add a live demo URL only if a hosted demo is deployed and verified.
+3. Confirm repo and live demo URLs in docs/submission.md. Add demo video URL only after the optional final recording is checked.
 4. Clone the public repo fresh, run npm start, and walk the judge demo end to end. Then switch to testnet mode and walk create, fund from a second device, ship, confirm and dispute resolve.
 5. Click every hash in the README proof table and confirm each explorer page shows a successful transaction.
 6. Rerun npm run evidence once against the deployed contract, or state plainly in the submission that the saved run is the evidence of record.
@@ -102,4 +102,4 @@ Build and verification steps, in order:
 
 ## Weak stages, stated plainly
 
-Stages 2, 3, 5, 6 and 7 are partial, and two presentation items fail today: no live demo link and no recorded video. The fixes are known and listed above. The weaknesses we accept even after those fixes: testnet only, unaudited, any asset flow proven in script rather than screens, demo keys in the browser, bearer claim link, no users and no willingness to pay evidence. Those limits are printed in the submission itself, because a judge who finds them there trusts everything else more.
+Stages 2, 3, 5, 6 and 7 are partial, and one presentation item remains: no recorded final video, optional for Full Orbit; live demo is up. The fixes are known and listed above. The weaknesses we accept even after those fixes: testnet only, unaudited, any asset flow proven in script rather than screens, demo keys in the browser, bearer claim link, no users and no willingness to pay evidence. Those limits are printed in the submission itself, because a judge who finds them there trusts everything else more.

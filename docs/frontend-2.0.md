@@ -106,7 +106,7 @@ Links and role keys are bearer instruments until accounts are secured.
 The demo arbiter key is generated on the seller device, disclosed in the
 arbiter view and on the Security page. The asset registry in the app
 mirrors `docs/assets.md`: XLM tested on testnet, DEMO a tested stand in,
-USDC planned, EURC simulation only.
+Circle testnet USDC settlement script-proven in escrow 7 but not in the web picker, EURC simulation only.
 
 ## 3D core and motion
 
