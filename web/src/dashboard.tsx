@@ -395,13 +395,13 @@ export function OverviewDashboard({ escrows, onRunDemo, demoBusy, live }: { escr
         : null;
 
   return (
-    <main className="dash-page">
+    <main className="dash-page" id="main" tabIndex={-1}>
       <header className="dash-head">
         <div className="dash-head-copy">
           <span className="dash-eyebrow">Overview</span>
           <h1 className="dash-title">Your deals at a glance</h1>
           
-          <p className="dash-head-meta">{total} {plural(total, "deal", "deals")} · {activeCount} active · {disputeCount} in dispute</p>
+          <p className="dash-head-meta">{live?.status === "loading" && total === 0 ? "Reading live deals from Stellar testnet" : `${total} ${plural(total, "deal", "deals")} · ${activeCount} active · ${disputeCount} in dispute`}</p>
           {liveLine && <p className="dash-live-line" role="status">{liveLine}</p>}
           {live?.status === "error" && (
             <p className="dash-live-error" role="alert">

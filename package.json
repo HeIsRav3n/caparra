@@ -11,7 +11,8 @@
     "test:mcp": "npm --prefix mcp test",
     "test:claim": "npm --prefix web run test:claim",
     "test:ecosystem": "npm --prefix ecosystem test",
-    "cli": "node ecosystem/src/cli.mjs"
+    "cli": "node ecosystem/src/cli.mjs",
+    "build:contract": "node scripts/build-contract.mjs"
   },
   "version": "0.1.0"
 }
