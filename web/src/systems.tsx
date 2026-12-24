@@ -702,18 +702,18 @@ export function passportLink(escrow: Escrow): string {
 export function ModePicker({ mode, setMode }: { mode: ChainMode; setMode: (m: ChainMode) => void }) {
   return (
     <div className="mode-picker" role="radiogroup" aria-label="Choose how this deal runs">
-      <button type="button" className={mode === "simulation" ? "mode-option selected" : "mode-option"} onClick={() => setMode("simulation")} aria-checked={mode === "simulation"} role="radio">
-        <span className="mode-radio" aria-hidden="true" />
-        <span>
-          <strong>Simulation, instant</strong>
-          <span className="mode-desc">The full loop in your browser with pretend money. Every reference is labelled as simulated. Best for a first look.</span>
-        </span>
-      </button>
       <button type="button" className={mode === "testnet" ? "mode-option selected" : "mode-option"} onClick={() => setMode("testnet")} aria-checked={mode === "testnet"} role="radio">
         <span className="mode-radio" aria-hidden="true" />
         <span>
           <strong>Stellar testnet, real transactions</strong>
           <span className="mode-desc">The deal runs on the deployed Soroban escrow contract. Demo accounts are funded by friendbot, every step is a real testnet transaction with an explorer link, and no real money moves.</span>
+        </span>
+      </button>
+      <button type="button" className={mode === "simulation" ? "mode-option selected" : "mode-option"} onClick={() => setMode("simulation")} aria-checked={mode === "simulation"} role="radio">
+        <span className="mode-radio" aria-hidden="true" />
+        <span>
+          <strong>Simulation, instant</strong>
+          <span className="mode-desc">The full loop in your browser with pretend money. Every reference is labelled as simulated. Practice only, secondary to the real testnet deals.</span>
         </span>
       </button>
     </div>

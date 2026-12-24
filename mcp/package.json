@@ -1,10 +1,15 @@
 {
   "name": "caparra-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Caparra Model Context Protocol server. Read only chain tools plus prepare only actions. Never signs, never releases or refunds.",
+  "description": "Caparra Model Context Protocol server over the shared ecosystem core. Read and prepare only. Never signs, releases, refunds or resolves.",
   "main": "server.mjs",
-  "scripts": { "start": "node server.mjs", "test": "node --test test/mcp.test.mjs" },
-  "dependencies": { "@stellar/stellar-sdk": "^17.5.0" }
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/mcp.test.mjs"
+  },
+  "dependencies": {
+    "caparra-ecosystem": "file:../ecosystem"
+  }
 }

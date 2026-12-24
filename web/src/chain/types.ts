@@ -107,6 +107,10 @@ export interface Escrow {
     buyerSecret?: string;
     sellerSecret?: string;
     arbiterSecret?: string;
+    /** SHA-256 hash of the optional one-time claim code. Never the code. */
+    claimCodeHash?: string;
+    claimCodeExpiresAt?: number;
+    claimCodeUsedAt?: number;
   };
 }
 

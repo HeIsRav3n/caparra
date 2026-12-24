@@ -879,6 +879,9 @@ export function DeveloperHub() {
           <div><dt>Fee</dt><dd>100 basis points on a confirmed release</dd></div>
           <div><dt>Settlement pinned in this app</dt><dd>Native XLM, tested. Other assets are refused by the link reader and flagged by the client.</dd></div>
           <div><dt>Admin powers</dt><dd>None. No pause, no upgrade, no fee skim beyond the stated terms.</dd></div>
+          <div><dt>Proof table</dt><dd>8 evidence escrows (0 to 7) and 48 proof transactions, including fresh no-wallet escrow 6 and USDC escrow 7 from 2026-12-22, every hash linked. <a href="#/proof">Open the proof page</a></dd></div>
+          <div><dt>USDC testnet</dt><dd>Circle testnet USDC settlement scripted and proven in escrow 7. The web app still pins settlement to XLM. Testnet USDC has no real value.</dd></div>
+          <div><dt>Contract TTL</dt><dd>Instance and code TTL extended 2026-12-22 to 260,000 ledgers remaining after writes quoted a rent fee above the fee cap. Rerun scripts/evidence/extend-ttl.mjs before remaining TTL falls under 100,000.</dd></div>
         </dl>
         <div className="action-stack">
           <button type="button" className="btn btn-ghost" onClick={copy}>

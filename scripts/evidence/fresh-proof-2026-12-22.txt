@@ -1,0 +1,104 @@
+Caparra fresh proof — Stellar TESTNET
+contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+contract explorer: https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+USDC testnet issuer (Circle published): GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+USDC SAC derived and asserted: CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
+
+Fresh accounts via friendbot:
+  funded buyer: GDVXCLR5VBLAJ5YU4IE6C5WHCZCATT22D2ADBAYGHFEQDC3H5HA7KZV6
+  funded arbiter: GAK2EFRNTS5NYVYD7HZIFE4QWVBBA4DGY7YF3KBDJHLXLQZ6BIEDKGIL
+  funded platform: GCEDCBQGZOKTZ3ADJKTETCVG5AF3ITZHKZKBEUBE6JQDQ7RFRBER73IG
+  escrow_count before fresh proof: 6
+
+[G] No-wallet seller: sponsored creation, then paid via escrow (5 XLM, 1% fee)
+  new seller account (not yet on-chain, no wallet, no XLM): GCM2AYDN2O3IQXCFEG3TK6NYVBHHB63NL6OOYXOVLDPQ3NNWZOHDWJQA
+  G sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring
+    tx: 3524c391d862b5226e9d5355d3663168deb81c9512eb09d2d43c898ab624780e
+    https://stellar.expert/explorer/testnet/tx/3524c391d862b5226e9d5355d3663168deb81c9512eb09d2d43c898ab624780e  (reserve sponsored by platform)
+    balances after sponsored creation: ["0.0000000"]
+  G activation float: platform sends 30 XLM for seller tx fees and escrow entry rent
+    tx: 61b35e73036795e94f2c85da94b4ea0a5fb1d052610ea3b5fd3f45d152064b9d
+    https://stellar.expert/explorer/testnet/tx/61b35e73036795e94f2c85da94b4ea0a5fb1d052610ea3b5fd3f45d152064b9d
+  create escrow (G: Fresh no-wallet seller proof 2026-12-22)
+    tx: 5184b84bef5b81a2d6535c474c25c5e597efe70efee5f3f6f7e4b3bd83019034
+    https://stellar.expert/explorer/testnet/tx/5184b84bef5b81a2d6535c474c25c5e597efe70efee5f3f6f7e4b3bd83019034
+    escrow id: 6
+  G fund (buyer, open link)
+    tx: de2d1b9777076241af7b7700df4b90a5fb03656cfae388d5ea1580623c192a70
+    https://stellar.expert/explorer/testnet/tx/de2d1b9777076241af7b7700df4b90a5fb03656cfae388d5ea1580623c192a70
+  G mark_shipped (new seller)
+    tx: 9c5d336d90c6568387e1e430280c6b7337e5aa211aa6c4e01cba3991e16355e0
+    https://stellar.expert/explorer/testnet/tx/9c5d336d90c6568387e1e430280c6b7337e5aa211aa6c4e01cba3991e16355e0
+  G confirm_release (buyer)
+    tx: e9002bdc477c2f922655d86437857768d7e15796fdd3db0ad43646aa7a78c3c4
+    https://stellar.expert/explorer/testnet/tx/e9002bdc477c2f922655d86437857768d7e15796fdd3db0ad43646aa7a78c3c4  (new seller +4.95 XLM, platform fee +0.05 XLM)
+    asserted G seller payout: +49500000 stroops exactly
+    asserted G platform fee: +500000 stroops exactly
+    escrow 6 state: Released (amount 50000000, fee_bps 100, buyer GDVXCLR5VBLAJ5YU4IE6C5WHCZCATT22D2ADBAYGHFEQDC3H5HA7KZV6)
+
+[H] USDC settlement: buyer path-pays XLM into exactly 5 testnet USDC, escrow settles in USDC (1% fee)
+  funded USDC seller: GAAN4HR3QJDL2HC4KME4F56JRDW6WGKV6XNGUBVMQW6N74Q5ZPYDYIWG
+  H setup: buyer trustline USDC
+    tx: cb9e4f21ca1c90bea736218d0e0bfe3991ec7b3fbcf985cc53cf451b14f0c22c
+    https://stellar.expert/explorer/testnet/tx/cb9e4f21ca1c90bea736218d0e0bfe3991ec7b3fbcf985cc53cf451b14f0c22c
+  H setup: seller trustline USDC
+    tx: 40fa6248c8e1875629ca03a2d337c7fdb79304c6a492287d3579f3f1b39ee808
+    https://stellar.expert/explorer/testnet/tx/40fa6248c8e1875629ca03a2d337c7fdb79304c6a492287d3579f3f1b39ee808
+  H setup: platform trustline USDC
+    tx: 8b52feba5f30f714731002479720f9c342f6e7e01edec6c2171ea3793c6c11fb
+    https://stellar.expert/explorer/testnet/tx/8b52feba5f30f714731002479720f9c342f6e7e01edec6c2171ea3793c6c11fb
+  H path payment: buyer pays XLM, receives exactly 5 USDC
+    tx: 0a550dbf4445352a2a9a09d8abda81d5b58090d1a2c61f823f62820ab5795bc8
+    https://stellar.expert/explorer/testnet/tx/0a550dbf4445352a2a9a09d8abda81d5b58090d1a2c61f823f62820ab5795bc8  (testnet DEX, send capped at 10 XLM)
+    buyer USDC balance after path payment: 50000000 stroops
+  create escrow (H: USDC settlement proof 2026-12-22)
+    tx: 03baf6f16b84b7d56c4a3a5d16db7895f35db32b6643ec4db14170b61f8d1244
+    https://stellar.expert/explorer/testnet/tx/03baf6f16b84b7d56c4a3a5d16db7895f35db32b6643ec4db14170b61f8d1244
+    escrow id: 7
+  H fund in USDC (buyer)
+    tx: be57f82c2924367393fd495c664b0ab22af6c4037290e8e03f82323d20977542
+    https://stellar.expert/explorer/testnet/tx/be57f82c2924367393fd495c664b0ab22af6c4037290e8e03f82323d20977542
+  H mark_shipped (seller)
+    tx: ac97fa468db61b40182843040e8c709a208f0ab89f4b0ffd8e488c13ee408cf3
+    https://stellar.expert/explorer/testnet/tx/ac97fa468db61b40182843040e8c709a208f0ab89f4b0ffd8e488c13ee408cf3
+  H confirm_release (buyer)
+    tx: 9893ecdfa51d6d6de2c1357d333a104d527f802efd01616228f02b808e9c5851
+    https://stellar.expert/explorer/testnet/tx/9893ecdfa51d6d6de2c1357d333a104d527f802efd01616228f02b808e9c5851  (seller +4.95 USDC, platform fee +0.05 USDC)
+    asserted H seller payout (USDC): +49500000 stroops exactly
+    asserted H platform fee (USDC): +500000 stroops exactly
+    escrow 7 state: Released (amount 50000000, fee_bps 100, buyer GDVXCLR5VBLAJ5YU4IE6C5WHCZCATT22D2ADBAYGHFEQDC3H5HA7KZV6)
+
+  escrow_count after fresh proof: 8
+
+=== Fresh proof summary ===
+G sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring
+  https://stellar.expert/explorer/testnet/tx/3524c391d862b5226e9d5355d3663168deb81c9512eb09d2d43c898ab624780e
+G activation float: platform sends 30 XLM for seller tx fees and escrow entry rent
+  https://stellar.expert/explorer/testnet/tx/61b35e73036795e94f2c85da94b4ea0a5fb1d052610ea3b5fd3f45d152064b9d
+create escrow (G: Fresh no-wallet seller proof 2026-12-22)
+  https://stellar.expert/explorer/testnet/tx/5184b84bef5b81a2d6535c474c25c5e597efe70efee5f3f6f7e4b3bd83019034
+G fund (buyer, open link)
+  https://stellar.expert/explorer/testnet/tx/de2d1b9777076241af7b7700df4b90a5fb03656cfae388d5ea1580623c192a70
+G mark_shipped (new seller)
+  https://stellar.expert/explorer/testnet/tx/9c5d336d90c6568387e1e430280c6b7337e5aa211aa6c4e01cba3991e16355e0
+G confirm_release (buyer)
+  https://stellar.expert/explorer/testnet/tx/e9002bdc477c2f922655d86437857768d7e15796fdd3db0ad43646aa7a78c3c4
+H setup: buyer trustline USDC
+  https://stellar.expert/explorer/testnet/tx/cb9e4f21ca1c90bea736218d0e0bfe3991ec7b3fbcf985cc53cf451b14f0c22c
+H setup: seller trustline USDC
+  https://stellar.expert/explorer/testnet/tx/40fa6248c8e1875629ca03a2d337c7fdb79304c6a492287d3579f3f1b39ee808
+H setup: platform trustline USDC
+  https://stellar.expert/explorer/testnet/tx/8b52feba5f30f714731002479720f9c342f6e7e01edec6c2171ea3793c6c11fb
+H path payment: buyer pays XLM, receives exactly 5 USDC
+  https://stellar.expert/explorer/testnet/tx/0a550dbf4445352a2a9a09d8abda81d5b58090d1a2c61f823f62820ab5795bc8
+create escrow (H: USDC settlement proof 2026-12-22)
+  https://stellar.expert/explorer/testnet/tx/03baf6f16b84b7d56c4a3a5d16db7895f35db32b6643ec4db14170b61f8d1244
+H fund in USDC (buyer)
+  https://stellar.expert/explorer/testnet/tx/be57f82c2924367393fd495c664b0ab22af6c4037290e8e03f82323d20977542
+H mark_shipped (seller)
+  https://stellar.expert/explorer/testnet/tx/ac97fa468db61b40182843040e8c709a208f0ab89f4b0ffd8e488c13ee408cf3
+H confirm_release (buyer)
+  https://stellar.expert/explorer/testnet/tx/9893ecdfa51d6d6de2c1357d333a104d527f802efd01616228f02b808e9c5851
+
+14 transactions, all on Stellar testnet, all assertions passed.
+Escrows: G=6 (no-wallet seller, XLM), H=7 (USDC settlement)

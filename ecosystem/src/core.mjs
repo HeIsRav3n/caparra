@@ -1,0 +1,368 @@
+/**
+ * Caparra unified core API layer.
+ *
+ * One trust layer, every platform. Website, CLI, MCP, Telegram and
+ * Watchtower all call this module. None of them reimplements escrow
+ * logic, and none of them can sign, release, refund or resolve: the
+ * Soroban contract and a human signature decide settlement.
+ *
+ * Reads are real Stellar testnet reads (Soroban RPC simulation of the
+ * deployed contract, Horizon for transaction lookup). Writes are
+ * prepare-only drafts and approval requests. Hosted authentication,
+ * hosted API keys, webhooks and rate-limit infrastructure are planned,
+ * not built; the local permission model below is the contract those
+ * hosted services must enforce.
+ */
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { Contract, Networks, rpc, scValToNative, nativeToScVal, TransactionBuilder, BASE_FEE } from "@stellar/stellar-sdk";
+
+export const CONTRACT_ID = process.env.CAPARRA_CONTRACT_ID || "CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ";
+export const RPC_URL = process.env.CAPARRA_RPC_URL || "https://soroban-testnet.stellar.org";
+export const HORIZON_URL = process.env.CAPARRA_HORIZON_URL || "https://horizon-testnet.stellar.org";
+export const READ_SOURCE = process.env.CAPARRA_READ_SOURCE || "GCWACQBPII4T6O4KKVZZU2PISELTODPIZHMOMVDERBG5D77WIHQOPBK4";
+export const WEB_BASE = (process.env.CAPARRA_WEB_BASE || "https://caparra.onrender.com").replace(/\/$/, "");
+export const STATES = ["Created", "Funded", "Shipped", "Released", "Disputed", "Resolved", "Refunded", "Cancelled"];
+export const TEMPLATES = [
+  "social-commerce", "freelance", "business-trade", "professional-services",
+  "equipment-rental", "humanitarian", "digital-commerce",
+];
+
+/** Proof escrows 0 to 7, transcribed from web/src/proof.ts (48 proof
+ * transactions rechecked on Horizon 2026-12-22). Outcomes only; the
+ * full hash timeline lives in the web proof page and Verify. */
+export const PROOF_ESCROWS = [
+  { id: 0, title: "Open funding, release", amount: "5 XLM", outcome: "Released" },
+  { id: 1, title: "Dispute, arbiter resolve 70/30", amount: "5 XLM", outcome: "Resolved" },
+  { id: 2, title: "Never shipped, expiry refund", amount: "5 XLM", outcome: "Refunded" },
+  { id: 3, title: "Buyer silent, auto release", amount: "5 XLM", outcome: "Released" },
+  { id: 4, title: "Pay PAY, settle SETL (stand-in)", amount: "25 SETL", outcome: "Released" },
+  { id: 5, title: "No-wallet seller, sponsored account", amount: "5 XLM", outcome: "Released" },
+  { id: 6, title: "Fresh no-wallet seller, 2026-12-22", amount: "5 XLM", outcome: "Released" },
+  { id: 7, title: "Circle testnet USDC settlement, 2026-12-22", amount: "5 USDC", outcome: "Released" },
+];
+
+export class CaparraError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+
+export function sha256Hex(text) {
+  return createHash("sha256").update(String(text), "utf8").digest("hex");
+}
+
+export function escrowIdArg(value) {
+  const id = typeof value === "string" && /^\d{1,15}$/.test(value) ? Number(value) : value;
+  if (!Number.isSafeInteger(id) || id < 0)
+    throw new CaparraError("invalid_argument", "escrowId must be a whole number of zero or more.");
+  return id;
+}
+
+export function verifyLink(id) { return `${WEB_BASE}/#/verify?c=${escrowIdArg(id)}`; }
+export function createLink() { return `${WEB_BASE}/#/create`; }
+
+/* ---------------- permissions, confirmation, audit ---------------- */
+
+/** Scopes: read (chain facts), prepare (drafts), dispute:prepare,
+ * evidence:prepare. There is no financial scope by design. */
+export const SCOPES = ["read", "prepare", "dispute:prepare", "evidence:prepare"];
+
+export class AuditLog {
+  constructor(sink = null) { this.entries = []; this.sink = sink; }
+  record(entry) {
+    const full = { at: new Date().toISOString(), ...entry };
+    this.entries.push(full);
+    if (this.sink) { try { this.sink(full); } catch { /* audit sink is best effort */ } }
+    return full;
+  }
+}
+
+export class RateLimiter {
+  constructor(limitPerMinute = 60) { this.limit = limitPerMinute; this.times = []; }
+  check(now = Date.now()) {
+    this.times = this.times.filter((t) => now - t < 60000);
+    if (this.times.length >= this.limit) return false;
+    this.times.push(now);
+    return true;
+  }
+}
+
+/**
+ * Short lived scoped tokens for local integrations. HMAC signed with a
+ * server-side secret supplied through the environment, never a wallet
+ * key. Hosted auth is planned; this is the local enforcement shape.
+ */
+export function issueToken({ secret, subject, scopes = ["read"], ttlSeconds = 900, now = Date.now() }) {
+  if (!secret) throw new CaparraError("auth_not_configured", "Token secret is not configured on the server.");
+  const bad = scopes.filter((s) => !SCOPES.includes(s));
+  if (bad.length) throw new CaparraError("invalid_argument", `Unknown scope: ${bad.join(", ")}.`);
+  const payload = Buffer.from(JSON.stringify({
+    sub: String(subject), scopes, exp: Math.floor(now / 1000) + ttlSeconds, jti: randomUUID(),
+  })).toString("base64url");
+  const sig = createHmac("sha256", secret).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifyToken({ secret, token, requiredScope = "read", now = Date.now() }) {
+  if (!secret) throw new CaparraError("auth_not_configured", "Token secret is not configured on the server.");
+  const [payload, sig] = String(token ?? "").split(".");
+  if (!payload || !sig) throw new CaparraError("unauthorised", "Malformed token.");
+  const expected = createHmac("sha256", secret).update(payload).digest("base64url");
+  const a = Buffer.from(sig), b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b))
+    throw new CaparraError("unauthorised", "Token signature does not verify.");
+  let claims;
+  try { claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")); }
+  catch { throw new CaparraError("unauthorised", "Token payload is unreadable."); }
+  if (claims.exp * 1000 <= now) throw new CaparraError("unauthorised", "Token has expired.");
+  if (!claims.scopes?.includes(requiredScope))
+    throw new CaparraError("forbidden", `Token lacks the ${requiredScope} scope.`);
+  return claims;
+}
+
+function requireConfirmation(args, action) {
+  if (args?.confirm !== true)
+    throw new CaparraError("confirmation_required",
+      `${action} is prepare-only and still needs explicit human confirmation. Re-run with confirm true after reviewing the exact terms. Nothing was created and no funds moved.`);
+}
+
+/* ---------------- chain reads ---------------- */
+
+export class CaparraCore {
+  constructor({ contractId = CONTRACT_ID, rpcUrl = RPC_URL, horizonUrl = HORIZON_URL,
+    readSource = READ_SOURCE, audit = new AuditLog(), fetchImpl = fetch } = {}) {
+    this.contractId = contractId;
+    this.horizonUrl = horizonUrl.replace(/\/$/, "");
+    this.readSource = readSource;
+    this.audit = audit;
+    this.fetch = fetchImpl;
+    this.server = new rpc.Server(rpcUrl);
+    this.approvals = new Map();
+    this.idempotency = new Map();
+  }
+
+  async simulate(fn, args = []) {
+    const account = await this.server.getAccount(this.readSource);
+    const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+      .addOperation(new Contract(this.contractId).call(fn, ...args))
+      .setTimeout(30)
+      .build();
+    const sim = await this.server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(sim))
+      throw new CaparraError("not_found", "The contract read failed. The escrow may not exist yet.");
+    return scValToNative(sim.result.retval);
+  }
+
+  plainEscrow(raw, escrowId) {
+    const stateCode = Array.isArray(raw.state) ? raw.state[0] : raw.state;
+    const stateName = typeof stateCode === "string" ? stateCode : STATES[Number(stateCode)] || "Unknown";
+    const amountUnits = String(raw.amount);
+    return {
+      escrowId, state: stateName,
+      buyer: raw.buyer ?? null, seller: raw.seller, arbiter: raw.arbiter,
+      settlementAssetContract: raw.token, amountUnits,
+      amountDisplay: `${(Number(BigInt(amountUnits)) / 1e7).toString()} (7 decimal asset units)`,
+      shipDeadline: new Date(Number(raw.ship_deadline) * 1000).toISOString(),
+      confirmWindowSecs: Number(raw.confirm_window),
+      confirmDeadline: Number(raw.confirm_deadline) ? new Date(Number(raw.confirm_deadline) * 1000).toISOString() : null,
+      disputeDeadline: Number(raw.dispute_deadline) ? new Date(Number(raw.dispute_deadline) * 1000).toISOString() : null,
+      feeBps: Number(raw.fee_bps),
+      listingHashHex: Buffer.from(raw.item_ref).toString("hex"),
+      network: "stellar-testnet", contractId: this.contractId,
+      verifyUrl: verifyLink(escrowId),
+      source: "Live contract read. Amount, parties and state are chain facts.",
+    };
+  }
+
+  async escrowCount() {
+    return { escrowCount: Number(await this.simulate("escrow_count")), network: "stellar-testnet", contractId: this.contractId };
+  }
+
+  async getTransaction(id) {
+    const escrowId = escrowIdArg(id);
+    return this.plainEscrow(await this.simulate("get_escrow", [nativeToScVal(escrowId, { type: "u64" })]), escrowId);
+  }
+
+  async verifyTransaction(id) {
+    const escrow = await this.getTransaction(id);
+    const proof = PROOF_ESCROWS.find((p) => p.id === escrow.escrowId) ?? null;
+    return {
+      verified: true, escrow,
+      proofOfCommerce: proof
+        ? { ...proof, timeline: `${WEB_BASE}/#/verify?c=${proof.id}`,
+            note: "Saved proof timeline with every transaction hash. A matching hash proves evidence matches its commitment, not that the claim inside it was true." }
+        : null,
+      explorer: `https://stellar.expert/explorer/testnet/contract/${this.contractId}`,
+    };
+  }
+
+  async verifyHorizonTransaction(hash) {
+    if (!/^[0-9a-f]{64}$/i.test(String(hash ?? "")))
+      throw new CaparraError("invalid_argument", "Transaction hash must be 64 hexadecimal characters.");
+    const res = await this.fetch(`${this.horizonUrl}/transactions/${hash.toLowerCase()}`);
+    if (res.status === 404) return { found: false, hash: hash.toLowerCase(), network: "stellar-testnet" };
+    if (!res.ok) throw new CaparraError("network_unavailable", `Horizon answered with status ${res.status}.`);
+    const body = await res.json();
+    return { found: true, hash: body.hash, successful: body.successful, ledger: body.ledger,
+      createdAt: body.created_at, network: "stellar-testnet" };
+  }
+
+  verifyEvidence({ evidenceText, expectedHash }) {
+    if (typeof evidenceText !== "string" || evidenceText.length === 0)
+      throw new CaparraError("invalid_argument", "evidenceText is required and is hashed locally, never uploaded.");
+    const actual = sha256Hex(evidenceText);
+    const expected = String(expectedHash ?? "").trim().toLowerCase();
+    return {
+      sha256: actual,
+      matches: expected ? actual === expected : null,
+      meaning: "A match proves the evidence equals the recorded commitment. It does not prove the claim inside the evidence was true, and it never proves physical delivery.",
+    };
+  }
+
+  async listDisputes({ scanLimit = 100 } = {}) {
+    const { escrowCount } = await this.escrowCount();
+    const limit = Math.min(escrowCount, Math.max(1, Math.min(scanLimit, 500)));
+    const disputes = [];
+    for (let id = 0; id < limit; id++) {
+      try {
+        const e = await this.getTransaction(id);
+        if (e.state === "Disputed" || e.state === "Resolved")
+          disputes.push({ escrowId: id, state: e.state, disputeDeadline: e.disputeDeadline, verifyUrl: e.verifyUrl });
+      } catch { /* unreadable escrow is skipped, never invented */ }
+    }
+    return { scanned: limit, totalEscrows: escrowCount, disputes,
+      rule: "A named arbiter decides inside 30 days and can only split the held amount. Software never decides a dispute." };
+  }
+
+  async reputation(address) {
+    if (!address) {
+      const count = (outcome) => PROOF_ESCROWS.filter((p) => p.outcome === outcome).length;
+      return {
+        scope: "contract proof records", escrows: PROOF_ESCROWS.length,
+        released: count("Released"), resolved: count("Resolved"), refunded: count("Refunded"),
+        proofTransactions: 48,
+        note: "Derived from real proof records only. No reviews, scores, users or volume are invented. An open dispute is shown as open, never as guilt.",
+      };
+    }
+    if (!/^[GC][A-Z2-7]{55}$/.test(address))
+      throw new CaparraError("invalid_argument", "Address must be a Stellar account or contract address.");
+    const { escrowCount } = await this.escrowCount();
+    const limit = Math.min(escrowCount, 100);
+    const tally = { asSeller: 0, asBuyer: 0, asArbiter: 0, released: 0, resolved: 0, refunded: 0, disputed: 0, open: 0 };
+    for (let id = 0; id < limit; id++) {
+      try {
+        const e = await this.getTransaction(id);
+        const roles = [["seller", "asSeller"], ["buyer", "asBuyer"], ["arbiter", "asArbiter"]]
+          .filter(([field]) => e[field] === address);
+        if (!roles.length) continue;
+        for (const [, key] of roles) tally[key]++;
+        if (e.state === "Released") tally.released++;
+        else if (e.state === "Resolved") tally.resolved++;
+        else if (e.state === "Refunded") tally.refunded++;
+        else if (e.state === "Disputed") tally.disputed++;
+        else tally.open++;
+      } catch { /* skip unreadable */ }
+    }
+    return { scope: "address", address, scanned: limit, totalEscrows: escrowCount, ...tally,
+      note: "Counts chain outcomes for this address only. No trust score is computed and an open dispute is not guilt." };
+  }
+
+  async merchantAnalytics(address) {
+    const rep = await this.reputation(address);
+    return { ...rep, analyticsNote: "Outcome counts from chain records. Hosted merchant analytics, webhooks and API keys are planned, not built." };
+  }
+
+  /* -------- prepare-only actions: drafts, never execution -------- */
+
+  prepareTransaction(args = {}) {
+    requireConfirmation(args, "Creating a transaction draft");
+    const { template = "social-commerce", item, amount, asset = "XLM",
+      shipDays = 7, confirmDays = 3, idempotencyKey } = args;
+    if (!TEMPLATES.includes(template)) throw new CaparraError("invalid_argument", `Unknown template. Use one of: ${TEMPLATES.join(", ")}.`);
+    if (typeof item !== "string" || !item.trim() || item.length > 200)
+      throw new CaparraError("invalid_argument", "Item is required, 200 characters at most.");
+    if (!(Number(amount) > 0) || !Number.isFinite(Number(amount)))
+      throw new CaparraError("invalid_argument", "Amount must be a number above zero.");
+    if (asset !== "XLM")
+      throw new CaparraError("invalid_argument", "Only XLM drafts are prepared today. USDC settled on testnet proof escrow 7 but is not in the web picker yet.");
+    if (!Number.isInteger(shipDays) || shipDays < 1 || shipDays > 90)
+      throw new CaparraError("invalid_argument", "shipDays must be a whole number from 1 to 90.");
+    if (!Number.isInteger(confirmDays) || confirmDays < 1 || confirmDays > 90)
+      throw new CaparraError("invalid_argument", "confirmDays must be a whole number from 1 to 90.");
+    const draft = { template, item: item.trim(), amount: Number(amount), asset, shipDays, confirmDays };
+    const key = idempotencyKey || sha256Hex(JSON.stringify(draft));
+    if (this.idempotency.has(key)) return this.idempotency.get(key);
+    const result = {
+      draft, idempotencyKey: key, status: "prepared-not-created",
+      createUrl: createLink(),
+      nextStep: "A human reviews these exact terms in Caparra and creates the deal, signing with their own account. This prepared nothing on chain and moved no money.",
+    };
+    this.idempotency.set(key, result);
+    this.audit.record({ action: "prepare_transaction", idempotencyKey: key, outcome: "prepared" });
+    return result;
+  }
+
+  prepareEvidence(args = {}) {
+    requireConfirmation(args, "Preparing evidence");
+    const escrowId = escrowIdArg(args.escrowId);
+    const { sha256, meaning } = this.verifyEvidence({ evidenceText: args.evidenceText });
+    const result = {
+      escrowId, evidenceHashHex: sha256, status: "prepared-not-submitted", meaning,
+      nextStep: "Evidence files stay off chain. A human submits this fingerprint from their own account. Nothing was uploaded or recorded.",
+    };
+    this.audit.record({ action: "prepare_evidence", escrowId, outcome: "prepared" });
+    return result;
+  }
+
+  prepareDispute(args = {}) {
+    requireConfirmation(args, "Preparing a dispute");
+    const escrowId = escrowIdArg(args.escrowId);
+    if (typeof args.reason !== "string" || !args.reason.trim() || args.reason.length > 500)
+      throw new CaparraError("invalid_argument", "A dispute reason is required, 500 characters at most.");
+    const result = {
+      escrowId, reason: args.reason.trim(), status: "prepared-not-raised",
+      verifyUrl: verifyLink(escrowId),
+      nextStep: "Only the buyer or seller named on chain can raise this dispute, signing in their own wallet. AI organises evidence; a named arbiter decides. Nothing was raised.",
+    };
+    this.audit.record({ action: "prepare_dispute", escrowId, outcome: "prepared" });
+    return result;
+  }
+
+  requestApproval({ action, summary } = {}) {
+    if (typeof action !== "string" || !action.trim() || action.length > 120)
+      throw new CaparraError("invalid_argument", "Action is required, 120 characters at most.");
+    if (typeof summary !== "string" || !summary.trim() || summary.length > 500)
+      throw new CaparraError("invalid_argument", "Summary is required, 500 characters at most.");
+    const id = `approval-${randomUUID()}`;
+    const record = { id, action: action.trim(), summary: summary.trim(), status: "pending-human", at: new Date().toISOString() };
+    this.approvals.set(id, record);
+    this.audit.record({ action: "request_approval", approvalId: id, outcome: "pending-human" });
+    return { approvalId: id, status: "pending-human",
+      note: "A human must approve and sign in their own wallet. Approval alone executes nothing and no funds move from this request." };
+  }
+
+  policyCheck({ operation, amount, maxAmount, approvalAbove, revoked } = {}) {
+    const never = ["resolve-dispute", "release-funds", "refund-funds", "sign-transaction", "submit-transaction"];
+    const reasons = [];
+    if (revoked) reasons.push("Grant revoked.");
+    if (never.includes(operation)) reasons.push("Never delegable to an agent.");
+    if (amount !== undefined && maxAmount !== undefined && amount > maxAmount)
+      reasons.push("Above the granted maximum.");
+    return {
+      allowed: reasons.length === 0,
+      requiresHumanApproval: amount !== undefined && approvalAbove !== undefined && amount > approvalAbove,
+      reasons,
+    };
+  }
+
+  supportedAssets() {
+    return {
+      assets: [
+        { code: "XLM", status: "tested", network: "stellar-testnet", decimals: 7 },
+        { code: "USDC", status: "testnet-proof", note: "Circle testnet USDC settled proof escrow 7. Not in the web picker yet." },
+        { code: "DEMO", status: "standin", note: "Testnet stand in proving path payment conversion." },
+      ],
+      policies: { feeBps: 100, disputeWindowDays: 30, disputeFallback: "Half and half split, no fee.", adminPowers: "None." },
+    };
+  }
+}
+
+export const core = new CaparraCore();

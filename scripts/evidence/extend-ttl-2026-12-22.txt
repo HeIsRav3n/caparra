@@ -1,0 +1,43 @@
+Caparra testnet TTL extension (friendbot funds, no real value)
+contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+latest ledger 6386010, remaining TTL code/instance: 34858 / 34859
+payer (friendbot): GBFS7MFTCX6RCFPNNC5D5OCMJBWWC35YKM55RIWNMT2PTHCOMPSMDTGY
+step 1: extendTo 46858, fee 3392124735 stroops, remaining now 46858
+  https://stellar.expert/explorer/testnet/tx/d8fd6642b5c17bf5b74c3081dfdec4d5d96e6a0655721e7bcb6de429c11e7b2b
+step 2: extendTo 58858, fee 3391842487 stroops, remaining now 58858
+  https://stellar.expert/explorer/testnet/tx/fbffdd164c39bd9070930aa947b9a73f69d7f80f96fd7d32f4912a6e6056026b
+step 3: extendTo 70858, fee 3391842487 stroops, remaining now 70858
+  https://stellar.expert/explorer/testnet/tx/e98f86ff8d14627ae68abc2675da54799543ce7e25837e677ab3b7e99e714c99
+step 4: extendTo 82858, fee 3391842487 stroops, remaining now 82858
+  https://stellar.expert/explorer/testnet/tx/efeec762c0303fa5d8f20ea3df2f0c2303e31eed4b2958dc1a6fca8fd1e99a35
+step 5: extendTo 94858, fee 3391842487 stroops, remaining now 94858
+  https://stellar.expert/explorer/testnet/tx/1855efab569ce54b3e8cf65264cbcc44098078eb302aa8ea2186c5c74fc7dcea
+step 6: extendTo 106858, fee 3391842487 stroops, remaining now 106858
+  https://stellar.expert/explorer/testnet/tx/50a48c80c347dd9333828001f05023ee0ccdf34f8955cfb9decfa2297178fc9e
+step 7: extendTo 118858, fee 3391842487 stroops, remaining now 118858
+  https://stellar.expert/explorer/testnet/tx/63135f3ee6e38628a5ae154794ea2e1b531649e1780d3d2676e835a1066b1ec8
+step 8: extendTo 130858, fee 3391842487 stroops, remaining now 130858
+  https://stellar.expert/explorer/testnet/tx/8232e44fad70b4fe999f226a45a325f8223cc51f651530fd925ca1261ac46c0e
+step 9: extendTo 142858, fee 3391842487 stroops, remaining now 142858
+  https://stellar.expert/explorer/testnet/tx/b5626b28c4748751ba2c00f56f73d184b769821e3fdce9fb77bea00886861f62
+step 10: extendTo 154858, fee 3391842487 stroops, remaining now 154858
+  https://stellar.expert/explorer/testnet/tx/704ed57882fc0cfe43b324fa77add53db2ce38aba4789a1139ac6d92771da81c
+step 11: extendTo 166858, fee 3391842487 stroops, remaining now 166858
+  https://stellar.expert/explorer/testnet/tx/61a6efcac2e4aba159f5d5d25ca0974f7a08aa5773936eb348de4dc96e72e7ac
+step 12: extendTo 178858, fee 3391842487 stroops, remaining now 178858
+  https://stellar.expert/explorer/testnet/tx/5e59eea74f65722f2fc027424999338398f64fd052692fb44ff47eb35a264aa5
+step 13: extendTo 190858, fee 3391842487 stroops, remaining now 190858
+  https://stellar.expert/explorer/testnet/tx/a375023b952e6a60bb2e5cf55ecf5e68ed0a41baf17e2e9c521e24a366945eb6
+step 14: extendTo 202858, fee 3391842487 stroops, remaining now 202858
+  https://stellar.expert/explorer/testnet/tx/ad4bac2e78c2c1d2814c4c417abbeb350b1da760a53a73d792242089d9ee45b4
+step 15: extendTo 214858, fee 3391842487 stroops, remaining now 214858
+  https://stellar.expert/explorer/testnet/tx/03ea8e8ff0f22b9f67dc21fe81f7fed04a47a301ab83e96ab7257e058763a0d1
+step 16: extendTo 226858, fee 3391842487 stroops, remaining now 226858
+  https://stellar.expert/explorer/testnet/tx/0771e9c4b4617b4efb676d473496f3d3526311fc073770e670afde7835219df9
+step 17: extendTo 238858, fee 3391842487 stroops, remaining now 238858
+  https://stellar.expert/explorer/testnet/tx/d72e67d7f0be64a09306e735f68e5b8255411acfe3301a81551cb34763ccc97f
+step 18: extendTo 250858, fee 3391842487 stroops, remaining now 250858
+  https://stellar.expert/explorer/testnet/tx/2a6889ce6a3a4e16056788addac53cb366d09024cbdf0255ef0c19d8ccff9dc9
+step 19: extendTo 260000, fee 2584020825 stroops, remaining now 260000
+  https://stellar.expert/explorer/testnet/tx/15bca37fae8066fd852dffcb50fbe81fb3ed8159634243daa749ddd10edd9424
+done: remaining TTL 260000 ledgers, above the contract 100000 threshold

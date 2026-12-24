@@ -100,7 +100,7 @@ before any submission text names it.
 | Buyer | Platforms/builders | Social sellers + buyers | Nigeria social commerce | Any seller + any funder, global |
 | Form | API/SDK escrow infra | Store + deals platform | Payment link | Shareable escrow link, open funding |
 | Custody | Non-custodial Soroban contracts | Licensed fiat processors, non-custodial claim | Banking partner claim | Soroban contract, pooled per asset, exact-amount funding check |
-| Assets | Stablecoins on Stellar | Fiat bank transfer | NGN today | XLM tested; DEMO stand-in path payment; USDC planned (see `assets.md`) |
+| Assets | Stablecoins on Stellar | Fiat bank transfer | NGN today | XLM tested in web app; DEMO stand-in path payment; Circle testnet USDC settlement script-proven in escrow 7, not in web picker (see `assets.md`) |
 | Release logic | Milestones, approvals, partial releases, disputes | Confirm delivery, dispute review | Six-digit confirmation code | Confirm, auto-release timeout, expiry refund, arbiter split, 30-day dispute expiry fallback |
 | Wallet/account | Integrator's UX | Platform account + identity | Platform flow | Wallet-light: no wallet to start, own-wallet signing optional; production claim flow planned |
 | Reputation/history | Integrator's problem | Trust Score claim | Not stated | Deal Passport from verifiable on-chain history, in app and as Connect JSON |
