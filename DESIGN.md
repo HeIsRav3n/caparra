@@ -166,8 +166,8 @@ in the terms before funding, and the product surfaces pin the standard
 - No claim of legal availability everywhere. The design has no
   country or currency lock, and real money use still needs legal
   review market by market.
-- No reputation system in this build. Completed escrow history is the
-  raw material for one later.
+- Reputation is built only from verified deal outcomes (completed,
+  refunded, disputed, resolved). No stars, no reviews, no invented score.
 - No partial payments, instalments or multi item carts. One link, one
   sale, one amount.
 

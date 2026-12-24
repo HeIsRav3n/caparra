@@ -1,14 +1,24 @@
 # Caparra
 
-She will not pay first. You will not ship first.
-One Caparra link holds the money until delivery. No shared app, bank,
-country or wallet to start. Agents read and prepare. Humans sign.
-Contract decides.
+**Trust should be programmable.**
 
-Caparra is the open escrow link for social commerce: anyone can fund a
-sale from a chat thread, the contract holds money until delivery, the
-seller needs no wallet to start, and bounded agents over MCP can read
-every deal and prepare every action while humans keep keys.
+Caparra is programmable trust infrastructure for online commerce, powered
+by Stellar. It is the protection layer between buyers and sellers who do
+not know each other.
+
+| Pillar | What it does |
+|---|---|
+| Escrow | A Soroban contract holds the money until delivery. Nobody pays or ships first. |
+| Proof of Commerce | Every step is a Stellar transaction anyone can verify (`#/verify`). |
+| Dispute Resolution | Either side disputes. A named arbiter splits funds already held, and can never take them. |
+| AI Intelligence | Builds the timeline, finds missing documents, flags conflicting dates, tracking numbers and amounts, and writes a neutral summary. Humans decide. AI never releases, refunds or declares guilt. |
+| Reputation | Built only from verified outcomes on chain. No stars, no reviews. |
+| Connect | Links, API, Telegram, CLI and MCP all share one core. |
+
+**Demo:** on the homepage, click "Run both scenarios". You get a $500 laptop
+bought from an Instagram seller that completes, and a second laptop deal
+where the buyer disputes delivery and the AI review flags the conflicts.
+Security evidence: [docs/security-report.md](docs/security-report.md).
 
 **Live:** https://caparra.onrender.com
 **Run in 10 minutes:** `npm start` from the repo root, then open the
