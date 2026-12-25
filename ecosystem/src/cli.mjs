@@ -13,7 +13,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { CaparraCore, CaparraError, TEMPLATES } from "./core.mjs";
 
-const HELP = `Caparra CLI — trust that travels with every transaction
+const HELP = `Caparra CLI — trust should be programmable
 
 Usage:
   caparra init [--name <name>]
@@ -22,6 +22,7 @@ Usage:
   caparra transaction inspect <id>
   caparra transaction verify <id>
   caparra transaction count
+  caparra transaction recent [n]
   caparra dispute list
   caparra dispute prepare <id> --reason <text> --confirm
   caparra evidence verify --text <text> [--hash <sha256>]
@@ -144,6 +145,13 @@ export async function run(argv, core = new CaparraCore()) {
     print(result, json, (r) => `${r.escrowCount} escrows created on the testnet contract.`);
     return 0;
   }
+  if (group === "transaction" && action === "recent") {
+    const result = await core.recent(target ?? 5);
+    print(result, json, (r) => r.escrows.length
+      ? `Newest of ${r.totalEscrows} escrows, read live:\n${r.escrows.map((e) => `#${e.escrowId} ${e.state}, ${e.amountDisplay}`).join("\n")}`
+      : "No escrows on the contract yet.");
+    return 0;
+  }
   if (group === "dispute" && action === "list") {
     const result = await core.listDisputes();
     print(result, json, (r) =>
@@ -167,7 +175,7 @@ export async function run(argv, core = new CaparraCore()) {
     const result = await core.reputation(target);
     print(result, json, (r) => r.scope === "address"
       ? `${r.address}\nSeller ${r.asSeller}, buyer ${r.asBuyer}, arbiter ${r.asArbiter}. Released ${r.released}, resolved ${r.resolved}, refunded ${r.refunded}, disputed ${r.disputed}.\n${r.note}`
-      : `Proof records: ${r.escrows} escrows, ${r.released} released, ${r.resolved} resolved, ${r.refunded} refunded, ${r.proofTransactions} proof transactions.\n${r.note}`);
+      : `${r.scope === "live contract" ? "Live from the contract" : "Saved proof records (live read unavailable)"}: ${r.escrows} escrows, ${r.released} released, ${r.resolved} resolved, ${r.refunded} refunded, ${r.proofTransactions} proof transactions.\n${r.note}`);
     return 0;
   }
   if (group === "analytics") {

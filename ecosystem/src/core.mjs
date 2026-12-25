@@ -41,6 +41,12 @@ export const PROOF_ESCROWS = [
   { id: 7, title: "Circle testnet USDC settlement, 2026-12-22", amount: "5 USDC", outcome: "Released" },
 ];
 
+/** Testnet Stellar Asset Contracts we can name. Anything else shows raw units. */
+export const KNOWN_TOKENS = {
+  CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC: "XLM",
+  CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA: "USDC",
+};
+
 export class CaparraError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
@@ -155,11 +161,13 @@ export class CaparraCore {
     const stateCode = Array.isArray(raw.state) ? raw.state[0] : raw.state;
     const stateName = typeof stateCode === "string" ? stateCode : STATES[Number(stateCode)] || "Unknown";
     const amountUnits = String(raw.amount);
+    const symbol = KNOWN_TOKENS[raw.token];
+    const amountNumber = Number(BigInt(amountUnits)) / 1e7;
     return {
       escrowId, state: stateName,
       buyer: raw.buyer ?? null, seller: raw.seller, arbiter: raw.arbiter,
       settlementAssetContract: raw.token, amountUnits,
-      amountDisplay: `${(Number(BigInt(amountUnits)) / 1e7).toString()} (7 decimal asset units)`,
+      amountDisplay: symbol ? `${amountNumber} ${symbol}` : `${amountNumber} (7 decimal asset units)`, asset: symbol ?? null,
       shipDeadline: new Date(Number(raw.ship_deadline) * 1000).toISOString(),
       confirmWindowSecs: Number(raw.confirm_window),
       confirmDeadline: Number(raw.confirm_deadline) ? new Date(Number(raw.confirm_deadline) * 1000).toISOString() : null,
@@ -221,35 +229,74 @@ export class CaparraCore {
     const { escrowCount } = await this.escrowCount();
     const limit = Math.min(escrowCount, Math.max(1, Math.min(scanLimit, 500)));
     const disputes = [];
-    for (let id = 0; id < limit; id++) {
-      try {
-        const e = await this.getTransaction(id);
-        if (e.state === "Disputed" || e.state === "Resolved")
-          disputes.push({ escrowId: id, state: e.state, disputeDeadline: e.disputeDeadline, verifyUrl: e.verifyUrl });
-      } catch { /* unreadable escrow is skipped, never invented */ }
+    for (const e of await this.readMany([...Array(limit).keys()])) {
+      if (e.state === "Disputed" || e.state === "Resolved")
+        disputes.push({ escrowId: e.escrowId, state: e.state, disputeDeadline: e.disputeDeadline, verifyUrl: e.verifyUrl });
     }
     return { scanned: limit, totalEscrows: escrowCount, disputes,
       rule: "A named arbiter decides inside 30 days and can only split the held amount. Software never decides a dispute." };
   }
 
+  /** Read many escrows in small parallel batches. Unreadable ones are
+   * skipped, never invented. */
+  async readMany(ids, batchSize = 8) {
+    const out = [];
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const settled = await Promise.allSettled(ids.slice(i, i + batchSize).map((id) => this.getTransaction(id)));
+      for (const r of settled) if (r.status === "fulfilled") out.push(r.value);
+    }
+    return out;
+  }
+
+  /** Newest escrows first, read live from the contract. */
+  async recent(limit = 5) {
+    const n = Math.max(1, Math.min(Number(limit) || 5, 20));
+    const { escrowCount } = await this.escrowCount();
+    const ids = [];
+    for (let id = escrowCount - 1; id >= Math.max(0, escrowCount - n); id--) ids.push(id);
+    return { totalEscrows: escrowCount, escrows: await this.readMany(ids), readAt: new Date().toISOString() };
+  }
+
+  /** Whole-contract outcome counts, read live. Cached for 60 seconds so
+   * a busy bot does not hammer the RPC. Falls back to the saved proof
+   * records, labelled as such, if the network is unavailable. */
+  async liveStats({ maxAgeMs = 60000 } = {}) {
+    if (this.statsCache && Date.now() - this.statsCache.at < maxAgeMs) return this.statsCache.value;
+    const { escrowCount } = await this.escrowCount();
+    const limit = Math.min(escrowCount, 500);
+    const escrows = await this.readMany([...Array(limit).keys()]);
+    const tally = { released: 0, resolved: 0, refunded: 0, disputed: 0, open: 0, cancelled: 0 };
+    for (const e of escrows) {
+      const key = { Released: "released", Resolved: "resolved", Refunded: "refunded", Disputed: "disputed", Cancelled: "cancelled" }[e.state] ?? "open";
+      tally[key]++;
+    }
+    const value = { scope: "live contract", escrows: escrowCount, read: escrows.length, ...tally,
+      proofTransactions: 48, readAt: new Date().toISOString(), contractId: this.contractId };
+    this.statsCache = { at: Date.now(), value };
+    return value;
+  }
+
   async reputation(address) {
     if (!address) {
-      const count = (outcome) => PROOF_ESCROWS.filter((p) => p.outcome === outcome).length;
-      return {
-        scope: "contract proof records", escrows: PROOF_ESCROWS.length,
-        released: count("Released"), resolved: count("Resolved"), refunded: count("Refunded"),
-        proofTransactions: 48,
-        note: "Derived from real proof records only. No reviews, scores, users or volume are invented. An open dispute is shown as open, never as guilt.",
-      };
+      const note = "Derived from real contract records only. No reviews, scores, users or volume are invented. An open dispute is shown as open, never as guilt.";
+      try {
+        return { ...(await this.liveStats()), note };
+      } catch {
+        const count = (outcome) => PROOF_ESCROWS.filter((p) => p.outcome === outcome).length;
+        return {
+          scope: "saved proof records (live read unavailable)", escrows: PROOF_ESCROWS.length,
+          released: count("Released"), resolved: count("Resolved"), refunded: count("Refunded"),
+          disputed: 0, open: 0, cancelled: 0, proofTransactions: 48, note,
+        };
+      }
     }
     if (!/^[GC][A-Z2-7]{55}$/.test(address))
       throw new CaparraError("invalid_argument", "Address must be a Stellar account or contract address.");
     const { escrowCount } = await this.escrowCount();
-    const limit = Math.min(escrowCount, 100);
+    const limit = Math.min(escrowCount, 500);
     const tally = { asSeller: 0, asBuyer: 0, asArbiter: 0, released: 0, resolved: 0, refunded: 0, disputed: 0, open: 0 };
-    for (let id = 0; id < limit; id++) {
-      try {
-        const e = await this.getTransaction(id);
+    for (const e of await this.readMany([...Array(limit).keys()])) {
+      {
         const roles = [["seller", "asSeller"], ["buyer", "asBuyer"], ["arbiter", "asArbiter"]]
           .filter(([field]) => e[field] === address);
         if (!roles.length) continue;
@@ -259,7 +306,7 @@ export class CaparraCore {
         else if (e.state === "Refunded") tally.refunded++;
         else if (e.state === "Disputed") tally.disputed++;
         else tally.open++;
-      } catch { /* skip unreadable */ }
+      }
     }
     return { scope: "address", address, scanned: limit, totalEscrows: escrowCount, ...tally,
       note: "Counts chain outcomes for this address only. No trust score is computed and an open dispute is not guilt." };

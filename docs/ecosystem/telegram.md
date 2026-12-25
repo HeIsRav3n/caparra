@@ -1,13 +1,46 @@
 # Caparra Telegram bot and Mini App
 
-Status honesty: bot logic and Mini App are built and tested locally
-with fixtures. No bot is registered, no token is used, and nothing
-has been sent to Telegram. Registration and hosted webhook deployment
-need the owner's go-ahead.
+Status: the bot runs for real by long polling (`npm run telegram` in
+`ecosystem`). It needs a token from BotFather, which only the owner can
+create. Until that token exists and the runner is started, no bot is live.
 
-Bot commands (`ecosystem/src/telegram.mjs`): `/start`, `/help`,
-`/create <item> <amount>`, `/status <id>`, `/verify <id>`,
-`/dispute <id> <reason>`, `/reputation`, `/link <token>`, `/app`.
+## Run it
+
+1. In Telegram, message @BotFather, send `/newbot`, and copy the token.
+2. Optional: send BotFather `/setmenubutton` with
+   `https://caparra.onrender.com/#/telegram` to open the Mini App.
+3. Start the bot:
+
+   ```bash
+   cd ecosystem
+   TELEGRAM_BOT_TOKEN=<token> npm run telegram
+   ```
+
+   On Windows PowerShell: `$env:TELEGRAM_BOT_TOKEN="<token>"; npm run telegram`.
+
+Long polling needs no public URL, so this runs from a laptop. To keep it
+up around the clock, run the same command on any always-on host (for
+example a Render background worker). The token stays in the environment
+and is never logged.
+
+## Commands
+
+All reads are live from the deployed contract.
+
+| Command | What it does |
+|---|---|
+| `/recent` | Newest 5 escrows with state and amount |
+| `/status <id>` | One escrow's live state |
+| `/verify <id>` | Verification link and proof timeline |
+| `/watch <id>` | Messages you when that escrow changes state or a deadline is inside 24 hours (Watchtower polls every 60 s) |
+| `/unwatch <id>` | Stop those messages |
+| `/stats` | Live outcome counts across the contract (falls back to saved proof records, labelled, if testnet is unreachable) |
+| `/create <item> <amount>` | Prepares a draft deal. No money moves |
+| `/dispute <id> <reason>` | Prepares a dispute draft. Nothing is raised |
+| `/app` | Opens the Mini App |
+| `/link <token>` | Binds an account (only when a binding secret is configured) |
+
+Watch subscriptions live in the running process's memory and reset on restart.
 Create and dispute prepare drafts only. Notifications carry the
 public reference and Verify link, never private evidence or
 credentials. Duplicate webhook deliveries are dropped by update id,

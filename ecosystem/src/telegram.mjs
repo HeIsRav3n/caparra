@@ -104,9 +104,13 @@ export function formatNotification(event) {
 }
 
 const HELP = [
-  "Caparra — trust that travels with every transaction.",
+  "Caparra — trust should be programmable.",
   "/create <item> <amount> — prepare a protected deal draft",
-  "/status <id> — read escrow state from chain",
+  "/status <id> — read escrow state live from chain",
+  "/recent — newest escrows on the contract, live",
+  "/stats — live outcome counts across the contract",
+  "/watch <id> — get a message when this escrow changes",
+  "/unwatch <id> — stop watching",
   "/verify <id> — public verification link and proof",
   "/dispute <id> <reason> — prepare a dispute draft",
   "/reputation — outcomes from real proof records",
@@ -115,12 +119,42 @@ const HELP = [
   "Drafts move no money. A human reviews and signs in Caparra. Never send a wallet key or seed phrase here.",
 ].join("\n");
 
+/** Commands to register with Telegram's setMyCommands. */
+export const BOT_COMMANDS = [
+  { command: "recent", description: "Newest escrows, live from Stellar" },
+  { command: "status", description: "Escrow state: /status <id>" },
+  { command: "verify", description: "Verification link: /verify <id>" },
+  { command: "watch", description: "Alerts for an escrow: /watch <id>" },
+  { command: "unwatch", description: "Stop alerts: /unwatch <id>" },
+  { command: "stats", description: "Live outcome counts" },
+  { command: "create", description: "Draft a deal: /create <item> <amount>" },
+  { command: "dispute", description: "Draft a dispute: /dispute <id> <reason>" },
+  { command: "app", description: "Open the Mini App" },
+  { command: "help", description: "What I can do" },
+];
+
 export class TelegramBot {
-  constructor({ core, bindings = null, webhookSecret = null } = {}) {
+  constructor({ core, bindings = null, webhookSecret = null, watchtower = null } = {}) {
     this.core = core;
+    this.watchtower = watchtower;
+    /** escrowId -> Set of chat ids subscribed to it. */
+    this.subscribers = new Map();
     this.bindings = bindings;
     this.webhookSecret = webhookSecret;
     this.seenUpdates = new Set();
+  }
+
+  /** Turn Watchtower alerts into messages for subscribed chats. */
+  alertsToMessages(alerts) {
+    const out = [];
+    for (const a of alerts) {
+      if (a.type === "read-failure") continue;
+      for (const chatId of this.subscribers.get(a.escrowId) ?? []) {
+        const text = a.type === "deadline" ? `${a.message}\n${a.detail}` : (a.message ?? `Escrow ${a.escrowId} is now ${a.state}.`);
+        out.push({ chatId, text });
+      }
+    }
+    return out;
   }
 
   async handleWebhook({ headers = {}, update }) {
@@ -184,9 +218,31 @@ export class TelegramBot {
           const draft = this.core.prepareDispute({ escrowId: rest[0], reason, confirm: true });
           return reply(`Dispute draft prepared for escrow ${draft.escrowId}, nothing raised.\n${draft.nextStep}`);
         }
+        case "/stats":
         case "/reputation": {
           const rep = await this.core.reputation();
-          return reply(`Proof records: ${rep.escrows} escrows, ${rep.released} released, ${rep.resolved} resolved, ${rep.refunded} refunded.\n${rep.note}`);
+          const open = (rep.open ?? 0) + (rep.disputed ?? 0);
+          return reply(`${rep.scope === "live contract" ? "Live from the contract" : "From saved proof records (live read unavailable)"}: ${rep.escrows} escrows, ${rep.released} released, ${rep.resolved} resolved by an arbiter, ${rep.refunded} refunded, ${open} in progress.\n${rep.note}`);
+        }
+        case "/recent": {
+          const r = await this.core.recent(5);
+          if (!r.escrows.length) return reply("No escrows on the contract yet.");
+          const lines = r.escrows.map((e) => `#${e.escrowId} ${e.state}, ${e.amountDisplay}`);
+          return reply(`Newest of ${r.totalEscrows} escrows, read live:\n${lines.join("\n")}\nVerify any: /verify <id>`);
+        }
+        case "/watch": {
+          const escrow = await this.core.getTransaction(rest[0]);
+          const set = this.subscribers.get(escrow.escrowId) ?? new Set();
+          set.add(chatId);
+          this.subscribers.set(escrow.escrowId, set);
+          this.watchtower?.watch(escrow.escrowId);
+          this.watchtower?.lastState.set(escrow.escrowId, escrow.state);
+          return reply(`Watching escrow ${escrow.escrowId}, now ${escrow.state}. I will message you when it changes or a deadline is inside 24 hours.`);
+        }
+        case "/unwatch": {
+          const id = Number(rest[0]);
+          this.subscribers.get(id)?.delete(chatId);
+          return reply(`Stopped watching escrow ${Number.isFinite(id) ? id : rest[0]}.`);
         }
         default:
           return reply(HELP);
