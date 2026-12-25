@@ -59,3 +59,13 @@ it: HMAC with the `WebAppData` derived key plus an `auth_date`
 freshness check, implemented and tested in
 `ecosystem/src/telegram.mjs` (`validateInitData`). Financial state
 is never taken from the client; Verify reads the contract live.
+
+## Always on (Render)
+
+`render.yaml` defines `caparra-telegram-bot`, a Render background worker
+(paid Starter plan). In Render: Blueprints → Sync, approve the new worker,
+and paste the token into `TELEGRAM_BOT_TOKEN` when asked. On each start it
+applies the bot profile (`telegram-setup.mjs`) and then runs the bot.
+
+Only one copy of the bot can poll Telegram at a time. Stop any local
+`npm run telegram` once the worker is running.
