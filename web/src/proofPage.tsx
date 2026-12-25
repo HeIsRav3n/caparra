@@ -156,7 +156,7 @@ export function ProofPage() {
         <span className="eyebrow">Proof, not promises</span>
         <h1>Real testnet deals, checkable in one click</h1>
         <p className="page-sub page-intro">
-          She will not pay first. You will not ship first. One link holds the money until delivery.
+          Trust should be programmable, and every claim should be checkable.
           Below is the contract, every evidence transaction, the 1 percent fee asserted to the
           stroop, and a live read of escrow 0. Testnet only. No real money yet.
         </p>

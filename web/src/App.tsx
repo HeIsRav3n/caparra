@@ -7,6 +7,9 @@ import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath,
 import { CreateSale, Landing } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
 import { checkClaim, claimCodeStatus, setClaimCode } from "./claimGuard";
+import { IntelligencePanel } from "./intelligencePanel";
+import { runScenarios } from "./demoScenarios";
+import { ReputationPage, SellerReputation } from "./reputationPage";
 import type { LiveDealsState } from "./dashboard";
 import type { ChainIndexResult } from "./chain/types";
 import {
@@ -97,7 +100,8 @@ type PageName =
   | "verify"
   | "telegram"
   | "store-demo"
-  | "notices";
+  | "notices"
+  | "reputation";
 
 type Route =
   | { name: "landing" }
@@ -132,6 +136,7 @@ const PAGE_ROUTES: Record<string, PageName> = {
   telegram: "telegram",
   "store-demo": "store-demo",
   notices: "notices",
+  reputation: "reputation",
 };
 
 function parseRoute(): Route {
@@ -227,7 +232,7 @@ function Header({
           <Logo />
           <span>
             <span className="logo-name">Caparra</span>
-            <span className="logo-tag">Trust that travels with every transaction</span>
+            <span className="logo-tag">Trust should be programmable</span>
           </span>
         </a>
         <nav className="header-nav" aria-label="Main">
@@ -259,6 +264,7 @@ const SIDE_GROUPS: Array<{ label: string; links: Array<[string, string, string, 
   ]},
   { label: "Trust", links: [
     ["#/passport", "Deal Passport", "passport", "M6 3h9l4 4v14H6zM9 12h7M9 16h5"],
+    ["#/reputation", "Reputation", "reputation", "M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"],
     ["#/disputes", "Disputes", "disputes", "M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"],
   ]},
   { label: "Build", links: [
@@ -272,7 +278,7 @@ const SIDE_GROUPS: Array<{ label: string; links: Array<[string, string, string, 
   ]},
 ];
 
-const APP_PAGES = new Set(["overview","received","disputes","signal","dev","notifications","settings","milestones","agents","proof","verify","telegram","store-demo"]);
+const APP_PAGES = new Set(["overview","received","disputes","signal","dev","notifications","settings","milestones","agents","proof","verify","telegram","store-demo","reputation"]);
 
 function isAppRoute(route: Route): boolean {
   return route.name === "create" || route.name === "sales" || route.name === "passport" ||
@@ -295,7 +301,7 @@ function Sidebar({ route }: { route: Route }) {
         <Logo />
         <span>
           <span className="logo-name">Caparra</span>
-          <span className="logo-tag">Trust that travels</span>
+          <span className="logo-tag">Trust should be programmable</span>
         </span>
       </a>
       <nav aria-label="App">
@@ -398,9 +404,9 @@ function SiteFooter() {
             <Logo size={34} /> Caparra
           </div>
           <p>
-            Trust that travels with every transaction. Testnet demo, no real money yet.
+            Programmable trust infrastructure for online commerce, powered by Stellar. Testnet demo, no real money yet.
           </p>
-          <p>Protected transactions for people, businesses, and intelligent applications.</p>
+          <p>Escrow, Proof of Commerce, dispute resolution, AI intelligence, reputation and Connect, in one core.</p>
           <p>© {new Date().getFullYear()} Caparra. All rights reserved.</p>
         </div>
         <nav aria-label="Product">
@@ -641,7 +647,7 @@ function SaleProgress({ escrow }: { escrow: Escrow }) {
   );
 }
 
-function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; update: (next: Escrow) => void }) {
+function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: Role; update: (next: Escrow) => void; allDeals: Escrow[] }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [payAsset, setPayAsset] = useState(escrow.mode === "testnet" ? "XLM" : escrow.settlementAsset);
@@ -1215,6 +1221,8 @@ function EscrowPage({ escrow, role, update }: { escrow: Escrow; role: Role; upda
         {escrow.status === "disputed" || escrow.status === "resolved" || (escrow.evidence ?? []).length > 0 ? (
           <ResolveCentre escrow={escrow} role={role} onUpdate={update} />
         ) : null}
+        {escrow.status !== "created" && escrow.status !== "cancelled" ? <IntelligencePanel escrow={escrow} /> : null}
+        <SellerReputation escrow={escrow} all={allDeals} />
         <Observatory escrow={escrow} />
         <SignalPanel escrow={escrow} />
         <DealPassport escrow={escrow} verificationLink={passportLink(escrow)} />
@@ -1367,7 +1375,7 @@ export default function App() {
       })
       .catch(() => setLiveStatus("error"));
   }, []);
-  const onOverview = route.name === "page" && route.page === "overview";
+  const onOverview = route.name === "page" && (route.page === "overview" || route.page === "reputation");
   useEffect(() => {
     if (onOverview && liveStatus === "idle") loadLive();
   }, [onOverview, liveStatus, loadLive]);
@@ -1420,8 +1428,26 @@ export default function App() {
         if (seed.stage === "claimed") e = await claimEscrow(e);
         upsert(e);
       }));
+      const { completed, disputed } = await runScenarios();
+      upsert(completed);
+      upsert(disputed);
     } catch { /* demo seeding is best effort; dashboard stays honest */ }
     finally { setDemoBusy(false); }
+  }
+
+  const [scenarioBusy, setScenarioBusy] = useState(false);
+  async function openScenarios() {
+    if (scenarioBusy) return;
+    setScenarioBusy(true);
+    try {
+      const { completed, disputed } = await runScenarios();
+      upsert(completed);
+      upsert(disputed);
+      track("escrow_created", "simulation", "USDC");
+      go(escrowPath(disputed, "arbiter"));
+    } finally {
+      setScenarioBusy(false);
+    }
   }
 
   async function judgeDemo(mode: ChainMode) {
@@ -1541,6 +1567,7 @@ export default function App() {
       case "telegram": return <TelegramMiniApp />;
       case "store-demo": return <StoreDemoPage />;
       case "notices": return <NoticesPage />;
+      case "reputation": return <ReputationPage escrows={dashboardEscrows} liveReady={liveStatus === "ready" || liveStatus === "error"} />;
       case "settings":
         return (
           <SettingsPage
@@ -1589,14 +1616,14 @@ export default function App() {
   } else if (route.name === "escrow") {
     const escrow = escrows.find((e) => e.id === route.id);
     if (escrow) {
-      body = <EscrowPage key={escrow.id} escrow={escrow} role={route.role} update={upsert} />;
+      body = <EscrowPage key={escrow.id} escrow={escrow} role={route.role} update={upsert} allDeals={dashboardEscrows} />;
     } else if (route.contractEscrowId !== undefined) {
       body = remoteBody(route.id, route.contractEscrowId);
     } else {
       body = notOnDeviceBody();
     }
   } else {
-    body = <Landing onJudgeDemo={judgeDemo} judgeBusy={judgeBusy} judgeError={judgeError} />;
+    body = <Landing onJudgeDemo={judgeDemo} judgeBusy={judgeBusy} judgeError={judgeError} onScenarios={openScenarios} scenarioBusy={scenarioBusy} />;
   }
 
   return (

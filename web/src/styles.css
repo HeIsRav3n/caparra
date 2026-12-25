@@ -2854,3 +2854,54 @@ form.card .field .hint { margin-top: 6px; }
 @media (max-width: 640px) {
   .shell .page, .shell .dash-page { padding-left: 16px; padding-right: 16px; }
 }
+
+/* ── Caparra Intelligence ─────────────────────────────────────────── */
+.intel .intel-h { font-size: var(--fs-md); margin: 20px 0 8px; text-transform: none; }
+.intel-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.intel-stats > div { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--track); }
+.intel-stats strong { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.1; }
+.intel-stats span { color: var(--muted); font-size: var(--fs-xs); }
+.intel-summary { margin: 0 0 10px; padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--track); border-radius: 0 12px 12px 0; line-height: 1.6; }
+.intel-reasons { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.intel-findings, .intel-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.intel-finding { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.intel-finding p { margin: 4px 0; color: var(--muted); }
+.intel-finding.high { border-color: var(--error-border); background: var(--error-bg); }
+.intel-finding.medium { border-color: color-mix(in srgb, var(--warning) 45%, transparent); }
+.intel-sev, .intel-src { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--border); }
+.intel-finding.high .intel-sev { color: var(--danger); border-color: var(--error-border); }
+.intel-finding.medium .intel-sev { color: var(--warning); }
+.intel-basis { font-size: var(--fs-xs); color: var(--muted); }
+.intel-timeline { margin-top: 12px; }
+.intel-timeline li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.intel-timeline li p { margin: 2px 0; color: var(--muted); overflow-wrap: anywhere; }
+.intel-timeline time { font-size: var(--fs-xs); color: var(--muted); margin-right: 8px; }
+.intel-timeline li.chain .intel-src { color: var(--mint); border-color: var(--success-border); }
+.intel-boundary { margin-top: 16px; }
+@media (max-width: 640px) {
+  .intel-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .intel-timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* ── Reputation ───────────────────────────────────────────────────── */
+.rep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 14px; }
+.rep-section { margin: 28px 0 12px; font-size: var(--fs-xl); }
+.rep-card { margin: 0; }
+.rep-name { margin: 0; font-size: var(--fs-lg); }
+.rep-key { font-size: var(--fs-xs); color: var(--muted); }
+.rep-rate { margin: 10px 0; color: var(--muted); }
+.rep-rate strong { color: var(--text); }
+.rep-outcomes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.rep-outcome { display: grid; gap: 2px; padding: 10px 8px; border-radius: 12px; background: var(--track); text-align: center; }
+.rep-outcome strong { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.1; }
+.rep-outcome span { font-size: var(--fs-2xs); color: var(--muted); line-height: 1.3; }
+.rep-outcome.completed strong { color: var(--mint); }
+.rep-outcome.disputed strong { color: var(--danger); }
+.rep-deals { list-style: none; margin: 12px 0 0; padding: 0; font-size: var(--fs-sm); }
+.rep-deals li { display: grid; grid-template-columns: minmax(0, 2fr) 0.8fr 1.2fr 1fr auto; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); align-items: center; }
+.rep-deals li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .rep-outcomes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rep-deals li { grid-template-columns: minmax(0, 1fr) auto; }
+  .rep-deals li span:nth-child(2), .rep-deals li span:nth-child(3) { display: none; }
+}

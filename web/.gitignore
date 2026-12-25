@@ -3,3 +3,4 @@ dist/
 *.tsbuildinfo
 .connect-test-dist/
 .claim-test-dist/
+.intel-test-dist/

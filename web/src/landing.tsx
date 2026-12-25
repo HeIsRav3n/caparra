@@ -17,10 +17,14 @@ export function Landing({
   onJudgeDemo,
   judgeBusy,
   judgeError,
+  onScenarios,
+  scenarioBusy,
 }: {
   onJudgeDemo: (mode: ChainMode) => void;
   judgeBusy: boolean;
   judgeError: string;
+  onScenarios: () => void;
+  scenarioBusy: boolean;
 }) {
   const [mode, setMode] = useState<ChainMode>("testnet");
   return (
@@ -28,10 +32,10 @@ export function Landing({
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">Open escrow link for social commerce</span>
-            <h1>She will not pay first. You will not ship first.</h1>
+            <span className="eyebrow">Programmable trust infrastructure · Powered by Stellar</span>
+            <h1>Trust should be programmable.</h1>
             <p className="hero-sub">
-              One Caparra link holds the money until delivery. No shared app, bank, country or wallet to start. Agents read and prepare. Humans sign. Contract decides.
+              Caparra is the protection layer between buyers and sellers who do not know each other. Escrow holds the money, every step is proven on Stellar, and disputes get evidence, AI review and a human decision.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#/create">
@@ -95,28 +99,29 @@ export function Landing({
 
       <section className="section">
         <div className="wrap">
-          <h2>One link replaces the trust argument</h2>
+          <span className="eyebrow">The problem</span>
+          <h2>She will not pay first. You will not ship first.</h2>
           <p className="section-sub">
-            Buyers fear paying first. Sellers fear shipping first. Escrow products exist, and each one
-            tends to lock the deal to one app, one country, or one currency. Caparra carries the
-            protection inside the link itself, into the chat where the sale already lives, anywhere in
-            the world.
+            Every online deal between strangers hits the same standoff. Escrow products exist, and each
+            one locks the deal to one app, one country or one currency. Caparra makes the protection
+            programmable: one core that any link, website, app or authorised AI agent can call, with
+            Stellar holding the money and settling it.
           </p>
           <div className="steps">
             <article className="step-card">
               <div className="step-num">1</div>
-              <h3>Seller creates the deal</h3>
-              <p>Item, amount, settlement asset, deadlines, and dispute policy, previewed as one agreement before the link exists.</p>
+              <h3>Agree and fund</h3>
+              <p>The seller creates the deal. Anyone with the link funds it and becomes the buyer. The money waits in a Soroban contract, visible to both sides.</p>
             </article>
             <article className="step-card">
               <div className="step-num">2</div>
-              <h3>Buyer funds the hold</h3>
-              <p>Anyone with the link can fund it and become the buyer. The exact amount is held safely, visible to both sides.</p>
+              <h3>Fulfil and prove</h3>
+              <p>The seller ships and submits evidence. Every step lands in the Proof of Commerce record, with on chain facts kept apart from submitted claims.</p>
             </article>
             <article className="step-card">
               <div className="step-num">3</div>
-              <h3>Delivery settles it</h3>
-              <p>The buyer confirms and the seller is paid. Deadlines, an expiry refund, and Resolve cover the sales that go wrong.</p>
+              <h3>Settle or resolve</h3>
+              <p>Confirmation releases the money. A dispute gets an AI evidence review and a human decision, and the outcome updates both sides' reputation.</p>
             </article>
           </div>
         </div>
@@ -124,42 +129,71 @@ export function Landing({
 
       <section className="section section-flush">
         <div className="wrap">
-          <h2>Five systems around every deal</h2>
+          <span className="eyebrow">What Caparra does</span>
+          <h2>Six layers of programmable trust</h2>
           <p className="section-sub">
-            Each system does one job and states its limits. Together they let trust travel with the
-            transaction instead of staying locked inside one platform.
+            One transaction engine, one source of truth. Each layer does one job, states its limits,
+            and can be checked on chain or in the open source code.
           </p>
           <div className="system-grid">
             <article className="step-card">
-              <h3>Caparra Link</h3>
-              <p>Guided creation, an agreement preview, a QR code, and share intents for chat, social, and email.</p>
-              <a href="#/create">Create a link</a>
-            </article>
-            <article className="step-card">
-              <h3>Caparra Escrow</h3>
-              <p>Open funding with money held safely, clear deadlines, and proof for every release.</p>
+              <h3>1. Escrow</h3>
+              <p>Holds payment in a Soroban contract until the agreed conditions are met. Deadlines, refunds and release are enforced by code.</p>
               <a href="#/how">See the flow</a>
             </article>
             <article className="step-card">
-              <h3>Deal Passport</h3>
-              <p>A portable record with state history, evidence fingerprints, and a verification link.</p>
-              <a href="#/passport">Open passports</a>
+              <h3>2. Proof of Commerce</h3>
+              <p>A verifiable record of every transaction, from agreement to delivery and settlement, with each step linked to the Stellar explorer.</p>
+              <a href="#/verify">Verify a deal</a>
             </article>
             <article className="step-card">
-              <h3>Caparra Resolve</h3>
-              <p>A neutral dispute record. Both sides stated, evidence fingerprinted, silence bounded at 30 days.</p>
+              <h3>3. Dispute Resolution</h3>
+              <p>A structured way to resolve disagreements. Both sides stated, evidence fingerprinted, a bounded arbiter, and silence capped at 30 days.</p>
               <a href="#/disputes">Open Resolve</a>
             </article>
             <article className="step-card">
-              <h3>Caparra Signal</h3>
-              <p>Explainable checks from real deal data. No score, no label, every source stated.</p>
-              <a href="#/signal">Read Signal</a>
+              <h3>4. AI Intelligence</h3>
+              <p>Reviews evidence, builds the timeline, flags missing documents and conflicting details, and writes the dispute summary. Humans decide.</p>
+              <a href="#/disputes">See it on a dispute</a>
             </article>
             <article className="step-card">
-              <h3>Caparra Connect</h3>
-              <p>Tools for developers to add protected deals to their own products.</p>
+              <h3>5. Reputation</h3>
+              <p>Trust profiles built only from completed transactions and verified outcomes. No score on a person, every number traceable.</p>
+              <a href="#/reputation">Open reputation</a>
+            </article>
+            <article className="step-card">
+              <h3>6. Connect</h3>
+              <p>The same core through shareable links, a typed API client, Telegram, a CLI and MCP for authorised AI agents.</p>
               <a href="#/developers">For developers</a>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section section-flush">
+        <div className="wrap">
+          <div className="trust-band">
+            <span className="eyebrow">Infrastructure, not an app</span>
+            <h2>One core. Every interface.</h2>
+            <p className="section-sub">
+              A buyer pays an Instagram seller through a link. A business takes protected payments on its
+              website. A developer adds escrow to an app. An AI agent arranges a deal with proper
+              authorisation. All of them call the same Caparra core, and Stellar settles every one.
+            </p>
+            <div className="trust-grid">
+              <div>
+                <h3>People</h3>
+                <p>The web app and shareable links. Create, fund, prove and resolve a deal with no app to install and no wallet to start.</p>
+              </div>
+              <div>
+                <h3>Developers and businesses</h3>
+                <p>A typed Connect client, a CLI and Telegram tools over one shared core. Real testnet reads, prepared actions, explicit confirmation.</p>
+              </div>
+              <div>
+                <h3>AI agents</h3>
+                <p>An MCP server where agents read every deal and prepare every action inside a written grant. They never sign, release or decide.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -193,11 +227,12 @@ export function Landing({
           <div className="judge-band">
             <div>
               <span className="eyebrow">Guided demo</span>
-              <h2>Walk the whole loop in about two minutes</h2>
+              <h2>Two scenarios. One infrastructure.</h2>
               <p className="judge-copy">
-                We set up a deal for you. Maya in Jakarta is selling a handmade tote bag through her
-                shop chat. You play the buyer, then the seller, then the arbiter if you open a dispute.
-                Nothing to install and no wallet to connect.
+                A buyer wants a 500 USDC laptop from an Instagram seller. In the first deal it is funded,
+                dispatch is proven, delivery is confirmed, the contract settles and the seller&apos;s
+                reputation updates. In the second the buyer disputes delivery, and Caparra Intelligence
+                lays out the evidence, flags what does not add up, and hands the case to a human arbiter.
               </p>
               <ol className="role-chips" aria-label="The three roles you will play">
                 <li><span className="chip-num" aria-hidden="true">1</span> Buyer funds</li>
@@ -210,7 +245,18 @@ export function Landing({
               <div className="error-box" role="alert">{judgeError}</div>
             ) : null}
             <div>
-              <button type="button" className="btn btn-primary" disabled={judgeBusy} onClick={() => onJudgeDemo(mode)}>
+              <button type="button" className="btn btn-primary" disabled={scenarioBusy} onClick={onScenarios}>
+                {scenarioBusy ? <span className="spinner" aria-hidden="true" /> : null}
+                {scenarioBusy ? "Setting up both scenarios" : "Run both scenarios"}
+              </button>
+              <p className="hero-note">
+                Opens the disputed deal in the arbiter view. The completed deal is in My Transactions.
+                Labelled practice money.
+              </p>
+            </div>
+            <div>
+              <p className="hero-note">Or walk one deal yourself, on the live testnet or in practice mode.</p>
+              <button type="button" className="btn btn-ghost" disabled={judgeBusy} onClick={() => onJudgeDemo(mode)}>
                 {judgeBusy ? <span className="spinner" aria-hidden="true" /> : null}
                 {judgeBusy
                   ? "Setting up your demo deal"

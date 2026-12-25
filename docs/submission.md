@@ -1,10 +1,23 @@
 # Caparra
 
-She will not pay first. You will not ship first. One link holds money until delivery. Agents read and prepare. Humans sign. Contract decides.
+**Trust should be programmable.**
 
 ## One liner
 
-Caparra breaks the pay first ship first standoff with one open escrow link anyone can fund from chat, no shared app bank country or wallet to start, bounded MCP agents that prepare but never sign, and release proven by hash.
+Caparra is programmable trust infrastructure for online commerce, powered by Stellar: escrow, proof of commerce, dispute resolution, AI evidence review, outcome based reputation, and one core that connects links, APIs, Telegram, the CLI and AI agents.
+
+## The six pillars
+
+1. **Escrow.** A Soroban contract holds the money until delivery. Nobody pays or ships first.
+2. **Proof of Commerce.** Every step is a Stellar transaction, verifiable at `#/verify`.
+3. **Dispute Resolution.** Either side disputes, funds freeze, a named arbiter splits money already held and can never take it. A silent arbiter times out by contract.
+4. **AI Intelligence.** Builds the timeline, detects missing documents, flags conflicting dates, tracking numbers and amounts, explains why human review is needed and writes a neutral dispute summary. It never releases, refunds or declares guilt. It runs locally and deterministically, so every finding shows its basis.
+5. **Reputation.** Built only from verified outcomes: completed, refunded, disputed, resolved. No stars, no reviews, no invented score. Testnet profiles come from chain and are never merged with practice deals.
+6. **Connect.** Links, typed API client, Telegram, CLI and an MCP server share one core. Agents read and prepare; humans sign.
+
+## Demo in one click
+
+On the homepage, click **Run both scenarios**. Scenario one: Emma buys a $500 laptop from an Instagram seller, funds 500 USDC, the seller ships with a DHL receipt, she confirms and funds release. Scenario two: a second laptop deal where the buyer says it never arrived. The AI review flags a receipt dated before funding, two different tracking numbers, a 520 USD claim against 500 held, and missing proof of delivery, then hands a neutral summary to the human arbiter. The Reputation page updates from both outcomes.
 
 ## Fields to fill at submission time
 
@@ -42,7 +55,7 @@ A seller shares one link for a sale agreed in chat. Anyone with the link can fun
 
 No shared app. No shared bank. No shared country. No shared currency. The link carries the trust.
 
-Five systems surround every deal. Link is guided creation with QR and share intents. Escrow is the contract loop in labelled simulation and on testnet. Deal Passport is the portable per deal record with verified chain facts separated from submitted claims. Resolve is the neutral dispute record with locally fingerprinted evidence. Signal is explainable checks with stated sources and no score on any person. Caparra Connect adds a typed client and developer playground in the repository, reading real testnet state and building write intents the authorised account signs. The hosted API is planned and labelled planned. Two themes ship, obsidian dark and warm ivory light, with a toggle that remembers the choice, and the landing hero carries a lazy 3D glass escrow core with still fallbacks for reduced motion.
+Six layers surround every deal: the pillars above. In the product, Link is guided creation with QR and share intents. Escrow is the contract loop in labelled simulation and on testnet. Deal Passport is the portable per deal record with verified chain facts separated from submitted claims. Resolve is the neutral dispute record with locally fingerprinted evidence. Signal is explainable checks with stated sources and no score on any person. Caparra Connect adds a typed client and developer playground in the repository, reading real testnet state and building write intents the authorised account signs. The hosted API is planned and labelled planned. Two themes ship, obsidian dark and warm ivory light, with a toggle that remembers the choice, and the landing hero carries a lazy 3D glass escrow core with still fallbacks for reduced motion.
 
 ## How it works
 
@@ -106,13 +119,13 @@ Evidence a judge can check:
 * One command starts the app with a zero setup judge demo: npm start.
 * The web testnet screens call the deployed contract directly for create, fund, ship, confirm, dispute and resolve.
 * The Developer Hub playground runs the typed Connect client against testnet: escrow id in, passport JSON out, warnings first, example write intent built locally and never submitted.
-* Deal Passport, Resolve evidence fingerprints, Signal checks, theme toggle, and the 3D hero are in the product, with simulation and testnet labelled throughout.
+* Deal Passport, Resolve evidence fingerprints, AI Intelligence evidence review, outcome based Reputation, Signal checks, theme toggle, and the 3D hero are in the product, with simulation and testnet labelled throughout.
 * A testnet link opened on a fresh device reads sale state from chain and can fund there, so open funding is shown across devices, not only inside one browser.
 * 36 contract unit tests pass.
 
 ### Innovation, 25 points
 
-The innovation is openness composed from Stellar primitives, not a new escrow concept. Escrow for social selling exists in single country, single currency and single app forms, and escrow infrastructure exists on Stellar. Caparra combines open funding with the buyer set at fund time, path payment conversion into the settlement asset, a no wallet seller start through sponsored reserves, a bounded arbiter who can split funds inside a dispute but can never take them, a 30 day dispute expiry fallback so silence cannot freeze funds, a Deal Passport built from verifiable chain facts, explainable Signal checks with no score, and a typed Connect client with an agent policy model that can never bypass contract authorisation. The README comparison table shows, service by service, which of those properties each incumbent lacks, with unverified cells marked as unverified. Competitor notes, including Trustless Work, Fliepe, and Relyvora, sit in docs/competitors.md.
+The innovation is openness composed from Stellar primitives, not a new escrow concept. Escrow for social selling exists in single country, single currency and single app forms, and escrow infrastructure exists on Stellar. Caparra combines open funding with the buyer set at fund time, path payment conversion into the settlement asset, a no wallet seller start through sponsored reserves, a bounded arbiter who can split funds inside a dispute but can never take them, a 30 day dispute expiry fallback so silence cannot freeze funds, a Deal Passport built from verifiable chain facts, AI evidence review that flags conflicts and missing documents but is structurally unable to decide, reputation computed only from verified outcomes, explainable Signal checks with no score, and a typed Connect client with an agent policy model that can never bypass contract authorisation. The README comparison table shows, service by service, which of those properties each incumbent lacks, with unverified cells marked as unverified. Competitor notes, including Trustless Work, Fliepe, and Relyvora, sit in docs/competitors.md.
 
 ### Market fit, 25 points
 
@@ -122,16 +135,18 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 
 * One complete thin loop instead of ambitious unfinished features. The sale states are created, funded, shipped, released, disputed, refunded, expired and cancelled, and DESIGN.md documents each transition, the fee model and the trust model.
 * Role checks on every transition, checked arithmetic, deadlines against ledger time, events on every transition.
-* 36 contract tests covering failure paths next to the happy path, including unauthorized callers and double transitions.
+* 36 contract tests covering failure paths next to the happy path, including unauthorized callers and double transitions. docs/security-report.md maps each attack to the test that blocks it.
+* 14 unit tests for AI Intelligence and Reputation (npm run test:intel in web), including a test that the dispute summary takes no side.
 * 15 Connect unit tests plus live integration reads. Final verification found and fixed the own wallet XDR guard rejecting every signed transaction, which is recorded plainly in docs/verification-2.0.md.
 * A feature status table in docs/limitations.md labels every major feature implemented and tested, implemented untested, partial, planned, or blocked, so no claim outruns the code.
 * An evidence script any judge can rerun, plus the saved output of the last run.
 * A validation document that lists figures we refused to print, and a caveats section that states limits plainly.
-* Deliberate scope cuts are documented in DESIGN.md: no marketplace, no custody of buyer keys, no fiat ramp, no reputation system, no partial payments.
+* Deliberate scope cuts are documented in DESIGN.md: no marketplace, no custody of buyer keys, no fiat ramp, no star ratings or reviews, no partial payments.
 
 ## Honest caveats
 
-* Testnet only, unaudited. Nothing here has touched real money.
+* Testnet only, unaudited, no fuzzing yet. Nothing here has touched real money.
+* AI Intelligence is deterministic rule based analysis in the browser, not a language model. It reads text and file fingerprints, not the contents of images.
 * Testnet is the default judge path and Overview loads real deals first. Simulation is secondary labelled practice and never summed with testnet.
 * The web UI settles in testnet XLM, and the buyer can pay in DEMO, a testnet stand in asset seeded fresh for the sale, converted by a path payment strict receive into the exact settlement amount in the screens. Buyers can also fund and confirm from their own testnet wallet by signing the transaction XDR. Listing words ride in the share link, checked against the on chain hash, with tampering flagged.
 * The path payment evidence uses self seeded test assets because testnet has no guaranteed stablecoin liquidity. The mechanism is the production one. Liquidity and slippage are unproven.
@@ -145,7 +160,7 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * Connect is a client library and playground in the repository. There is no hosted API, no API keys, and no webhook delivery yet. Webhook verification and idempotency are tested local reference code.
 * The demo arbiter key is generated on the seller device and disclosed in the arbiter view. The demo proves contract bounds, not arbiter independence.
 * Dispute resolution in the web UI is all or nothing. Partial splits live in the contract and evidence. Resolve statements and evidence are local to one device.
-* Dependency vulnerability status is unverified because the registry audit endpoint returns 403 policy denied in the build environment. Lockfiles are committed.
+* npm audit reports 0 vulnerabilities in web, ecosystem and mcp as of 2026-12-24. Lockfiles are committed.
 
 ## What is next
 

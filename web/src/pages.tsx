@@ -97,7 +97,7 @@ export function HowItWorks() {
   return (
     <PageShell
       eyebrow="How it works"
-      title="Trust that travels with every transaction"
+      title="Trust should be programmable"
       intro="Caparra turns one shareable link into a protected transaction. The link carries the terms into any chat, marketplace, or app, and Caparra holds the money safely until the deal settles."
     >
       <div className="steps">
