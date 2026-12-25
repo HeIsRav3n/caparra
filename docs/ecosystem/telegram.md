@@ -13,7 +13,7 @@ create. Until that token exists and the runner is started, no bot is live.
 
    ```bash
    cd ecosystem
-   TELEGRAM_BOT_TOKEN=<token> npm run telegram
+   npm run telegram   # token from ecosystem/.env (git ignored) or the environment
    ```
 
    On Windows PowerShell: `$env:TELEGRAM_BOT_TOKEN="<token>"; npm run telegram`.
