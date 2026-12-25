@@ -1366,14 +1366,15 @@ export default function App() {
   // mergeDeals dedupes by contract escrow id.
   const [liveIndex, setLiveIndex] = useState<ChainIndexResult | null>(null);
   const [liveStatus, setLiveStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
-  const loadLive = useCallback((force = false) => {
-    setLiveStatus("loading");
+  const loadLive = useCallback((force = false, silent = false) => {
+    if (!silent) setLiveStatus("loading");
     loadLiveDeals(force)
       .then((result) => {
         setLiveIndex(result);
         setLiveStatus("ready");
       })
-      .catch(() => setLiveStatus("error"));
+      // A failed background refresh keeps the last good read on screen.
+      .catch(() => { if (!silent) setLiveStatus("error"); });
   }, []);
   const onOverview = route.name === "page" && (route.page === "overview" || route.page === "reputation");
   useEffect(() => {
@@ -1393,6 +1394,23 @@ export default function App() {
       else window.clearTimeout(handle);
     };
   }, [inApp, liveStatus, loadLive]);
+  // Keep chain data live: refresh quietly every 30 seconds while the tab
+  // is visible, and straight away when the visitor comes back to it.
+  const liveReadAt = liveIndex?.readAt;
+  useEffect(() => {
+    if (!inApp || liveStatus !== "ready") return;
+    const STALE_MS = 30_000;
+    const refreshIfStale = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!liveReadAt || Date.now() - liveReadAt >= STALE_MS) loadLive(true, true);
+    };
+    const timer = window.setInterval(refreshIfStale, STALE_MS);
+    document.addEventListener("visibilitychange", refreshIfStale);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfStale);
+    };
+  }, [inApp, liveStatus, liveReadAt, loadLive]);
   const dashboardEscrows = useMemo(
     () => mergeDeals(escrows, liveIndex?.escrows ?? []),
     [escrows, liveIndex],

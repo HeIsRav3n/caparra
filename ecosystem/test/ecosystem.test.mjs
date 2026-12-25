@@ -58,10 +58,10 @@ test("policy check never delegates financial actions", () => {
 
 test("reputation and analytics come from real proof records only", async () => {
   const rep = await core.reputation();
-  assert.equal(rep.escrows, 8);
-  assert.equal(rep.released, 6);
-  assert.equal(rep.resolved, 1);
-  assert.equal(rep.refunded, 1);
+  assert.equal(rep.scope, "live contract");
+  assert.ok(rep.escrows >= 8, "at least the 8 proof escrows");
+  assert.ok(rep.released >= 6 && rep.resolved >= 1 && rep.refunded >= 1);
+  assert.equal(rep.read, rep.escrows, "every escrow read, none invented");
   assert.match(rep.note, /No reviews, scores, users or volume are invented/);
   await assert.rejects(() => core.reputation("not-an-address"), /Stellar account/);
 });
