@@ -60,6 +60,7 @@ Status meanings:
 | Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, snapshot pushed, README PNG binaries still to land, flip public at submission |
 | DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Registration and submission still to do, submit early |
 | Demo video | Partial | Optional for Full Orbit. Script and 92.4s narration ready, final build recording not yet made |
+| Mainnet owner-only proof | Scripted, rehearsed | One capped 1 XLM deal between the team's own accounts via scripts/evidence/mainnet-proof.mjs; wasm hash must match testnet; no public use |
 | Mainnet deployment | Planned, gated | Needs independent audit, arbiter independence, production signing, tested stablecoin settlement, hosted headers, dependency audit where reachable, and legal review per market |
 | Dependency vulnerability status | Blocked in this environment | `npm audit` returns 403 policy denied for web and evidence packages. Status is unverified, not clean. Lockfiles committed, versions current generation |
 | Independent security audit | Planned | Internal review in `security-audit.md` must never be described as independent |

@@ -41,3 +41,21 @@ cd ../../scripts/evidence && npm install && node deploy.mjs
 ```
 
 Testnet only. Nothing here touches mainnet.
+
+## Mainnet owner-only proof
+
+Not a public launch: the contract has had no independent audit.
+
+```
+cd scripts/evidence && npm install
+node mainnet-proof.mjs address   # prints the deployer; send it 15 XLM
+node mainnet-proof.mjs run       # upload + create + one 1 XLM deal to Released
+node mainnet-proof.mjs sweep     # merge the buyer and arbiter accounts back
+```
+
+The script refuses to run unless the wasm sha256 equals the testnet
+deployment, checks that the RPC really is mainnet, and caps the deal at
+1 XLM. Keys stay in the git-ignored `scripts/evidence/.mainnet-keys.json`.
+`REHEARSE=1` runs the identical flow on testnet first. The 2026-12-26
+rehearsal confirmed all 9 transactions and cost about 0.03 XLM in fees.
+Results land in `contracts/deployment.mainnet.json`.

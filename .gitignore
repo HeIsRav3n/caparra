@@ -4,3 +4,6 @@ target/
 .env
 *.log
 .DS_Store
+.mainnet-keys.json
+.rehearse-keys.json
+rehearse-last.json

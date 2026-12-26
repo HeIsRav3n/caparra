@@ -59,6 +59,8 @@ first. Built for Stellar Hacks: Full Orbit.
 
 ## Proof first
 
+> **Mainnet:** an owner-only proof is scripted, not a launch. [scripts/evidence/mainnet-proof.mjs](scripts/evidence/mainnet-proof.mjs) deploys the identical wasm (sha256 checked against testnet) and runs one 1 XLM deal between the team's own accounts, recorded in `contracts/deployment.mainnet.json`. The contract is not independently audited, so Caparra is not open for public mainnet use. The same script ran end to end as a testnet rehearsal (`REHEARSE=1`) on 2026-12-26.
+
 Contract on Stellar testnet:
 `CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ`
 ([explorer](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ))
