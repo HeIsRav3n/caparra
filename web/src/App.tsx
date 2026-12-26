@@ -51,6 +51,7 @@ import {
   submitWalletTx,
   syncEscrowStatus,
 } from "./store";
+import { freighterAddress, freighterSign, sep7TxUri } from "./wallet";
 
 // Route pages that only some visitors open load on demand, so the
 // landing page and a shared deal link do not download them.
@@ -531,14 +532,46 @@ function WalletPanel({
     }
   }
 
+  const [sep7Qr, setSep7Qr] = useState("");
+  const sep7 = useMemo(() => {
+    if (!xdr) return "";
+    try {
+      return sep7TxUri(xdr, {
+        msg: action === "fund"
+          ? `Caparra: fund escrow for ${escrow.item}, ${escrow.amount} XLM held by the contract until delivery.`
+          : `Caparra: confirm delivery of ${escrow.item} and release the escrow to the seller.`,
+      });
+    } catch {
+      return "";
+    }
+  }, [xdr, action, escrow.item, escrow.amount]);
+  useEffect(() => {
+    if (!sep7) { setSep7Qr(""); return; }
+    let alive = true;
+    import("qrcode")
+      .then((mod) => mod.default.toDataURL(sep7, { width: 480, margin: 1, errorCorrectionLevel: "L" }))
+      .then((url) => { if (alive) setSep7Qr(url); })
+      .catch(() => { if (alive) setSep7Qr(""); });
+    return () => { alive = false; };
+  }, [sep7]);
+
+  async function useFreighterAddress() {
+    setBusy("address");
+    setError("");
+    try {
+      setAddress(await freighterAddress());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Freighter did not share an address.");
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function signWithFreighter() {
     setBusy("sign");
     setError("");
     try {
-      const api = (window as unknown as { freighterApi?: { signTransaction: (x: string, o: object) => Promise<{ signedTxXdr: string }> } }).freighterApi;
-      if (!api) throw new Error("Freighter was not detected in this browser. Sign the transaction in any Stellar wallet and paste the signed result below.");
-      const result = await api.signTransaction(xdr, { networkPassphrase: "Test SDF Network ; September 2015", address: address.trim() });
-      setSigned(result.signedTxXdr);
+      setSigned(await freighterSign(xdr, address.trim()));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Freighter signing did not complete.");
     } finally {
@@ -579,6 +612,10 @@ function WalletPanel({
         <label htmlFor={`walletAddress-${action}`}>Your testnet address</label>
         <input id={`walletAddress-${action}`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="G..." autoComplete="off" spellCheck={false} />
       </div>
+      <button type="button" className="btn btn-ghost btn-block" disabled={busy !== ""} onClick={useFreighterAddress}>
+        {busy === "address" ? <span className="spinner" aria-hidden="true" /> : null}
+        Use my Freighter address
+      </button>
       <button type="button" className="btn btn-ghost btn-block" disabled={busy !== "" || address.trim().length < 10} onClick={prepare}>
         {busy === "prepare" ? <span className="spinner" aria-hidden="true" /> : null}
         {busy === "prepare" ? "Preparing the transaction" : "Prepare the transaction to sign"}
@@ -598,6 +635,20 @@ function WalletPanel({
               Sign with Freighter
             </button>
           </div>
+          {sep7 ? (
+            <div className="sep7-box">
+              <h4 className="panel-title">Or sign on your phone</h4>
+              <p className="role-intro">
+                Scan with a Stellar wallet that supports SEP-7, or open the link on this device. Your
+                wallet shows the exact transaction, signs it and submits it. This page updates from
+                the chain on its own, so there is nothing to paste back.
+              </p>
+              <div className="sep7-row">
+                {sep7Qr ? <img className="sep7-qr" src={sep7Qr} width={240} height={240} alt="QR code of the SEP-7 transaction link for a mobile Stellar wallet" /> : null}
+                <a className="btn btn-ghost" href={sep7}>Open in wallet app</a>
+              </div>
+            </div>
+          ) : null}
           <div className="field field-spaced">
             <label htmlFor={`walletSigned-${action}`}>Signed transaction</label>
             <textarea id={`walletSigned-${action}`} value={signed} onChange={(e) => setSigned(e.target.value)} rows={4} placeholder="Paste the signed transaction from your wallet" />

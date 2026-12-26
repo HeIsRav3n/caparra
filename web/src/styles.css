@@ -2905,3 +2905,8 @@ form.card .field .hint { margin-top: 6px; }
   .rep-deals li { grid-template-columns: minmax(0, 1fr) auto; }
   .rep-deals li span:nth-child(2), .rep-deals li span:nth-child(3) { display: none; }
 }
+
+/* SEP-7 mobile wallet signing */
+.sep7-box { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; }
+.sep7-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .75rem; }
+.sep7-qr { background: #fff; padding: 6px; border-radius: 8px; image-rendering: pixelated; }

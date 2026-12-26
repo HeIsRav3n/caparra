@@ -20,6 +20,13 @@ services:
       - path: /*
         name: Permissions-Policy
         value: camera=(), microphone=(), geolocation=()
+      # SEP-1: wallets fetch stellar.toml cross-origin.
+      - path: /.well-known/stellar.toml
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /.well-known/stellar.toml
+        name: Content-Type
+        value: text/plain; charset=utf-8
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable

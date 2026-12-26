@@ -1,0 +1,17 @@
+# Caparra, SEP-1 stellar.toml
+# Programmable trust infrastructure for online commerce. Testnet only.
+
+VERSION = "2.7.0"
+NETWORK_PASSPHRASE = "Test SDF Network ; September 2015"
+
+[DOCUMENTATION]
+ORG_NAME = "Caparra"
+ORG_URL = "https://caparra.onrender.com"
+ORG_LOGO = "https://caparra.onrender.com/logo.svg"
+ORG_DESCRIPTION = "Escrow, proof of commerce, dispute resolution, AI evidence review and outcome based reputation on Stellar. Testnet; unaudited; no real money."
+ORG_GITHUB = "HeIsRav3n/caparra"
+
+# The Caparra escrow contract on Stellar testnet. Verify any escrow at
+# https://caparra.onrender.com/#/verify?c=<id>
+# Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
+# Wasm sha256: aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b (reproducible build: npm run build:contract)

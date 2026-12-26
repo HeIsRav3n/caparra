@@ -13,7 +13,7 @@ not know each other.
 | Dispute Resolution | Either side disputes. A named arbiter splits funds already held, and can never take them. |
 | AI Intelligence | Builds the timeline, finds missing documents, flags conflicting dates, tracking numbers and amounts, and writes a neutral summary. Humans decide. AI never releases, refunds or declares guilt. |
 | Reputation | Built only from verified outcomes on chain. No stars, no reviews. |
-| Connect | Links, API, Telegram, CLI and MCP all share one core. |
+| Connect | Links, API, Telegram, CLI and MCP all share one core. Buyers sign in Freighter or any SEP-7 mobile wallet by QR; Caparra publishes a SEP-1 `stellar.toml`. |
 
 **Demo:** on the homepage, click "Run both scenarios". You get a $500 laptop
 bought from an Instagram seller that completes, and a second laptop deal

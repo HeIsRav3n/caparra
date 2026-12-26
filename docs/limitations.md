@@ -52,6 +52,9 @@ Status meanings:
 | EURC | Planned, simulation only today | Illustrative quote in simulation, nothing wired |
 | Production claim and securing flow | Planned | Web claim step reads the payout balance back. Sponsored account creation exists in evidence step F only. A claim link carrying a key is a bearer instrument until secured |
 | Arbiter independence | Blocked for real funds | Demo arbiter key is generated on the seller device and disclosed. Production needs arbiter signing from their own device or account |
+| Freighter signing | Implemented, tested without the extension | Official @stellar/freighter-api; checks the wallet is on Testnet before signing |
+| SEP-7 mobile wallet signing | Implemented, link and QR tested | `web+stellar:tx` link and QR for fund and confirm. The wallet submits; the deal page picks up the new state from chain. Soroban transaction support differs between wallets |
+| SEP-1 stellar.toml | Implemented | `/.well-known/stellar.toml` names the org and contract; CORS header set in render.yaml |
 | Production signing, passkey or smart accounts | Planned | Demo keys in browser local storage are a judge convenience, never for real money |
 | Hosted demo URL | Implemented | Live at https://caparra.onrender.com, Render static site, security headers and root no-cache verified 2026-12-18 |
 | Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, snapshot pushed, README PNG binaries still to land, flip public at submission |
