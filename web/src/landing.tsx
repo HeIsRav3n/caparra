@@ -35,7 +35,7 @@ export function Landing({
             <span className="eyebrow">Programmable trust infrastructure · Powered by Stellar</span>
             <h1>Trust should be programmable.</h1>
             <p className="hero-sub">
-              Online, someone always has to go first. Caparra makes sure nobody does. One link any buyer in the world can fund: the money waits in a Stellar smart contract until the goods arrive, and disputes get evidence, AI review and a human decision.
+              Online, someone always has to go first. Caparra makes sure nobody does. It turns a deal between strangers into verifiable proof: the money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#/create">

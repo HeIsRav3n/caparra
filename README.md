@@ -4,9 +4,9 @@
 
 ## Online, someone always has to go first. Caparra makes sure nobody does.
 
-**One link. Any buyer, anywhere in the world. The money waits in code until the goods arrive.**
+**Caparra turns a deal between strangers into verifiable proof.** The money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check. One link, any buyer, anywhere in the world.
 
-No bank, no platform and no middleman holds the cash. A Stellar smart contract does, and anyone can check it.
+> **Nobody goes first. Everything is proven.**
 
 [**Live app**](https://caparra.onrender.com) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ)
 

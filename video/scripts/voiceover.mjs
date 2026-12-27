@@ -17,9 +17,15 @@ if (process.argv.includes("--voices")) {
 }
 const cfg = JSON.parse(readFileSync(new URL("./voiceover.json", import.meta.url), "utf8"));
 mkdirSync(new URL("../public/vo/", import.meta.url), { recursive: true });
+const durations = {};
 for (const line of cfg.lines) {
   const audio = await tts.generate(line.text, { voice: line.voice ?? cfg.voice ?? "am_michael" });
   const out = new URL(`../public/vo/${line.id}.wav`, import.meta.url);
   await audio.save(out.pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+  durations[line.id] = audio.audio.length / audio.sampling_rate;
   console.log(`vo/${line.id}.wav  (${(audio.audio.length / audio.sampling_rate).toFixed(1)}s)`);
 }
+
+// Scene lengths in the video follow the narration.
+import { writeFileSync } from "node:fs";
+writeFileSync(new URL("../src/durations.json", import.meta.url), JSON.stringify(durations, null, 2) + "\n");

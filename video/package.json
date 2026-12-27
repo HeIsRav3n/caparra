@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Intro out/intro.mp4",
+    "render": "remotion render src/index.ts CaparraDemo out/caparra-demo.mp4",
     "vo": "node scripts/voiceover.mjs"
   },
   "keywords": [],
@@ -13,6 +13,9 @@
   "type": "commonjs",
   "dependencies": {
     "@remotion/cli": "^4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "@remotion/media": "4.0.551",
+    "@remotion/transitions": "4.0.551",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551"

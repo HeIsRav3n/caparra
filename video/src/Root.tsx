@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
-import { Intro } from "./Intro";
+import { Demo, DEMO_FRAMES } from "./Demo";
+import { FPS } from "./theme";
 
 export const Root = () => (
-  <Composition id="Intro" component={Intro} durationInFrames={150} fps={30} width={1920} height={1080} />
+  <Composition id="CaparraDemo" component={Demo} durationInFrames={DEMO_FRAMES} fps={FPS} width={1920} height={1080} />
 );
