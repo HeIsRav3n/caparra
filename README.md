@@ -7,6 +7,8 @@
 **Caparra turns a deal between strangers into verifiable proof.** The money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check. One link, any buyer, anywhere in the world.
 
 > **Nobody goes first. Everything is proven.**
+>
+> **Screenshots can lie. Caparra proves the deal.**
 
 [**Live app**](https://caparra.onrender.com) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ)
 
@@ -51,7 +53,7 @@ Neither side goes first; the contract does. Nobody has to join the same app, ban
 | 1. Open **https://caparra.onrender.com** | Live counts read straight from the contract on Stellar testnet |
 | 2. Click **"Run both scenarios"** on the homepage | A $500 laptop deal that completes, and a second one where the buyer disputes delivery and the AI review flags the conflicts |
 | 3. Open **[#/verify?c=6](https://caparra.onrender.com/#/verify?c=6)** | A public Proof of Commerce page for a real deal: timeline, QR code, evidence checker |
-| 4. Message **[@iCaparra_bot](https://t.me/iCaparra_bot)** with `/recent` | The newest deals, read live from the chain, in Telegram |
+| 4. Message **[@iCaparra_bot](https://t.me/iCaparra_bot)** with `/start`, then `/verify 6` | Hooks, latest deals, full proof, templates, alerts and exact human signing links in Telegram |
 | 5. Create a deal, then **scan the QR** with a phone wallet | Sign with any SEP-7 Stellar wallet, or with Freighter on desktop |
 
 No wallet, account or sign-up needed for the demo.
@@ -163,7 +165,7 @@ All of them share one core ([ecosystem/src/core.mjs](ecosystem/src/core.mjs)). T
 |---|---|---|
 | **Web app** | Live | https://caparra.onrender.com |
 | **Wallets** | Live | Freighter on desktop; any SEP-7 wallet by QR or link |
-| **Telegram bot** | Live 24/7 on Cloudflare Workers | [@iCaparra_bot](https://t.me/iCaparra_bot): `/recent`, `/verify <id>`, `/watch <id>`, `/stats`, `/app` (Mini App) |
+| **Telegram bot** | Live 24/7 on Cloudflare Workers | [@iCaparra_bot](https://t.me/iCaparra_bot): proof, disputes, templates, assets, Intelligence, Signal, evidence, reputation, analytics, alerts, draft handoff and exact action links. Profile self syncs from code |
 | **Watchtower** | Live inside the bot | Messages you when a watched deal changes or a deadline is within 24 hours |
 | **CLI** | In the repo | `npm run cli -- transaction recent` |
 | **MCP server** | In the repo, runs locally | Lets AI agents read deals and prepare drafts with human confirmation. [docs/mcp-and-agents.md](docs/mcp-and-agents.md) |

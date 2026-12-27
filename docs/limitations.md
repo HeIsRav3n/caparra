@@ -1,6 +1,6 @@
 # Caparra limitations, risks, and feature status
 
-Date: 2026-12-22. Testnet only, unaudited externally, no users, no
+Date: 2026-12-27. Testnet only, unaudited externally, no users, no
 traction, no willingness to pay evidence. This file is the status
 truth for every major feature. Where another document disagrees with
 this table, this table wins until both are corrected.
@@ -56,6 +56,7 @@ Status meanings:
 | SEP-7 mobile wallet signing | Implemented, link and QR tested | `web+stellar:tx` link and QR for fund and confirm. The wallet submits; the deal page picks up the new state from chain. Soroban transaction support differs between wallets |
 | SEP-1 stellar.toml | Implemented | `/.well-known/stellar.toml` names the org and contract; CORS header set in render.yaml |
 | Production signing, passkey or smart accounts | Planned | Demo keys in browser local storage are a judge convenience, never for real money |
+| Telegram bot and Watchtower | Implemented and tested | Live @iCaparra_bot on Cloudflare Workers with webhook secret, minute cron, KV watch state, profile self sync from code, full read and draft surfaces and exact human signing links. Bot never signs or moves money. Cancel has no live web step yet. Hosted account linking remains planned |
 | Hosted demo URL | Implemented | Live at https://caparra.onrender.com, Render static site, security headers and root no-cache verified 2026-12-18 |
 | Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, snapshot pushed, README PNG binaries still to land, flip public at submission |
 | DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Registration and submission still to do, submit early |

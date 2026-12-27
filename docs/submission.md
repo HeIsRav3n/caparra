@@ -2,6 +2,10 @@
 
 **Trust should be programmable.**
 
+**Nobody goes first. Everything is proven.**
+
+**Screenshots can lie. Caparra proves the deal.** Proof means live contract state, timeline and hashes. It does not prove parcel contents or honesty.
+
 ## One liner
 
 Caparra is programmable trust infrastructure for online commerce, powered by Stellar: escrow, proof of commerce, dispute resolution, AI evidence review, outcome based reputation, and one core that connects links, APIs, Telegram, the CLI and AI agents.
@@ -13,7 +17,7 @@ Caparra is programmable trust infrastructure for online commerce, powered by Ste
 3. **Dispute Resolution.** Either side disputes, funds freeze, a named arbiter splits money already held and can never take it. A silent arbiter times out by contract.
 4. **AI Intelligence.** Builds the timeline, detects missing documents, flags conflicting dates, tracking numbers and amounts, explains why human review is needed and writes a neutral dispute summary. It never releases, refunds or declares guilt. It runs locally and deterministically, so every finding shows its basis.
 5. **Reputation.** Built only from verified outcomes: completed, refunded, disputed, resolved. No stars, no reviews, no invented score. Testnet profiles come from chain and are never merged with practice deals.
-6. **Connect.** Links, typed API client, Telegram, CLI and an MCP server share one core. Agents read and prepare; humans sign.
+6. **Connect.** Links, typed API client, Telegram, CLI and an MCP server share one core. Telegram gives full read, prepare and deep link parity. Agents read and prepare; humans sign.
 
 ## Demo in one click
 
@@ -22,12 +26,12 @@ On the homepage, click **Run both scenarios**. Scenario one: Emma buys a $500 la
 ## Fields to fill at submission time
 
 * Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
-* Demo video URL: optional for Full Orbit, add only after the final build recording is uploaded and checked.
+* Demo video URL: required 2 to 5 minute demo. Add only after the final build recording is uploaded and checked.
 * Live demo URL: https://caparra.onrender.com (Render static site, first deploy verified 2026-12-17 EST: HTTP 200, title and assets served). Local route also works: run npm start from the repo root.
 
 ## Problem
 
-She will not pay before delivery. You will not ship before payment.
+Nobody goes first. Everything is proven. Screenshots can lie. Caparra proves the deal.
 
 That standoff sits inside sales agreed in chat threads and comment sections every day. Instagram and WhatsApp sellers, TikTok shops and Facebook Marketplace listings all face the same shape. The shop is a phone. The payment is a leap of faith.
 
@@ -136,7 +140,7 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * One complete thin loop instead of ambitious unfinished features. The sale states are created, funded, shipped, released, disputed, refunded, expired and cancelled, and DESIGN.md documents each transition, the fee model and the trust model.
 * Role checks on every transition, checked arithmetic, deadlines against ledger time, events on every transition.
 * 36 contract tests covering failure paths next to the happy path, including unauthorized callers and double transitions. docs/security-report.md maps each attack to the test that blocks it.
-* 14 unit tests for AI Intelligence and Reputation (npm run test:intel in web), including a test that the dispute summary takes no side.
+* 18 web intelligence and wallet tests, 6 claim guard tests and 29 ecosystem tests covering core, Telegram parity, Watchtower, Worker profile self sync and webhook safety.
 * 15 Connect unit tests plus live integration reads. Final verification found and fixed the own wallet XDR guard rejecting every signed transaction, which is recorded plainly in docs/verification-2.0.md.
 * A feature status table in docs/limitations.md labels every major feature implemented and tested, implemented untested, partial, planned, or blocked, so no claim outruns the code.
 * An evidence script any judge can rerun, plus the saved output of the last run.
@@ -180,4 +184,4 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
 * Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
 * Live demo URL: https://caparra.onrender.com
-* Demo video URL: optional, add after final recording is checked.
+* Demo video URL: required 2 to 5 minute demo, add after final recording is checked.

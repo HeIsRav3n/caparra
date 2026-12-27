@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-27 Telegram correspondence parity
+- Nobody goes first. Everything is proven. Screenshots can lie.
+  Caparra proves the deal. Bot home, profile and docs now carry the
+  same hooks as the product.
+- Full bot surfaces for proof, disputes, templates, assets, demo,
+  developers, Intelligence, Signal, evidence, reputation, analytics,
+  watching and exact deal actions. Create and dispute drafts carry
+  their terms into the web Mini App. Humans still sign every step.
+- Worker self syncs bot profile, commands and menu button from code
+  using its existing secret. Web accepts Telegram draft, dispute,
+  action and scenario deep links without auto submitting anything.
+
 ## 2026-12-27 Telegram bot redesign
 - Bot experience rebuilt phone first: short home screen, grouped
   commands, buttons for every flow, clean deal cards, plain copy.
