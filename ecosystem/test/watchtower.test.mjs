@@ -25,7 +25,7 @@ test("state changes raise alerts with history, first sighting is silent", async 
   assert.equal((await tower.poll()).length, 0);
   const shipped = await tower.poll();
   assert.equal(shipped[0].type, "shipped");
-  assert.match(shipped[0].message, /marked escrow 6 shipped/);
+  assert.match(shipped[0].message, /Deal shipped/);
   const released = await tower.poll();
   assert.equal(released[0].type, "released");
   assert.equal(tower.status().alerts, 2);

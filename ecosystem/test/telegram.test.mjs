@@ -22,7 +22,9 @@ test("webhook secret verification and duplicate delivery guard", async () => {
     /does not verify/);
   const ok = await bot.handleWebhook({
     headers: { "x-telegram-bot-api-secret-token": "s3cret" }, update: update(1, "/help") });
-  assert.match(ok.replies[0].text, /trust should be programmable/);
+  assert.match(ok.replies[0].text, /Caparra commands/);
+  assert.equal(ok.replies[0].parseMode, "HTML");
+  assert.ok(ok.replies[0].replyMarkup.inline_keyboard.length >= 2);
   const dup = await bot.handleWebhook({
     headers: { "x-telegram-bot-api-secret-token": "s3cret" }, update: update(1, "/help") });
   assert.equal(dup.duplicate, true);
@@ -32,22 +34,26 @@ test("webhook secret verification and duplicate delivery guard", async () => {
 test("commands prepare drafts and read chain, never move money", async () => {
   const bot = new TelegramBot({ core });
   const created = await bot.handleUpdate(update(2, "/create Laptop 500"));
-  assert.match(created.replies[0].text, /no funds have moved/);
-  assert.match(created.replies[0].text, /Laptop: 500 XLM/);
+  assert.match(created.replies[0].text, /No money has moved/);
+  assert.match(created.replies[0].text, /Laptop/);
+  assert.match(created.replies[0].text, /500 XLM/);
   const bad = await bot.handleUpdate(update(3, "/create Laptop"));
-  assert.match(bad.replies[0].text, /prepares a draft only/);
+  assert.match(bad.replies[0].text, /Create a draft/);
   const dispute = await bot.handleUpdate(update(4, "/dispute 6 wrong colour delivered"));
-  assert.match(dispute.replies[0].text, /nothing raised/);
+  assert.match(dispute.replies[0].text, /Nothing has been raised/);
   const status = await bot.handleUpdate(update(5, "/status 6"));
-  assert.match(status.replies[0].text, /Escrow 6: Released/);
+  assert.match(status.replies[0].text, /Deal 6/);
+  assert.match(status.replies[0].text, /Released/);
   const verify = await bot.handleUpdate(update(6, "/verify 6"));
-  assert.match(verify.replies[0].text, /Verified on Stellar testnet/);
+  assert.match(verify.replies[0].text, /Deal 6 verified/);
   const rep = await bot.handleUpdate(update(7, "/reputation"));
-  assert.match(rep.replies[0].text, /Live from the contract: \d+ escrows, \d+ released/);
+  assert.match(rep.replies[0].text, /Live outcomes/);
   const recent = await bot.handleUpdate(update(11, "/recent"));
-  assert.match(recent.replies[0].text, /read live:\n#\d+ \w+, [\d.]+ (XLM|USDC)/);
+  assert.match(recent.replies[0].text, /Latest deals/);
+  assert.match(recent.replies[0].text, /Deal \d+/);
   const app = await bot.handleUpdate(update(8, "/app"));
-  assert.match(app.replies[0].text, /#\/telegram/);
+  assert.match(app.replies[0].text, /Open the app/);
+  assert.match(JSON.stringify(app.replies[0].replyMarkup), /#\/telegram/);
 });
 
 test("identity binding uses short lived scoped tokens only", async () => {
@@ -55,10 +61,11 @@ test("identity binding uses short lived scoped tokens only", async () => {
   const bot = new TelegramBot({ core, bindings });
   const token = bindings.issueLinkToken("merchant-9");
   const linked = await bot.handleUpdate(update(9, `/link ${token}`, 777));
-  assert.match(linked.replies[0].text, /bound to Caparra account merchant-9/);
+  assert.match(linked.replies[0].text, /Account linked/);
+  assert.match(linked.replies[0].text, /merchant-9/);
   assert.equal(bindings.accountFor(777), "merchant-9");
   const forged = await bot.handleUpdate(update(10, "/link forged.token", 888));
-  assert.match(forged.replies[0].text, /does not verify/);
+  assert.match(forged.replies[0].text, /did not verify/);
   assert.equal(bindings.accountFor(888), null);
 });
 
@@ -84,8 +91,8 @@ test("Mini App initData validates server-side, tampering and expiry fail", () =>
 
 test("notifications carry no private data", () => {
   const note = formatNotification({ type: "funded", escrowId: 6 });
-  assert.match(note.text, /held by the contract/);
-  assert.match(note.text, /#\/verify\?c=6/);
+  assert.match(note.text, /Payment secured/);
+  assert.match(JSON.stringify(note.replyMarkup), /#\/verify\?c=6/);
   assert.match(note.note, /no private evidence/);
 });
 
@@ -97,7 +104,8 @@ test("watch subscribes a chat and alerts reach only subscribers", async () => {
   const watchtower = { watch: (id) => watched.push(id), lastState: new Map() };
   const bot = new TelegramBot({ core: fakeCore, watchtower });
   const res = await bot.handleUpdate(update(50, "/watch 3"));
-  assert.match(res.replies[0].text, /Watching escrow 3, now Funded/);
+  assert.match(res.replies[0].text, /Watching this deal/);
+  assert.equal(res.stateChanged, true);
   assert.deepEqual(watched, [3]);
   assert.equal(watchtower.lastState.get(3), "Funded");
   const msgs = bot.alertsToMessages([
@@ -105,7 +113,9 @@ test("watch subscribes a chat and alerts reach only subscribers", async () => {
     { escrowId: 4, type: "shipped", state: "Shipped", message: "other" },
     { escrowId: 3, type: "read-failure" },
   ]);
-  assert.deepEqual(msgs, [{ chatId: 100, text: "Seller marked escrow 3 shipped." }]);
+  assert.equal(msgs.length, 1);
+  assert.equal(msgs[0].chatId, 100);
+  assert.equal(msgs[0].parseMode, "HTML");
   await bot.handleUpdate(update(51, "/unwatch 3"));
   assert.equal(bot.alertsToMessages([{ escrowId: 3, type: "released", message: "x" }]).length, 0);
 });
@@ -118,5 +128,52 @@ test("stats falls back to saved proof records, labelled, when chain is unreachab
   assert.match(rep.scope, /live read unavailable/);
   const bot = new TelegramBot({ core: offline });
   const res = await bot.handleUpdate(update(60, "/stats"));
-  assert.match(res.replies[0].text, /saved proof records/);
+  assert.match(res.replies[0].text, /Saved proof records/);
+});
+
+test("home and help are spaced, grouped and button led", async () => {
+  const bot = new TelegramBot({ core });
+  const home = await bot.handleUpdate(update(70, "/start"));
+  assert.match(home.replies[0].text, /<b>Caparra<\/b>/);
+  assert.match(home.replies[0].text, /\n\n/);
+  assert.ok(home.replies[0].text.split("\n").length <= 12);
+  const labels = home.replies[0].replyMarkup.inline_keyboard.flat().map((b) => b.text);
+  assert.deepEqual(labels, ["Open Caparra", "Latest deals", "Live stats", "Verify a deal", "Watch a deal", "Create a draft", "All commands"]);
+  const help = await bot.handleUpdate(update(71, "/help"));
+  for (const group of ["Deals", "Alerts", "Prepare", "More"]) assert.match(help.replies[0].text, new RegExp(group));
+  assert.doesNotMatch(home.replies[0].text + help.replies[0].text, /[\u2014\u2013]/);
+});
+
+test("callbacks navigate and edit in place", async () => {
+  const bot = new TelegramBot({ core });
+  const cb = (id, data) => ({ update_id: id, callback_query: { id: `q${id}`, from: { id: 42 }, data,
+    message: { message_id: 9, chat: { id: 100 } } } });
+  const help = await bot.handleUpdate(cb(72, "help"));
+  assert.match(help.replies[0].text, /Caparra commands/);
+  assert.equal(help.replies[0].editMessageId, 9);
+  assert.equal(help.callbackAnswer.callbackQueryId, "q72");
+  const guide = await bot.handleUpdate(cb(73, "verify_help"));
+  assert.match(guide.replies[0].text, /\/verify 6/);
+  const home = await bot.handleUpdate(cb(74, "home"));
+  assert.match(home.replies[0].text, /Start here/);
+});
+
+test("unknown commands and bad ids get plain guidance", async () => {
+  const bot = new TelegramBot({ core });
+  const unknown = await bot.handleUpdate(update(75, "/moon"));
+  assert.match(unknown.replies[0].text, /do not know that command/);
+  const bad = await bot.handleUpdate(update(76, "/status abc"));
+  assert.match(bad.replies[0].text, /Check the deal number|Deal not found|Something went wrong/);
+  const plain = await bot.handleUpdate(update(77, "hello"));
+  assert.match(plain.replies[0].text, /Start here/);
+});
+
+test("bot profile copy is short and spaced", async () => {
+  const { DESCRIPTION, ABOUT, profileCalls } = await import("../src/telegram-setup.mjs");
+  assert.ok(DESCRIPTION.length <= 512);
+  assert.ok(ABOUT.length <= 120);
+  assert.match(DESCRIPTION, /\n\n/);
+  assert.doesNotMatch(DESCRIPTION + ABOUT, /[\u2014\u2013]/);
+  assert.deepEqual(profileCalls().map(([m]) => m),
+    ["setMyName", "setMyDescription", "setMyShortDescription", "setMyCommands", "setChatMenuButton"]);
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27 Telegram bot redesign
+- Bot experience rebuilt phone first: short home screen, grouped
+  commands, buttons for every flow, clean deal cards, plain copy.
+- Worker writes KV only on real change and drops duplicate
+  deliveries, staying inside the free plan. Worker tests added.
+- Bot profile, command menu and docs brought to one truthful status.
+
 ## 2026-12-24 master specification pass
 - Caparra Verify public reference and QR, Proof of Commerce timeline, evidence hash checker, reputation from 8 real proof escrows.
 - Root threat model, security, contributing, architecture and licence files.

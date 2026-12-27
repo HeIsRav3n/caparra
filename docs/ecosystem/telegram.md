@@ -1,27 +1,25 @@
 # Caparra Telegram bot and Mini App
 
-Status: the bot runs for real by long polling (`npm run telegram` in
-`ecosystem`). It needs a token from BotFather, which only the owner can
-create. Until that token exists and the runner is started, no bot is live.
+Live bot: [@iCaparra_bot](https://t.me/iCaparra_bot), running around
+the clock as a Cloudflare Worker
+([ecosystem/worker/index.mjs](../../ecosystem/worker/index.mjs),
+[ecosystem/wrangler.toml](../../ecosystem/wrangler.toml)) on the free
+plan. Telegram delivers each update by webhook. A cron trigger runs
+the Watchtower every minute. Watch lists live in KV, written only
+when they change, so the minute cron stays inside the free KV quota.
+Duplicate deliveries are dropped by update id. Every request must
+carry Telegram's `X-Telegram-Bot-Api-Secret-Token`; anything else
+gets 403. `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are
+Worker secrets, never in the repo.
 
-## Run it
+## Experience
 
-1. In Telegram, message @BotFather, send `/newbot`, and copy the token.
-2. Optional: send BotFather `/setmenubutton` with
-   `https://caparra.onrender.com/#/telegram` to open the Mini App.
-3. Start the bot:
-
-   ```bash
-   cd ecosystem
-   npm run telegram   # token from ecosystem/.env (git ignored) or the environment
-   ```
-
-   On Windows PowerShell: `$env:TELEGRAM_BOT_TOKEN="<token>"; npm run telegram`.
-
-Long polling needs no public URL, so this runs from a laptop. To keep it
-up around the clock, run the same command on any always-on host (for
-example a Render background worker). The token stays in the environment
-and is never logged.
+Phone first and button led. `/start` opens a short home screen with
+buttons for latest deals, live stats, verify, watch, create and all
+commands. Replies use bold headings, grouped sections and blank
+space between groups. Deal cards carry proof, refresh and watch
+buttons. Tapping a button edits the same message, so the chat stays
+clean. Copy stays plain, with no backend words.
 
 ## Commands
 
@@ -29,56 +27,63 @@ All reads are live from the deployed contract.
 
 | Command | What it does |
 |---|---|
-| `/recent` | Newest 5 escrows with state and amount |
-| `/status <id>` | One escrow's live state |
-| `/verify <id>` | Verification link and proof timeline |
-| `/watch <id>` | Messages you when that escrow changes state or a deadline is inside 24 hours (Watchtower polls every 60 s) |
-| `/unwatch <id>` | Stop those messages |
-| `/stats` | Live outcome counts across the contract (falls back to saved proof records, labelled, if testnet is unreachable) |
+| `/start` | Home screen with buttons |
+| `/recent` | Latest 5 deals with status and amount |
+| `/status <id>` | One deal's live status |
+| `/verify <id>` | Proof card with a link to the full timeline |
+| `/watch <id>` | Alerts when that deal changes or a deadline is inside 24 hours |
+| `/unwatch <id>` | Stop those alerts |
+| `/stats` | Live outcome counts, with a labelled saved proof fallback |
 | `/create <item> <amount>` | Prepares a draft deal. No money moves |
 | `/dispute <id> <reason>` | Prepares a dispute draft. Nothing is raised |
 | `/app` | Opens the Mini App |
-| `/link <token>` | Binds an account (only when a binding secret is configured) |
+| `/help` | All commands, grouped |
+| `/link <code>` | Binds an account when hosted accounts open |
 
-Watch subscriptions live in the running process's memory and reset on restart.
-Create and dispute prepare drafts only. Notifications carry the
-public reference and Verify link, never private evidence or
-credentials. Duplicate webhook deliveries are dropped by update id,
-and the `X-Telegram-Bot-Api-Secret-Token` header is verified in
-constant time before any handler runs.
+Create and dispute prepare drafts only. A human reviews and signs in
+Caparra. The bot never holds keys and can never sign, release,
+refund or resolve. Notifications carry the public deal number and a
+proof button, never private evidence or credentials.
 
-Account linking binds a Telegram user to a Caparra account with a
-short lived scoped token from the core (read and prepare scopes
-only, 15 minute default). Hosted auth is planned; binding grants no
-financial authority and wallet credentials are never accepted in chat.
+## Profile
 
-Mini App route: `#/telegram` on the web app, reusing Create,
-Overview, Disputes and Verify. The browser labels Telegram identity
+`npm run telegram:setup` in `ecosystem` applies the bot name,
+description, about text, command menu and Mini App menu button
+through the Bot API. The token comes from `ecosystem/.env` (git
+ignored) or the environment and is never printed.
+
+## Deploy
+
+```bash
+cd ecosystem
+npx wrangler deploy
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
+```
+
+Then call Telegram `setWebhook` with the Worker `/telegram` URL and
+the same secret, and run `npm run telegram:setup` for the profile.
+A fork must create its own KV namespace and put that id in
+`wrangler.toml`.
+
+## Local development
+
+`npm run telegram` runs the same bot by long polling from a laptop.
+Webhook and polling cannot both be active: the local runner deletes
+the webhook when it starts, so call `setWebhook` again afterwards.
+
+## Mini App
+
+Route `#/telegram` on the web app, reusing Create, Overview,
+Disputes and Verify. The browser labels Telegram identity
 unverified. A hosted server must validate initData before trusting
 it: HMAC with the `WebAppData` derived key plus an `auth_date`
 freshness check, implemented and tested in
 `ecosystem/src/telegram.mjs` (`validateInitData`). Financial state
 is never taken from the client; Verify reads the contract live.
 
-## Always on (Cloudflare Workers)
-
-The live bot runs as a Cloudflare Worker, `caparra-telegram-bot`
-([ecosystem/worker/index.mjs](../../ecosystem/worker/index.mjs),
-[ecosystem/wrangler.toml](../../ecosystem/wrangler.toml)), on the free plan:
-
-- Telegram delivers each update to `/telegram` by webhook. The Worker runs
-  the same `TelegramBot` code as the local runner, so replies are identical.
-- Every request must carry Telegram's `X-Telegram-Bot-Api-Secret-Token`;
-  anything else gets 403.
-- A cron trigger runs the Watchtower every minute. Watch lists and
-  last-seen states live in KV, because Workers keep no memory between requests.
-- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are Worker secrets,
-  never in the repo.
-
-Deploy: `cd ecosystem && npx wrangler deploy`, set both secrets with
-`npx wrangler secret put`, then call Telegram `setWebhook` with the Worker
-URL and the same secret.
-
-Webhook and polling cannot both be active. `npm run telegram` (local long
-polling) deletes the webhook when it starts, so use it only for development,
-then call `setWebhook` again.
+Account linking binds a Telegram user to a Caparra account with a
+short lived scoped token from the core (read and prepare scopes
+only, 15 minute default). Hosted auth is planned; binding grants no
+financial authority and wallet credentials are never accepted in
+chat.
