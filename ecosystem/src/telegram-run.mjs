@@ -35,10 +35,17 @@ const api = async (method, body) => {
 const watchtower = new Watchtower({ core });
 const bot = new TelegramBot({ core, watchtower });
 
-async function send({ chatId, text, replyMarkup }) {
+async function send({ chatId, text, parseMode, replyMarkup, editMessageId }) {
   if (chatId === undefined || chatId === null) return;
+  const body = { chat_id: chatId, text, parse_mode: parseMode ?? "HTML",
+    link_preview_options: { is_disabled: true },
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}) };
   try {
-    await api("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) });
+    if (editMessageId) {
+      try { await api("editMessageText", { ...body, message_id: editMessageId }); return; }
+      catch (err) { if (/message is not modified/i.test(err.message)) return; }
+    }
+    await api("sendMessage", body);
   } catch (err) {
     console.error(`send failed: ${err.message}`);
   }
@@ -74,13 +81,15 @@ let offset = 0;
 let backoff = 1000;
 while (!stopping) {
   try {
-    const updates = await api("getUpdates", { offset, timeout: 30, allowed_updates: ["message", "edited_message"] });
+    const updates = await api("getUpdates", { offset, timeout: 30, allowed_updates: ["message", "edited_message", "callback_query"] });
     backoff = 1000;
     for (const update of updates) {
       offset = update.update_id + 1;
       try {
-        const { replies } = await bot.handleUpdate(update);
-        for (const r of replies) await send(r);
+        const result = await bot.handleUpdate(update);
+        if (result.callbackAnswer)
+          await api("answerCallbackQuery", { callback_query_id: result.callbackAnswer.callbackQueryId }).catch(() => {});
+        for (const r of result.replies) await send(r);
       } catch (err) {
         console.error(`update ${update.update_id} failed: ${err.message}`);
       }

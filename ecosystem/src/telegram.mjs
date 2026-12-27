@@ -89,49 +89,214 @@ export class IdentityBindings {
   }
 }
 
-export function formatNotification(event) {
-  const lines = {
-    funded: `Payment secured for escrow ${event.escrowId}. Funds are held by the contract until delivery is confirmed.`,
-    shipped: `Seller marked escrow ${event.escrowId} shipped. Review the evidence, then confirm or dispute.`,
-    disputed: `A dispute opened on escrow ${event.escrowId}. A named arbiter decides; software never does.`,
-    released: `Escrow ${event.escrowId} released. Settlement is final on chain.`,
-    refunded: `Escrow ${event.escrowId} refunded. Settlement is final on chain.`,
-    deadline: `Escrow ${event.escrowId} has a deadline approaching. Open Verify for exact terms.`,
-  };
-  const text = lines[event.type] ?? `Escrow ${event.escrowId} changed state to ${event.state ?? "unknown"}.`;
-  return { text: `${text}\nVerify: ${verifyLink(event.escrowId)}`,
-    note: "Notifications carry no private evidence, addresses beyond the public reference, or credentials." };
+/* ------------------------------------------------------------------ */
+/* Presentation. Telegram native, phone first: one clear heading,     */
+/* short lines, blank space between groups, buttons for every next    */
+/* step. Visible copy stays plain. No backend words, no filler.       */
+/* ------------------------------------------------------------------ */
+
+export const esc = (value) =>
+  String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+const btn = (text, data) => ({ text, callback_data: data });
+const openBtn = (text = "Open Caparra") => ({ text, web_app: { url: `${WEB_BASE}/#/telegram` } });
+const linkBtn = (text, url) => ({ text, url });
+const keyboard = (rows) => ({ inline_keyboard: rows });
+
+const HOME_KEYS = keyboard([
+  [openBtn()],
+  [btn("Latest deals", "recent"), btn("Live stats", "stats")],
+  [btn("Verify a deal", "verify_help"), btn("Watch a deal", "watch_help")],
+  [btn("Create a draft", "create_help"), btn("All commands", "help")],
+]);
+
+const BACK_KEYS = keyboard([
+  [btn("Home", "home"), btn("Latest deals", "recent")],
+  [openBtn()],
+]);
+
+function dealKeys(id, { watching = false } = {}) {
+  return keyboard([
+    [linkBtn("View proof", verifyLink(id))],
+    [btn("Refresh", `status:${id}`), watching ? btn("Stop alerts", `unwatch:${id}`) : btn("Watch deal", `watch:${id}`)],
+    [btn("Home", "home"), btn("Latest deals", "recent")],
+  ]);
 }
 
-const HELP = [
-  "Caparra — trust should be programmable.",
-  "/create <item> <amount> — prepare a protected deal draft",
-  "/status <id> — read escrow state live from chain",
-  "/recent — newest escrows on the contract, live",
-  "/stats — live outcome counts across the contract",
-  "/watch <id> — get a message when this escrow changes",
-  "/unwatch <id> — stop watching",
-  "/verify <id> — public verification link and proof",
-  "/dispute <id> <reason> — prepare a dispute draft",
-  "/reputation — outcomes from real proof records",
-  "/link <token> — bind this Telegram account",
-  "/app — open the Mini App",
-  "Drafts move no money. A human reviews and signs in Caparra. Never send a wallet key or seed phrase here.",
+export const HOME_TEXT = [
+  "<b>Caparra</b>",
+  "Trust should be programmable.",
+  "",
+  "Buy and sell with strangers safely.",
+  "Money stays locked until delivery is confirmed.",
+  "",
+  "<b>Start here</b>",
+  "Tap a button below.",
+  "Or send <code>/recent</code> to see live deals.",
+  "",
+  "<i>Testnet. Drafts move no money.</i>",
 ].join("\n");
 
-/** Commands to register with Telegram's setMyCommands. */
+export const HELP_TEXT = [
+  "<b>Caparra commands</b>",
+  "",
+  "<b>Deals</b>",
+  "<code>/recent</code>  Latest deals",
+  "<code>/status 6</code>  Deal status",
+  "<code>/verify 6</code>  Proof and timeline",
+  "",
+  "<b>Alerts</b>",
+  "<code>/watch 6</code>  Alert me on changes",
+  "<code>/unwatch 6</code>  Stop alerts",
+  "",
+  "<b>Prepare</b>",
+  "<code>/create Laptop 500</code>",
+  "<code>/dispute 6 Item arrived damaged</code>",
+  "",
+  "<b>More</b>",
+  "<code>/stats</code>  Live outcomes",
+  "<code>/app</code>  Open Caparra",
+  "<code>/help</code>  This menu",
+  "",
+  "Drafts move no money.",
+  "You review and sign in Caparra.",
+  "Never send wallet keys or seed phrases here.",
+].join("\n");
+
+const GUIDE = {
+  verify_help: [
+    "<b>Verify a deal</b>",
+    "",
+    "Send the deal number.",
+    "",
+    "<code>/verify 6</code>",
+    "",
+    "You get the live status, amount and public proof.",
+  ].join("\n"),
+  watch_help: [
+    "<b>Watch a deal</b>",
+    "",
+    "Send the deal number.",
+    "",
+    "<code>/watch 6</code>",
+    "",
+    "I will alert you when it changes.",
+    "Stop anytime with <code>/unwatch 6</code>.",
+  ].join("\n"),
+  create_help: [
+    "<b>Create a draft</b>",
+    "",
+    "Send the item, then the amount in XLM.",
+    "",
+    "<code>/create Laptop 500</code>",
+    "",
+    "This prepares a draft only.",
+    "No money moves in Telegram.",
+    "You review and sign in Caparra.",
+  ].join("\n"),
+  dispute_help: [
+    "<b>Prepare a dispute</b>",
+    "",
+    "Send the deal number and a short reason.",
+    "",
+    "<code>/dispute 6 Item arrived damaged</code>",
+    "",
+    "This prepares a draft only.",
+    "Nothing is raised in Telegram.",
+  ].join("\n"),
+};
+
+const STATE_LINE = {
+  Created: "Waiting for payment.",
+  Funded: "Payment is locked safely.",
+  Shipped: "Seller says it has shipped.",
+  Disputed: "A dispute is open.",
+  Released: "Seller has been paid.",
+  Resolved: "A human arbiter settled it.",
+  Refunded: "Buyer has been refunded.",
+  Cancelled: "This deal was cancelled.",
+};
+
+function fmtDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+  }).format(date) + " UTC";
+}
+
+function dealCard(escrow, heading = null) {
+  const lines = [
+    heading ?? `<b>Deal ${escrow.escrowId}</b>`,
+    "",
+    `<b>Status</b>  ${esc(escrow.state)}`,
+    `<b>Amount</b>  ${esc(escrow.amountDisplay)}`,
+  ];
+  const plain = STATE_LINE[escrow.state];
+  if (plain) lines.push("", plain);
+  const ship = fmtDate(escrow.shipDeadline);
+  if (ship && ["Created", "Funded"].includes(escrow.state)) lines.push("", `<b>Ship by</b>  ${ship}`);
+  const confirm = fmtDate(escrow.confirmDeadline);
+  if (confirm && escrow.state === "Shipped") lines.push("", `<b>Confirm by</b>  ${confirm}`);
+  return lines.join("\n");
+}
+
+export function formatNotification(event) {
+  const title = {
+    funded: "Payment secured",
+    shipped: "Deal shipped",
+    disputed: "Dispute opened",
+    released: "Deal released",
+    refunded: "Deal refunded",
+    deadline: "Deadline close",
+  }[event.type] ?? "Deal updated";
+  const body = {
+    funded: "Money is locked until delivery is confirmed.",
+    shipped: "Check the evidence. Then confirm or dispute in Caparra.",
+    disputed: "Evidence is reviewed. A named human decides.",
+    released: "Seller has been paid. Settlement is final.",
+    refunded: "Buyer has been refunded. Settlement is final.",
+    deadline: "Open the proof to see the exact terms.",
+  }[event.type] ?? `Status is now ${esc(event.state ?? "updated")}.`;
+  return {
+    text: [`<b>${title}</b>`, "", `<b>Deal ${event.escrowId}</b>`, body].join("\n"),
+    parseMode: "HTML",
+    replyMarkup: dealKeys(event.escrowId, { watching: true }),
+    note: "Notifications carry no private evidence or credentials.",
+  };
+}
+
+/** Commands shown in Telegram's command menu. Short and plain. */
 export const BOT_COMMANDS = [
-  { command: "recent", description: "Newest escrows, live from Stellar" },
-  { command: "status", description: "Escrow state: /status <id>" },
-  { command: "verify", description: "Verification link: /verify <id>" },
-  { command: "watch", description: "Alerts for an escrow: /watch <id>" },
-  { command: "unwatch", description: "Stop alerts: /unwatch <id>" },
-  { command: "stats", description: "Live outcome counts" },
-  { command: "create", description: "Draft a deal: /create <item> <amount>" },
-  { command: "dispute", description: "Draft a dispute: /dispute <id> <reason>" },
-  { command: "app", description: "Open the Mini App" },
-  { command: "help", description: "What I can do" },
+  { command: "start", description: "Home" },
+  { command: "recent", description: "Latest deals" },
+  { command: "status", description: "Deal status, example /status 6" },
+  { command: "verify", description: "Proof, example /verify 6" },
+  { command: "watch", description: "Alerts, example /watch 6" },
+  { command: "unwatch", description: "Stop alerts, example /unwatch 6" },
+  { command: "stats", description: "Live outcomes" },
+  { command: "create", description: "Draft a deal, example /create Laptop 500" },
+  { command: "dispute", description: "Draft a dispute" },
+  { command: "app", description: "Open Caparra" },
+  { command: "help", description: "All commands" },
 ];
+
+function friendlyError(err) {
+  const message = String(err?.message ?? "");
+  if (/does not verify|unauthorised/i.test(message))
+    return ["<b>That code did not verify</b>", "", "Get a fresh code in Caparra.", "Then send it again."].join("\n");
+  if (/may not exist|not found|no escrow/i.test(message))
+    return ["<b>Deal not found</b>", "", "Check the number, then try again.", "", "Example  <code>/verify 6</code>"].join("\n");
+  if (/whole number|escrow id|invalid/i.test(message))
+    return ["<b>Check the deal number</b>", "", "Use a whole number.", "", "Example  <code>/status 6</code>"].join("\n");
+  return [
+    "<b>Something went wrong</b>",
+    "",
+    "I could not read that just now.",
+    "Wait a moment, then try again.",
+  ].join("\n");
+}
 
 export class TelegramBot {
   constructor({ core, bindings = null, webhookSecret = null, watchtower = null } = {}) {
@@ -142,6 +307,11 @@ export class TelegramBot {
     this.bindings = bindings;
     this.webhookSecret = webhookSecret;
     this.seenUpdates = new Set();
+    this.stateChanged = false;
+  }
+
+  isWatching(chatId, escrowId) {
+    return this.subscribers.get(Number(escrowId))?.has(chatId) ?? false;
   }
 
   /** Turn Watchtower alerts into messages for subscribed chats. */
@@ -150,8 +320,25 @@ export class TelegramBot {
     for (const a of alerts) {
       if (a.type === "read-failure") continue;
       for (const chatId of this.subscribers.get(a.escrowId) ?? []) {
-        const text = a.type === "deadline" ? `${a.message}\n${a.detail}` : (a.message ?? `Escrow ${a.escrowId} is now ${a.state}.`);
-        out.push({ chatId, text });
+        if (a.type === "deadline") {
+          const when = fmtDate(String(a.detail ?? "").match(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/)?.[0]);
+          out.push({
+            chatId,
+            text: [
+              "<b>Deadline close</b>", "",
+              `<b>Deal ${a.escrowId}</b>`,
+              when ? `Due ${when}.` : "A deadline lands inside 24 hours.",
+              "", "Open the proof to act in time.",
+            ].join("\n"),
+            parseMode: "HTML",
+            replyMarkup: dealKeys(a.escrowId, { watching: true }),
+          });
+        } else if (a.message) {
+          out.push({ chatId, text: a.message, parseMode: "HTML", replyMarkup: dealKeys(a.escrowId, { watching: true }) });
+        } else {
+          const note = formatNotification({ type: a.type, escrowId: a.escrowId, state: a.state });
+          out.push({ chatId, text: note.text, parseMode: "HTML", replyMarkup: note.replyMarkup });
+        }
       }
     }
     return out;
@@ -170,85 +357,221 @@ export class TelegramBot {
     if (this.seenUpdates.has(update.update_id))
       return { duplicate: true, replies: [] };
     this.seenUpdates.add(update.update_id);
+    if (this.seenUpdates.size > 500) this.seenUpdates.delete(this.seenUpdates.values().next().value);
+    this.stateChanged = false;
 
-    const message = update.message ?? update.edited_message;
+    const callback = update.callback_query;
+    const message = callback?.message ?? update.message ?? update.edited_message;
     const chatId = message?.chat?.id;
-    const fromId = message?.from?.id;
-    const text = String(message?.text ?? "").trim();
-    const reply = (body, extra = {}) => ({ duplicate: false, replies: [{ chatId, text: body, ...extra }] });
+    const fromId = callback?.from?.id ?? message?.from?.id;
+    const editMessageId = callback ? message?.message_id : null;
 
-    if (!text.startsWith("/")) return reply(HELP);
-    const [command, ...rest] = text.split(/\s+/);
-    const argText = rest.join(" ");
+    const reply = (text, replyMarkup = BACK_KEYS) => ({
+      duplicate: false,
+      stateChanged: this.stateChanged,
+      ...(callback ? { callbackAnswer: { callbackQueryId: callback.id } } : {}),
+      replies: [{ chatId, text, parseMode: "HTML", replyMarkup, ...(editMessageId ? { editMessageId } : {}) }],
+    });
 
     try {
-      switch (command.split("@")[0]) {
-        case "/start":
-        case "/help":
-          return reply(HELP);
-        case "/app":
-          return reply(`Open the Caparra Mini App: ${WEB_BASE}/#/telegram`,
-            { replyMarkup: { inline_keyboard: [[{ text: "Open Caparra", web_app: { url: `${WEB_BASE}/#/telegram` } }]] } });
-        case "/link": {
-          if (!this.bindings) return reply("Account linking is not configured on this server yet. Hosted auth is planned.");
-          if (!argText) return reply("Send /link followed by the short lived token from Caparra. Never send a wallet key.");
-          const bound = this.bindings.bind(fromId, argText);
-          return reply(`Telegram account bound to Caparra account ${bound.accountId}. Prepare and read access only; no financial authority.`);
-        }
-        case "/create": {
-          const amount = Number(rest[rest.length - 1]);
-          const item = rest.slice(0, -1).join(" ");
-          if (!item || !(amount > 0))
-            return reply("Use /create <item> <amount>, for example /create Laptop 500. This prepares a draft only.");
-          const draft = this.core.prepareTransaction({ item, amount, confirm: true });
-          return reply(
-            `Transaction preview — no funds have moved.\n${draft.draft.item}: ${draft.draft.amount} ${draft.draft.asset}\nProtection: escrow, ship within ${draft.draft.shipDays} days.\nReview the exact terms and sign as a human: ${draft.createUrl}`);
-        }
-        case "/status": {
-          const escrow = await this.core.getTransaction(rest[0]);
-          return reply(`Escrow ${escrow.escrowId}: ${escrow.state}, ${escrow.amountDisplay}.\nVerify: ${escrow.verifyUrl}`);
-        }
-        case "/verify": {
-          const result = await this.core.verifyTransaction(rest[0]);
-          return reply(`Verified on Stellar testnet. Escrow ${result.escrow.escrowId} is ${result.escrow.state}.\n${result.escrow.verifyUrl}`);
-        }
-        case "/dispute": {
-          const reason = rest.slice(1).join(" ");
-          if (!rest[0] || !reason) return reply("Use /dispute <id> <reason>. This prepares a draft; only the named buyer or seller can raise it by signing.");
-          const draft = this.core.prepareDispute({ escrowId: rest[0], reason, confirm: true });
-          return reply(`Dispute draft prepared for escrow ${draft.escrowId}, nothing raised.\n${draft.nextStep}`);
-        }
-        case "/stats":
-        case "/reputation": {
-          const rep = await this.core.reputation();
-          const open = (rep.open ?? 0) + (rep.disputed ?? 0);
-          return reply(`${rep.scope === "live contract" ? "Live from the contract" : "From saved proof records (live read unavailable)"}: ${rep.escrows} escrows, ${rep.released} released, ${rep.resolved} resolved by an arbiter, ${rep.refunded} refunded, ${open} in progress.\n${rep.note}`);
-        }
-        case "/recent": {
-          const r = await this.core.recent(5);
-          if (!r.escrows.length) return reply("No escrows on the contract yet.");
-          const lines = r.escrows.map((e) => `#${e.escrowId} ${e.state}, ${e.amountDisplay}`);
-          return reply(`Newest of ${r.totalEscrows} escrows, read live:\n${lines.join("\n")}\nVerify any: /verify <id>`);
-        }
-        case "/watch": {
-          const escrow = await this.core.getTransaction(rest[0]);
-          const set = this.subscribers.get(escrow.escrowId) ?? new Set();
-          set.add(chatId);
-          this.subscribers.set(escrow.escrowId, set);
-          this.watchtower?.watch(escrow.escrowId);
-          this.watchtower?.lastState.set(escrow.escrowId, escrow.state);
-          return reply(`Watching escrow ${escrow.escrowId}, now ${escrow.state}. I will message you when it changes or a deadline is inside 24 hours.`);
-        }
-        case "/unwatch": {
-          const id = Number(rest[0]);
-          this.subscribers.get(id)?.delete(chatId);
-          return reply(`Stopped watching escrow ${Number.isFinite(id) ? id : rest[0]}.`);
-        }
-        default:
-          return reply(HELP);
-      }
+      if (callback) return reply(...(await this.handleCallback(String(callback.data ?? ""), chatId)));
+      const text = String(message?.text ?? "").trim();
+      if (!text.startsWith("/")) return reply(HOME_TEXT, HOME_KEYS);
+      const [command, ...rest] = text.split(/\s+/);
+      return reply(...(await this.handleCommand(command.split("@")[0], rest, chatId, fromId)));
     } catch (err) {
-      return reply(`Caparra: ${err.message}`);
+      return reply(friendlyError(err), keyboard([
+        [btn("Try latest deals", "recent"), btn("Home", "home")],
+        [openBtn()],
+      ]));
     }
+  }
+
+  async handleCallback(data, chatId) {
+    const [action, arg] = data.split(":");
+    switch (action) {
+      case "home": return [HOME_TEXT, HOME_KEYS];
+      case "help": return [HELP_TEXT, BACK_KEYS];
+      case "recent": return this.recentView();
+      case "stats": return this.statsView();
+      case "status": return this.statusView(arg, chatId);
+      case "watch": return this.watchView(arg, chatId);
+      case "unwatch": return this.unwatchView(arg, chatId);
+      default:
+        if (GUIDE[action]) return [GUIDE[action], BACK_KEYS];
+        return [HOME_TEXT, HOME_KEYS];
+    }
+  }
+
+  async handleCommand(command, rest, chatId, fromId) {
+    switch (command) {
+      case "/start": return [HOME_TEXT, HOME_KEYS];
+      case "/help": return [HELP_TEXT, BACK_KEYS];
+      case "/app":
+        return [[
+          "<b>Caparra</b>", "",
+          "Open the app to create, fund and confirm deals.",
+          "Your wallet signs. Telegram never holds keys.",
+        ].join("\n"), keyboard([[openBtn()], [btn("Home", "home"), btn("Latest deals", "recent")]])];
+      case "/recent": return this.recentView();
+      case "/stats":
+      case "/reputation": return this.statsView();
+      case "/status":
+        if (!rest[0]) return [GUIDE.verify_help.replace("Verify a deal", "Deal status").replace("/verify 6", "/status 6"), BACK_KEYS];
+        return this.statusView(rest[0], chatId);
+      case "/verify": {
+        if (!rest[0]) return [GUIDE.verify_help, BACK_KEYS];
+        const result = await this.core.verifyTransaction(rest[0]);
+        const e = result.escrow;
+        return [dealCard(e, `<b>Deal ${e.escrowId} verified</b>`), dealKeys(e.escrowId, { watching: this.isWatching(chatId, e.escrowId) })];
+      }
+      case "/watch":
+        if (!rest[0]) return [GUIDE.watch_help, BACK_KEYS];
+        return this.watchView(rest[0], chatId);
+      case "/unwatch":
+        if (!rest[0]) return [GUIDE.watch_help, BACK_KEYS];
+        return this.unwatchView(rest[0], chatId);
+      case "/create": {
+        const amount = Number(rest[rest.length - 1]);
+        const item = rest.slice(0, -1).join(" ");
+        if (!item || !(amount > 0)) return [GUIDE.create_help, BACK_KEYS];
+        const draft = this.core.prepareTransaction({ item, amount, confirm: true });
+        return [[
+          "<b>Draft ready</b>", "",
+          `<b>Item</b>  ${esc(draft.draft.item)}`,
+          `<b>Amount</b>  ${esc(draft.draft.amount)} ${esc(draft.draft.asset)}`,
+          `<b>Ship window</b>  ${esc(draft.draft.shipDays)} days`,
+          "",
+          "No money has moved.",
+          "Review the terms and sign in Caparra.",
+        ].join("\n"), keyboard([
+          [linkBtn("Review in Caparra", draft.createUrl)],
+          [btn("Home", "home"), btn("Latest deals", "recent")],
+        ])];
+      }
+      case "/dispute": {
+        const reason = rest.slice(1).join(" ");
+        if (!rest[0] || !reason) return [GUIDE.dispute_help, BACK_KEYS];
+        const draft = this.core.prepareDispute({ escrowId: rest[0], reason, confirm: true });
+        return [[
+          "<b>Dispute draft ready</b>", "",
+          `<b>Deal</b>  ${esc(draft.escrowId)}`,
+          `<b>Reason</b>  ${esc(reason)}`,
+          "",
+          "Nothing has been raised.",
+          "Only the buyer or seller can raise it by signing in Caparra.",
+          "A named human decides. Software never does.",
+        ].join("\n"), dealKeys(draft.escrowId, { watching: this.isWatching(chatId, draft.escrowId) })];
+      }
+      case "/link": {
+        const argText = rest.join(" ");
+        if (!this.bindings) return [[
+          "<b>Linking is not open yet</b>", "",
+          "Account linking opens with hosted accounts.",
+          "Deals, proof and alerts work without it.",
+        ].join("\n"), BACK_KEYS];
+        if (!argText) return [[
+          "<b>Link your account</b>", "",
+          "Send the short code from Caparra.",
+          "",
+          "<code>/link CODE</code>",
+          "",
+          "Never send wallet keys or seed phrases.",
+        ].join("\n"), BACK_KEYS];
+        const bound = this.bindings.bind(fromId, argText);
+        return [[
+          "<b>Account linked</b>", "",
+          `Caparra account  <code>${esc(bound.accountId)}</code>`,
+          "",
+          "Read and prepare access only.",
+          "Telegram can never move your money.",
+        ].join("\n"), BACK_KEYS];
+      }
+      default:
+        return [[
+          "<b>I do not know that command</b>", "",
+          "Tap a button below.",
+          "Or send <code>/help</code> for all commands.",
+        ].join("\n"), HOME_KEYS];
+    }
+  }
+
+  async recentView() {
+    const r = await this.core.recent(5);
+    if (!r.escrows.length)
+      return [["<b>Latest deals</b>", "", "No deals yet.", "Create the first protected deal in Caparra."].join("\n"),
+        keyboard([[openBtn()], [btn("Home", "home")]])];
+    const blocks = r.escrows.map((e) =>
+      `<b>Deal ${e.escrowId}</b>  ${esc(e.state)}\n${esc(e.amountDisplay)}`);
+    const rows = r.escrows.map((e) => [btn(`Deal ${e.escrowId}`, `status:${e.escrowId}`), linkBtn("Proof", verifyLink(e.escrowId))]);
+    rows.push([btn("Refresh", "recent"), btn("Home", "home")]);
+    return [[
+      "<b>Latest deals</b>",
+      `${r.totalEscrows} deals in total. Newest first.`,
+      "",
+      blocks.join("\n\n"),
+      "",
+      "Tap a deal for status and alerts.",
+    ].join("\n"), keyboard(rows)];
+  }
+
+  async statsView() {
+    const rep = await this.core.reputation();
+    const open = (rep.open ?? 0) + (rep.disputed ?? 0);
+    const live = rep.scope === "live contract";
+    return [[
+      "<b>Live outcomes</b>",
+      live ? "Read from real deal records." : "Saved proof records. Live read is unavailable.",
+      "",
+      `<b>Deals</b>  ${rep.escrows}`,
+      `<b>Released</b>  ${rep.released}`,
+      `<b>Settled by arbiter</b>  ${rep.resolved}`,
+      `<b>Refunded</b>  ${rep.refunded}`,
+      `<b>In progress</b>  ${open}`,
+      "",
+      "Real records only. No invented scores.",
+    ].join("\n"), keyboard([
+      [btn("Refresh", "stats"), btn("Latest deals", "recent")],
+      [openBtn()],
+    ])];
+  }
+
+  async statusView(id, chatId) {
+    const escrow = await this.core.getTransaction(id);
+    return [dealCard(escrow), dealKeys(escrow.escrowId, { watching: this.isWatching(chatId, escrow.escrowId) })];
+  }
+
+  async watchView(id, chatId) {
+    const escrow = await this.core.getTransaction(id);
+    const set = this.subscribers.get(escrow.escrowId) ?? new Set();
+    const already = set.has(chatId);
+    set.add(chatId);
+    this.subscribers.set(escrow.escrowId, set);
+    this.watchtower?.watch(escrow.escrowId);
+    this.watchtower?.lastState.set(escrow.escrowId, escrow.state);
+    this.stateChanged = true;
+    return [[
+      already ? "<b>Already watching</b>" : "<b>Watching this deal</b>",
+      "",
+      `<b>Deal ${escrow.escrowId}</b>  ${esc(escrow.state)}`,
+      `<b>Amount</b>  ${esc(escrow.amountDisplay)}`,
+      "",
+      "I will message you when it changes.",
+      "I will also warn you before a deadline.",
+    ].join("\n"), dealKeys(escrow.escrowId, { watching: true })];
+  }
+
+  async unwatchView(id, chatId) {
+    const num = Number(id);
+    if (!Number.isInteger(num) || num < 0) throw new CaparraError("invalid_argument", "escrow id must be a whole number");
+    const was = this.subscribers.get(num)?.delete(chatId) ?? false;
+    this.stateChanged = true;
+    return [[
+      was ? "<b>Alerts stopped</b>" : "<b>Not watching that deal</b>",
+      "",
+      `<b>Deal ${num}</b>`,
+      "",
+      was ? "You will get no more alerts for it." : "Tap Watch deal anytime to start alerts.",
+    ].join("\n"), dealKeys(num, { watching: false })];
   }
 }

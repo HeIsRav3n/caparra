@@ -2,14 +2,15 @@
  * Caparra Telegram bot on Cloudflare Workers: always on, no server.
  *
  * Telegram POSTs each update to this Worker (webhook). The Worker runs the
- * same TelegramBot and Watchtower code as the long-polling runner, so the
- * commands and replies are identical. A cron trigger runs the Watchtower
- * every minute. Watch lists and last-seen states live in KV, because a
- * Worker keeps nothing in memory between requests.
+ * same TelegramBot and Watchtower code as the local runner. A cron trigger
+ * runs the Watchtower every minute. Watch lists live in KV.
  *
- * Secrets (wrangler secret put): TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET.
- * The webhook secret is checked on every request, so nobody but Telegram can
- * drive the bot. Read and prepare only: never signs, releases or refunds.
+ * KV writes stay inside the free plan: state is written only when it
+ * actually changes, never on every cron tick. Duplicate Telegram
+ * deliveries are dropped with a short lived KV marker per update.
+ *
+ * Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET.
+ * Read and prepare only: never signs, releases or refunds.
  */
 import { core } from "../src/core.mjs";
 import { TelegramBot } from "../src/telegram.mjs";
@@ -22,10 +23,21 @@ async function loadState(env) {
   return { subs: raw?.subs ?? {}, last: raw?.last ?? {}, deadlines: raw?.deadlines ?? [] };
 }
 
-async function saveState(env, state) {
-  // Keep the deadline memo bounded; old entries are long past.
-  state.deadlines = state.deadlines.slice(-500);
-  await env.CAPARRA_BOT.put(KEY, JSON.stringify(state));
+function snapshot(bot, watchtower, previous) {
+  const subs = {};
+  for (const [id, chats] of bot.subscribers) if (chats.size) subs[id] = [...chats];
+  const last = {};
+  for (const [id, s] of watchtower.lastState) if (subs[id]) last[id] = s;
+  const deadlines = watchtower.history
+    .filter((h) => h.type === "deadline").map((h) => ({ id: h.escrowId, detail: h.detail }));
+  return { subs, last, deadlines: deadlines.slice(-500) };
+}
+
+/** Write only on real change, so a minute cron cannot burn the KV quota. */
+async function saveIfChanged(env, previous, next) {
+  if (JSON.stringify(previous) === JSON.stringify(next)) return false;
+  await env.CAPARRA_BOT.put(KEY, JSON.stringify(next));
+  return true;
 }
 
 function build(state) {
@@ -37,25 +49,35 @@ function build(state) {
   return { bot, watchtower };
 }
 
-function snapshot(bot, watchtower, previous) {
-  const subs = {};
-  for (const [id, chats] of bot.subscribers) if (chats.size) subs[id] = [...chats];
-  const last = {};
-  for (const [id, s] of watchtower.lastState) if (subs[id]) last[id] = s;
-  const deadlines = watchtower.history
-    .filter((h) => h.type === "deadline").map((h) => ({ id: h.escrowId, detail: h.detail }));
-  return { subs, last, deadlines: deadlines.length ? deadlines : previous.deadlines };
-}
-
-async function send(env, { chatId, text, replyMarkup }) {
-  if (chatId === undefined || chatId === null) return;
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+async function api(env, method, body) {
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true,
-      ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
+    body: JSON.stringify(body),
   });
-  if (!res.ok) console.log(`sendMessage HTTP ${res.status}`);
+  if (!res.ok) console.log(`${method} HTTP ${res.status}`);
+  return res;
+}
+
+async function send(env, reply) {
+  const { chatId, text, parseMode, replyMarkup, editMessageId } = reply;
+  if (chatId === undefined || chatId === null) return;
+  const body = {
+    chat_id: chatId,
+    text,
+    parse_mode: parseMode ?? "HTML",
+    link_preview_options: { is_disabled: true },
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  };
+  if (editMessageId) {
+    const res = await api(env, "editMessageText", { ...body, message_id: editMessageId });
+    if (res.ok) return;
+    // Message too old or unchanged: fall through to a fresh message,
+    // unless Telegram only said the content is identical.
+    const detail = await res.clone().text().catch(() => "");
+    if (/message is not modified/i.test(detail)) return;
+  }
+  await api(env, "sendMessage", body);
 }
 
 function sameSecret(a, b) {
@@ -78,13 +100,19 @@ export default {
     let update;
     try { update = await request.json(); } catch { return new Response("Bad request", { status: 400 }); }
 
+    // Drop duplicate deliveries across Worker requests.
+    const marker = `update:${update.update_id}`;
+    if (await env.CAPARRA_BOT.get(marker)) return new Response("ok");
+    await env.CAPARRA_BOT.put(marker, "1", { expirationTtl: 86400 });
+
     const state = await loadState(env);
     const { bot, watchtower } = build(state);
     try {
-      const { replies } = await bot.handleUpdate(update);
-      for (const r of replies) await send(env, r);
-      const text = String((update.message ?? update.edited_message)?.text ?? "");
-      if (/^\/(un)?watch\b/.test(text)) await saveState(env, snapshot(bot, watchtower, state));
+      const result = await bot.handleUpdate(update);
+      if (result.callbackAnswer)
+        await api(env, "answerCallbackQuery", { callback_query_id: result.callbackAnswer.callbackQueryId });
+      for (const r of result.replies) await send(env, r);
+      if (result.stateChanged) await saveIfChanged(env, state, snapshot(bot, watchtower, state));
     } catch (err) {
       console.log(`update failed: ${err.message}`);
     }
@@ -98,6 +126,6 @@ export default {
     const { bot, watchtower } = build(state);
     const alerts = await watchtower.poll();
     for (const m of bot.alertsToMessages(alerts)) await send(env, m);
-    await saveState(env, snapshot(bot, watchtower, state));
+    await saveIfChanged(env, state, snapshot(bot, watchtower, state));
   },
 };

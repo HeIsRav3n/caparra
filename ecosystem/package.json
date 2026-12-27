@@ -14,7 +14,7 @@
   },
   "scripts": {
     "start": "node src/cli.mjs --help",
-    "test": "node --test test/ecosystem.test.mjs test/telegram.test.mjs test/watchtower.test.mjs",
+    "test": "node --test test/ecosystem.test.mjs test/telegram.test.mjs test/watchtower.test.mjs test/worker.test.mjs",
     "telegram": "node --env-file-if-exists=.env src/telegram-run.mjs",
     "telegram:setup": "node --env-file-if-exists=.env src/telegram-setup.mjs"
   },
