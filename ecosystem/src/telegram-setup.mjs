@@ -8,32 +8,11 @@
  * The token is never printed. Profile copy is exported so tests can
  * hold it to the same plain, spaced standard as bot replies.
  */
-import { BOT_COMMANDS } from "./telegram.mjs";
-import { WEB_BASE } from "./core.mjs";
+import { BOT_COMMANDS, BOT_NAME, BOT_DESCRIPTION, BOT_ABOUT, profileCalls } from "./telegram.mjs";
 
-export const BOT_NAME = "Caparra";
-
-export const DESCRIPTION = [
-  "Caparra holds money safely until delivery is confirmed.",
-  "",
-  "Check live deals, verify proof, watch alerts and prepare drafts.",
-  "",
-  "Tap Start, then choose a button.",
-  "",
-  "Testnet. Never send wallet keys or seed phrases.",
-].join("\n");
-
-export const ABOUT = "Safe deals for strangers. Escrow, proof, alerts and disputes on Stellar.";
-
-export function profileCalls() {
-  return [
-    ["setMyName", { name: BOT_NAME }],
-    ["setMyDescription", { description: DESCRIPTION }],
-    ["setMyShortDescription", { short_description: ABOUT }],
-    ["setMyCommands", { commands: BOT_COMMANDS }],
-    ["setChatMenuButton", { menu_button: { type: "web_app", text: "Open Caparra", web_app: { url: `${WEB_BASE}/#/telegram` } } }],
-  ];
-}
+export const DESCRIPTION = BOT_DESCRIPTION;
+export const ABOUT = BOT_ABOUT;
+export { BOT_NAME, profileCalls };
 
 async function main() {
   const TOKEN = process.env.TELEGRAM_BOT_TOKEN;

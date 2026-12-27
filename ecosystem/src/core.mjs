@@ -37,7 +37,7 @@ export const PROOF_ESCROWS = [
   { id: 3, title: "Buyer silent, auto release", amount: "5 XLM", outcome: "Released" },
   { id: 4, title: "Pay PAY, settle SETL (stand-in)", amount: "25 SETL", outcome: "Released" },
   { id: 5, title: "No-wallet seller, sponsored account", amount: "5 XLM", outcome: "Released" },
-  { id: 6, title: "Fresh no-wallet seller, 2026-12-22", amount: "5 XLM", outcome: "Released" },
+  { id: 6, title: "Fresh no wallet seller, 22 December 2026", amount: "5 XLM", outcome: "Released" },
   { id: 7, title: "Circle testnet USDC settlement, 2026-12-22", amount: "5 USDC", outcome: "Released" },
 ];
 
@@ -62,8 +62,44 @@ export function escrowIdArg(value) {
   return id;
 }
 
+export const HOOK = "Nobody goes first. Everything is proven.";
+export const PROOF_HOOK = "Screenshots can lie. Caparra proves the deal.";
+export const TEMPLATE_DETAILS = [
+  { id: "social-commerce", name: "Social Commerce", audience: "Sellers in chats and marketplaces", summary: "Protect a sale that started in a message thread. One link, funded before shipping, released on delivery.", shipDays: 7, confirmDays: 3, milestones: ["Link shared", "Funds held", "Shipped", "Delivered and released"], evidence: ["Parcel photo", "Courier receipt"], disputeNote: "Delivery evidence and the listing words are compared first." },
+  { id: "freelance", name: "Freelance and Milestone Work", audience: "Designers, developers and consultants", summary: "Protect a project payment against agreed deliverables, with milestone checkpoints before confirmation.", shipDays: 21, confirmDays: 7, milestones: ["Brief agreed", "Funds held", "Work delivered", "Accepted and released"], evidence: ["Deliverable link", "Source file fingerprint"], disputeNote: "The written brief decides scope disputes, not chat memory." },
+  { id: "business-trade", name: "Business Trade", audience: "Suppliers and procurement teams", summary: "Purchase order style protection with inspection milestones before settlement.", shipDays: 30, confirmDays: 14, milestones: ["Order agreed", "Funds held", "Goods dispatched", "Inspected and released"], evidence: ["Invoice", "Bill of lading", "Inspection report"], disputeNote: "Inspection evidence against the stated specification decides." },
+  { id: "professional-services", name: "Professional Services", audience: "Bookings and staged services", summary: "Protect a booking or service engagement with completion and cancellation terms stated up front.", shipDays: 14, confirmDays: 5, milestones: ["Booking agreed", "Funds held", "Service completed", "Confirmed and released"], evidence: ["Completion note", "Deliverables receipt"], disputeNote: "Cancellation terms stated at creation govern late changes." },
+  { id: "equipment-rental", name: "Equipment Rental", audience: "Rental deposits and handovers", summary: "Hold a rental deposit against handover and return condition records.", shipDays: 3, confirmDays: 7, milestones: ["Rental agreed", "Deposit held", "Handover recorded", "Returned and released"], evidence: ["Handover photos", "Condition report", "Return photos"], disputeNote: "Condition evidence from handover and return is compared." },
+  { id: "humanitarian", name: "Humanitarian Procurement", audience: "Aid and restricted purpose buying", summary: "Restricted purpose procurement with milestone evidence and a portable audit trail.", shipDays: 45, confirmDays: 14, milestones: ["Purpose fixed", "Funds held", "Supplies delivered", "Verified and released"], evidence: ["Delivery note", "Recipient confirmation", "Procurement invoice"], disputeNote: "Purpose restriction and delivery evidence govern the outcome." },
+  { id: "digital-commerce", name: "Digital Commerce", audience: "Digital goods and licences", summary: "Protect digital deliverables and licence transfers with fingerprint evidence.", shipDays: 2, confirmDays: 5, milestones: ["Terms agreed", "Funds held", "Delivered", "Confirmed and released"], evidence: ["File fingerprint", "Access confirmation"], disputeNote: "A fingerprint proves which file was delivered, not that it is fit for purpose. The terms decide." },
+];
+
+export function templateDetails(id) { return TEMPLATE_DETAILS.find((t) => t.id === id) ?? TEMPLATE_DETAILS[0]; }
+function query(params) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
+  const text = q.toString();
+  return text ? `?${text}` : "";
+}
 export function verifyLink(id) { return `${WEB_BASE}/#/verify?c=${escrowIdArg(id)}`; }
-export function createLink() { return `${WEB_BASE}/#/create`; }
+export function passportLink(id) { const n=escrowIdArg(id); return `${WEB_BASE}/#/passport/chain-${n}?c=${n}`; }
+export function createLink(draft = {}) {
+  return `${WEB_BASE}/#/create${query({ item: draft.item, amount: draft.amount, asset: draft.asset, template: draft.template, shipDays: draft.shipDays, confirmDays: draft.confirmDays, source: "telegram" })}`;
+}
+export function disputeLink(id, reason, category) {
+  const n = escrowIdArg(id);
+  return `${WEB_BASE}/#/s/chain-${n}/buyer${query({ c: n, action: "dispute", reason, category, source: "telegram" })}`;
+}
+export function actionLink(id, action) {
+  const allowed = ["fund", "ship", "confirm", "claim", "cancel", "refund", "resolve", "dispute", "evidence", "intelligence"];
+  if (!allowed.includes(action)) throw new CaparraError("invalid_argument", "Unknown deal action.");
+  const n = escrowIdArg(id);
+  const role = { fund: "buyer", ship: "seller", confirm: "buyer", claim: "seller", cancel: "seller", refund: "arbiter", resolve: "arbiter", dispute: "buyer", evidence: "buyer", intelligence: "buyer" }[action];
+  return `${WEB_BASE}/#/s/chain-${n}/${role}${query({ c: n, action, source: "telegram" })}`;
+}
+export function appLink(route = "telegram", params = {}) {
+  return `${WEB_BASE}/#/${route}${query(params)}`;
+}
 
 /* ---------------- permissions, confirmation, audit ---------------- */
 
@@ -198,7 +234,47 @@ export class CaparraCore {
         ? { ...proof, timeline: `${WEB_BASE}/#/verify?c=${proof.id}`,
             note: "Saved proof timeline with every transaction hash. A matching hash proves evidence matches its commitment, not that the claim inside it was true." }
         : null,
+      timeline: this.proofTimeline(escrow),
+      signal: this.signalSummary(escrow),
+      intelligence: this.intelligenceSummary(escrow),
+      passportUrl: passportLink(escrow.escrowId),
       explorer: `https://stellar.expert/explorer/testnet/contract/${this.contractId}`,
+    };
+  }
+
+  proofTimeline(escrow) {
+    const proof = PROOF_ESCROWS.find((p) => p.id === escrow.escrowId) ?? null;
+    const steps = [
+      { label: "Terms committed", detail: `Listing fingerprint ${escrow.listingHashHex.slice(0, 12)}` },
+      { label: "Current state", detail: escrow.state },
+      { label: "Amount and fee", detail: `${escrow.amountDisplay}, fee ${escrow.feeBps / 100}%` },
+    ];
+    if (proof) steps.push({ label: "Saved proof set", detail: `${proof.title}. ${proof.outcome}. One of 8 proof escrows and 48 proof transactions.` });
+    return steps;
+  }
+
+  signalSummary(escrow) {
+    const checks = [];
+    checks.push({ label: "Live contract state", detail: escrow.state, source: "Soroban contract read" });
+    checks.push({ label: "Fee terms", detail: escrow.feeBps === 100 ? "Standard 1% fee" : `Nonstandard fee ${escrow.feeBps / 100}%`, source: "Contract terms" });
+    checks.push({ label: "Settlement asset", detail: escrow.asset ? `${escrow.asset} recognised` : "Asset not in the named registry. Check carefully before signing.", source: "Asset registry" });
+    checks.push({ label: "Buyer", detail: escrow.buyer ? "Buyer named on chain" : "Open link. No buyer has funded yet.", source: "Contract parties" });
+    checks.push({ label: "Arbiter", detail: escrow.arbiter ? "Named arbiter recorded. Independence is not proven by the record alone." : "No arbiter recorded.", source: "Contract parties" });
+    return { checks, note: "Signal explains indicators with sources. It never labels a person a scammer and never blocks or decides a deal." };
+  }
+
+  intelligenceSummary(escrow) {
+    const missing = [];
+    if (!escrow.buyer) missing.push("Buyer funding record");
+    if (["Funded", "Disputed"].includes(escrow.state)) missing.push("Shipment evidence");
+    if (escrow.state === "Shipped") missing.push("Buyer delivery confirmation or dispute evidence");
+    if (escrow.state === "Disputed") missing.push("Both sides evidence bundle for the arbiter");
+    return {
+      state: escrow.state,
+      timeline: this.proofTimeline(escrow),
+      missing,
+      conflicts: escrow.feeBps === 100 ? [] : [`Fee is ${escrow.feeBps / 100}%, not the standard 1%.`],
+      summary: "Evidence is organised for a human. Intelligence never releases funds, refunds payment or decides who is right.",
     };
   }
 
@@ -321,8 +397,10 @@ export class CaparraCore {
 
   prepareTransaction(args = {}) {
     requireConfirmation(args, "Creating a transaction draft");
-    const { template = "social-commerce", item, amount, asset = "XLM",
-      shipDays = 7, confirmDays = 3, idempotencyKey } = args;
+    const { template = "social-commerce", item, amount, asset = "XLM", idempotencyKey } = args;
+    const detail = templateDetails(template);
+    const shipDays = args.shipDays ?? detail.shipDays;
+    const confirmDays = args.confirmDays ?? detail.confirmDays;
     if (!TEMPLATES.includes(template)) throw new CaparraError("invalid_argument", `Unknown template. Use one of: ${TEMPLATES.join(", ")}.`);
     if (typeof item !== "string" || !item.trim() || item.length > 200)
       throw new CaparraError("invalid_argument", "Item is required, 200 characters at most.");
@@ -339,7 +417,8 @@ export class CaparraCore {
     if (this.idempotency.has(key)) return this.idempotency.get(key);
     const result = {
       draft, idempotencyKey: key, status: "prepared-not-created",
-      createUrl: createLink(),
+      createUrl: createLink(draft),
+      template: detail,
       nextStep: "A human reviews these exact terms in Caparra and creates the deal, signing with their own account. This prepared nothing on chain and moved no money.",
     };
     this.idempotency.set(key, result);
@@ -364,9 +443,12 @@ export class CaparraCore {
     const escrowId = escrowIdArg(args.escrowId);
     if (typeof args.reason !== "string" || !args.reason.trim() || args.reason.length > 500)
       throw new CaparraError("invalid_argument", "A dispute reason is required, 500 characters at most.");
+    const category = typeof args.category === "string" && args.category.trim() ? args.category.trim().slice(0, 80) : "delivery";
     const result = {
-      escrowId, reason: args.reason.trim(), status: "prepared-not-raised",
+      escrowId, reason: args.reason.trim(), category, status: "prepared-not-raised",
       verifyUrl: verifyLink(escrowId),
+      disputeUrl: disputeLink(escrowId, args.reason.trim(), category),
+      actionUrl: actionLink(escrowId, "dispute"),
       nextStep: "Only the buyer or seller named on chain can raise this dispute, signing in their own wallet. AI organises evidence; a named arbiter decides. Nothing was raised.",
     };
     this.audit.record({ action: "prepare_dispute", escrowId, outcome: "prepared" });
@@ -406,6 +488,7 @@ export class CaparraCore {
         { code: "XLM", status: "tested", network: "stellar-testnet", decimals: 7 },
         { code: "USDC", status: "testnet-proof", note: "Circle testnet USDC settled proof escrow 7. Not in the web picker yet." },
         { code: "DEMO", status: "standin", note: "Testnet stand in proving path payment conversion." },
+        { code: "EURC", status: "planned", note: "Simulation quote only today. Nothing is wired." },
       ],
       policies: { feeBps: 100, disputeWindowDays: 30, disputeFallback: "Half and half split, no fee.", adminPowers: "None." },
     };

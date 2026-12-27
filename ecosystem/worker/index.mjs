@@ -13,7 +13,7 @@
  * Read and prepare only: never signs, releases or refunds.
  */
 import { core } from "../src/core.mjs";
-import { TelegramBot } from "../src/telegram.mjs";
+import { TelegramBot, profileCalls } from "../src/telegram.mjs";
 import { Watchtower } from "../src/watchtower.mjs";
 
 const KEY = "state:v1";
@@ -59,6 +59,19 @@ async function api(env, method, body) {
   return res;
 }
 
+async function syncProfile(env) {
+  const calls = profileCalls();
+  const version = JSON.stringify(calls);
+  if (await env.CAPARRA_BOT.get("profile:v2") === version) return false;
+  for (const [method, body] of calls) {
+    const res = await api(env, method, body);
+    const json = await res.clone().json().catch(() => ({ ok: res.ok }));
+    if (!res.ok || json.ok === false) throw new Error(`${method} profile sync failed`);
+  }
+  await env.CAPARRA_BOT.put("profile:v2", version);
+  return true;
+}
+
 async function send(env, reply) {
   const { chatId, text, parseMode, replyMarkup, editMessageId } = reply;
   if (chatId === undefined || chatId === null) return;
@@ -100,6 +113,24 @@ export default {
     let update;
     try { update = await request.json(); } catch { return new Response("Bad request", { status: 400 }); }
 
+    // Hosted per chat rate limit through the edge cache. No KV write
+    // per update, and a cache miss fails open rather than dropping a
+    // real command.
+    const chatId = update.message?.chat?.id ?? update.callback_query?.message?.chat?.id;
+    if (chatId !== undefined && globalThis.caches?.default) {
+      try {
+        const minute = Math.floor(Date.now() / 60000);
+        const key = new Request(`https://caparra-rate.invalid/${chatId}/${minute}`);
+        const hit = await caches.default.match(key);
+        const count = hit ? Number(await hit.text()) || 0 : 0;
+        if (count >= 30) {
+          await send(env, { chatId, text: "<b>Slow down a moment</b>\n\nToo many commands in one minute.\nWait, then try again." });
+          return new Response("ok");
+        }
+        await caches.default.put(key, new Response(String(count + 1), { headers: { "cache-control": "max-age=70" } }));
+      } catch { /* fail open */ }
+    }
+
     // Drop duplicate deliveries across Worker requests.
     const marker = `update:${update.update_id}`;
     if (await env.CAPARRA_BOT.get(marker)) return new Response("ok");
@@ -121,6 +152,7 @@ export default {
   },
 
   async scheduled(_event, env) {
+    try { await syncProfile(env); } catch (err) { console.log(`profile sync failed: ${err.message}`); }
     const state = await loadState(env);
     if (!Object.keys(state.subs).length) return;
     const { bot, watchtower } = build(state);
