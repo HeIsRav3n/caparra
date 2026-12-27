@@ -115,14 +115,20 @@ export function extractTracking(text: string): string[] {
 
 export function extractAmounts(text: string): Array<{ value: number; asset?: string }> {
   const out: Array<{ value: number; asset?: string }> = [];
-  for (const m of text.matchAll(/(?:\$|usd\s*|usdc\s*|xlm\s*|eurc\s*|₦|ngn\s*)?\b(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,7}))?\s*(usdc|usd|xlm|eurc|ngn|naira|dollars?)?\b/gi)) {
-    const prefix = m[0].trim().match(/^(\$|usdc|usd|xlm|eurc|₦|ngn)/i)?.[1];
+  // Worldwide: symbols and codes for the common settlement and local currencies.
+  const prefixes = String.raw`\$|€|£|¥|₹|₦|usdc|usd|xlm|eurc|eur|gbp|jpy|inr|ngn`;
+  const suffixes = String.raw`usdc|usd|xlm|eurc|eur|euros?|gbp|pounds?|jpy|yen|inr|rupees?|ngn|naira|dollars?`;
+  const pattern = new RegExp(`(?:(?:${prefixes})\\s*)?\\b(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{1,7}))?\\s*(${suffixes})?\\b`, "gi");
+  const SYMBOL: Record<string, string> = { $: "USD", DOLLAR: "USD", DOLLARS: "USD", "€": "EUR", EURO: "EUR", EUROS: "EUR",
+    "£": "GBP", POUND: "GBP", POUNDS: "GBP", "¥": "JPY", YEN: "JPY", "₹": "INR", RUPEE: "INR", RUPEES: "INR", "₦": "NGN", NAIRA: "NGN" };
+  for (const m of text.matchAll(pattern)) {
+    const prefix = m[0].trim().match(new RegExp(`^(${prefixes})`, "i"))?.[1];
     const suffix = m[3];
     if (!prefix && !suffix) continue; // a bare number is not an amount
     const value = Number(m[1].replace(/,/g, "") + (m[2] ? `.${m[2]}` : ""));
     if (!Number.isFinite(value) || value === 0) continue;
     const raw = (suffix ?? prefix ?? "").toUpperCase();
-    const asset = raw === "$" || raw === "DOLLAR" || raw === "DOLLARS" ? "USD" : raw === "₦" || raw === "NAIRA" ? "NGN" : raw;
+    const asset = SYMBOL[raw] ?? raw;
     out.push({ value, asset });
   }
   return out;

@@ -2,9 +2,11 @@
 
 ### Trust should be programmable.
 
-**When you buy from a stranger online, someone has to go first. With Caparra, nobody does.**
+## Online, someone always has to go first. Caparra makes sure nobody does.
 
-The money waits in a Stellar smart contract until the goods arrive. No bank, no platform, no middleman holding your cash: just code anyone can check.
+**One link. Any buyer, anywhere in the world. The money waits in code until the goods arrive.**
+
+No bank, no platform and no middleman holds the cash. A Stellar smart contract does, and anyone can check it.
 
 [**Live app**](https://caparra.onrender.com) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ)
 
@@ -12,29 +14,33 @@ The money waits in a Stellar smart contract until the goods arrive. No bank, no 
 
 ---
 
-## The problem in one sentence
+## The biggest problem we solve: the first-move problem
 
-Every day, millions of people buy from sellers they found on Instagram, WhatsApp, TikTok or Facebook, and **one of them has to trust the other first.**
+Every deal between strangers online starts with the same standoff:
 
-- **Buyer pays first:** the seller can vanish. In 2025, Americans reported losing **$2.1 billion** to scams that started on social media, and shopping scams were the most reported kind [FTC 2026].
-- **Seller ships first:** the buyer can refuse to pay. One of Africa's largest online stores, Jumia, reported that **25%** of its cash-on-delivery orders failed delivery in 2025 [Jumia 2026].
-- **Use an escrow service:** today's services each work inside **one country, one currency, one app**, and charge about **1.5% to 4%**.
+> **"I won't pay until you ship."  "I won't ship until you pay."**
 
-Global e-commerce fraud on physical goods was forecast to reach **$10 billion** in 2025 [Juniper 2025]. Trust is the most expensive thing in online commerce, and it still runs on hope.
+Someone has to blink first, and whoever does takes **all the risk**.
 
-## The fix: a deposit that only code can move
+- **If the buyer goes first**, the seller can disappear. Scammers took an estimated **$1.03 trillion** from people worldwide in 12 months, and only **4%** of victims got their money back [GASA 2024]. In the US alone, people reported losing **$2.1 billion** to scams that started on social media in 2025, and shopping scams were the most reported kind [FTC 2026].
+- **If the seller goes first**, the buyer can refuse, return an empty box, or reverse the payment.
+- **If they use a middleman**, both need the same marketplace, app, bank or country, usually an account and ID checks, and they pay a fee on top.
 
-*Caparra* is the Italian word for an earnest deposit: money set aside to bind a deal until it completes.
+E-commerce fraud on physical goods alone was forecast to reach **$10 billion** worldwide in 2025 [Juniper 2025]. It happens on Instagram, WhatsApp, TikTok, Facebook Marketplace, Telegram, Discord, Reddit and in every country. **Billions of people sell online with nothing protecting the first move.**
 
-1. **The seller shares one link.** Item, price, deadlines. No buyer is named.
-2. **Anyone with the link can fund it**, in the asset they hold. The money goes into a smart contract, not to the seller.
+## The fix: the first move becomes risk-free
+
+*Caparra* is the Italian word for an earnest deposit: money set aside to bind a deal until it completes. We turned it into a link.
+
+1. **The seller shares one Caparra link** anywhere: a chat, a comment, a bio. It carries the item, price and deadlines, and names no buyer.
+2. **Anyone, anywhere, can fund it** with the asset they hold. The money goes into a smart contract, not to the seller.
 3. **The seller ships**, knowing the money is real and locked.
-4. **The buyer confirms delivery**, and the contract pays the seller instantly.
-5. **If something goes wrong**, either side opens a dispute. A named arbiter can split the money, but **can never take it**.
+4. **The buyer confirms delivery**, and the contract pays the seller within seconds.
+5. **If something goes wrong**, either side opens a dispute. A named arbiter can split the money but **can never take it**.
 
-Nobody has to join the same app, bank or country first. The fee is 1%, charged only when a deal completes.
+Neither side goes first; the contract does. Nobody has to join the same app, bank or country. The fee is 1%, charged only when a deal completes.
 
-> **Example:** Emma in Chicago buys a $500 laptop from Mason Electronics, a seller she found on Instagram. She funds the Caparra link. Mason sees the money is locked and ships with FedEx. The laptop arrives, Emma taps confirm, and Mason is paid in seconds. If the parcel had gone to Denver instead, Emma would open a dispute. Caparra's AI would line up the tracking number, the dates and the chat, and a human arbiter would decide. Neither of them could run off with the money.
+> **Example:** Emma in Chicago buys a $500 laptop from Mason Electronics, a seller she found on Instagram. She funds the Caparra link. Mason sees the money is locked and ships with FedEx. The laptop arrives, Emma taps confirm, and Mason is paid in seconds. If the parcel had gone to Denver instead, Emma would open a dispute. Caparra's AI would line up the tracking number, the dates and the chat, and a human arbiter would decide. Neither of them could run off with the money. The same link works if Mason sells from Berlin and Emma pays from Chicago in a different currency.
 
 ---
 
@@ -95,19 +101,18 @@ Full list by escrow: [docs/proof.md](docs/proof.md). Raw run output: [scripts/ev
 
 ## How it compares
 
-Checked against public pages in December 2026. Where we couldn't confirm something, we say so instead of guessing.
+How strangers pay each other today, anywhere in the world:
 
-| Service | Open link anyone can fund | Pay in any asset | Seller needs no account | Locked to | Fee |
-|---|---|---|---|---|---|
-| EscrowPay (Nigeria) | No. Both sides verify ID first | No, naira only | No. ID check before the first deal | Nigeria, WhatsApp | 2.3% buyer + 1.75% seller (capped) |
-| OPay Shield Pay (Nigeria) | No. Inside the OPay app, invite only | No | No. OPay account | Nigeria, OPay | Not published |
-| TrustLink (Ghana) | Link yes; open funding unverified | No, Mobile Money | Unverified | Ghana | Unverified |
-| Handover (South Africa) | Link yes; email sign-in for both | No | No. Email sign-in | South Africa | 3% (min/max) |
-| Confam Safe Pay (Nigeria) | Unverified | No, naira | No. Account levels | Nigeria | 2.5% (capped) |
-| Commitment app (Nigeria) | No. In-app invite | No, naira | No. App account | Nigeria | ₦110–250 + 1.4% card |
-| **Caparra** | **Yes. The buyer is set when they fund** | **Yes, via Stellar path payments** (proven into testnet USDC) | **Yes. Sponsored account, proven on chain** | **Nothing in the design** | **1%, on release only** |
+| Way to pay a stranger | Buyer protected | Seller protected | Works across borders | Both need the same platform or account |
+|---|---|---|---|---|
+| Bank transfer, wire, instant payment apps | No. Sent is gone | Yes | Often slow or costly | Yes, bank accounts |
+| Card or wallet buyer protection | Yes | Weak. Chargebacks can reverse a finished sale | Depends on country support | Yes, an account each |
+| Marketplace checkout (eBay, Amazon, Etsy and others) | Yes | Mostly | Only inside that marketplace | Yes, the same marketplace |
+| Escrow services | Yes | Yes | Limited countries and currencies | Yes, accounts and usually ID checks |
+| Cash on delivery | Yes | No. Failed deliveries cost the seller | Local only | No |
+| **Caparra** | **Yes. Money locked until delivery** | **Yes. Money proven before shipping** | **Yes. Any Stellar asset, any country** | **No. One link, no sign-up; a seller without a wallet gets a sponsored account** |
 
-Demand for escrow is proven in market after market. What's missing is an **open** one. Sources and notes: [docs/validation.md](docs/validation.md).
+Every option protects one side, one platform or one country. Caparra is the **open** link that protects both sides of any deal. Named services with published fees, and our sources: [docs/validation.md](docs/validation.md) · [docs/competitors.md](docs/competitors.md).
 
 ---
 
@@ -220,4 +225,4 @@ Full status of every feature: [docs/limitations.md](docs/limitations.md) · Secu
 
 ---
 
-<sub>Built for Stellar Hacks: Full Orbit. Sources for every figure: [docs/validation.md](docs/validation.md). [FTC 2026] US Federal Trade Commission, Consumer Sentinel data. [Juniper 2025] Juniper Research e-commerce fraud forecast. [Jumia 2026] Jumia 2025 annual results.</sub>
+<sub>Built for Stellar Hacks: Full Orbit. Built for the world, not one market. Sources for every figure: [docs/validation.md](docs/validation.md). [GASA 2024] Global Anti-Scam Alliance and Feedzai, Global State of Scams 2024 (survey of 58,329 people; an estimate). [FTC 2026] US Federal Trade Commission, Consumer Sentinel data. [Juniper 2025] Juniper Research e-commerce fraud forecast.</sub>

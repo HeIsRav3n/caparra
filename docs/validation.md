@@ -22,7 +22,7 @@ category.
 state with numbers. But the strongest honest claim is narrower than
 "escrow does not exist."**
 
-The pattern repeats across markets. In the United States, reported
+The pattern repeats across markets. Worldwide, scam losses were estimated at $1.03 trillion over 12 months, with only 4 percent of victims recovering their money [GASA 2024]. In the United States, reported
 losses to scams that started on social media reached $2.1 billion in
 2025, and shopping scams were the most reported kind [FTC 2026].
 Juniper Research forecast $10 billion of fraudulent ecommerce
@@ -85,6 +85,7 @@ prepay a stranger with no recourse, or do not buy.
 
 | Figure | What it actually measures | Source | Year | URL |
 |---|---|---|---|---|
+| $1.03 trillion; 4% | Estimated consumer losses to scams worldwide over 12 months; share of victims who recovered what was stolen. Survey based estimate (58,329 respondents), co-produced with Feedzai, a fraud prevention vendor: an estimate, not audited losses | Global Anti-Scam Alliance and Feedzai, Global State of Scams Report 2024 | 2024 | https://www.gasa.org/post/global-state-of-scams-report-2024-1-trillion-stolen-in-12-months-gasa-feedzai |
 | $2.1 billion; nearly 30%; over 40% | US reported losses in 2025 to scams that started on social media (all scam types; investment scams were $1.1 billion of it, over half); share of people who reported losing money to a scam who said it started on social media; share of those who lost money to a social media scam who said it began with ordering something seen in an ad, shopping being the most reported type. Reported losses only, reports not collected during the 2025 federal shutdown, real losses likely higher per the FTC | FTC Consumer Sentinel Network, Data Spotlight April 2026 | 2026 (2025 data) | https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2026/04/reported-losses-scams-social-media-eight-times-higher-2020 |
 | $10 billion; $8.8 billion | Forecast value of fraudulent ecommerce transactions for physical goods globally in 2025, up from 2024. A forecast, for all ecommerce, not social commerce alone and not a measured actual | Juniper Research, Global Merchant Fraud Prevention Market 2024 to 2029, press release 29 Jan 2025 (over 25,000 datapoints across 60 countries) | 2025 | https://www.juniperresearch.com/press/remote-physical-goods-fraud-to-grow/ |
 | 56% | Share of surveyed Nigerian MSMEs already selling online that relied exclusively on social media as their e-commerce channel; a further 19% combined social with a marketplace or website | GSMA, E-commerce in Africa: Unleashing the opportunity for MSMEs (1,591 MSMEs surveyed across Egypt, Ethiopia, Ghana, Kenya, Nigeria, South Africa) | 2023 | https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/wp-content/uploads/2023/10/E-CommerceInAfrica_R_WebSingles-1.pdf?utm_source=consumer150.com&utm_medium=referral&utm_campaign=the-rise-of-ecommerce-in-africa-market-dynamics-growth-drivers-and-investment-outlook |
@@ -170,7 +171,7 @@ link in the asset they hold, lets a seller with no wallet claim after
 delivery, and gives an arbiter a bounded role when a deal goes
 wrong. Nobody has to join the same app, bank or country first.
 
-Citation keys map to the table: FTC 2026, Juniper 2025, GSMA 2023,
+Citation keys map to the table: GASA 2024, FTC 2026, Juniper 2025, GSMA 2023,
 Visa 2026, DHL 2026, Jumia 2026, EscrowPay 2026, and the OPay Shield
 Pay coverage in the trust solutions section below. The incumbent
 comparison table printed in the README is reproduced in the next

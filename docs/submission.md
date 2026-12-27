@@ -35,15 +35,15 @@ The risk is measured. In the United States, people reported losing 2.1 billion d
 
 Juniper Research forecast that fraudulent ecommerce transactions for physical goods would reach 10 billion dollars globally in 2025. That is a forecast for all ecommerce, not social commerce alone, and we label it that way wherever we cite it. Source: Juniper Research, January 2025.
 
-Nigeria is one measured market that shows the pattern in detail. GSMA surveyed small firms already selling online across six African markets and found that 56 percent of the Nigerian firms relied only on social media to sell. Visa found that 83 percent of surveyed Nigerian consumers had bought directly through social media, that 51 percent had faced a financial scam in the prior year, and that 57 percent of those scammed said it happened on social media. DHL surveyed online shoppers in 29 countries and found 86 percent of its Nigerian respondents had bought through Facebook and 64 percent through Instagram, against a global Facebook figure of 63 percent. Nigeria is evidence for a worldwide pattern. It is not the boundary of the product.
+Worldwide, scam losses were estimated at 1.03 trillion dollars over 12 months, and only 4 percent of victims got their money back. That is a survey based estimate of 58,329 people. Source: Global Anti-Scam Alliance and Feedzai, Global State of Scams Report 2024.
 
-So buyers prepay a stranger with no recourse, or demand pay on delivery and push the risk onto the seller. That fix leaks too. Jumia disclosed that failed deliveries were 25 percent of its gross cash on delivery orders in 2025.
+The standoff has the same shape in every country. Buyers prepay a stranger with no recourse, or demand cash on delivery and push the risk onto the seller, who pays for every failed delivery. Card and wallet buyer protection helps the buyer, but chargebacks can reverse a finished sale. Marketplace checkout protects both sides, but only inside that one marketplace.
 
 Full sources, survey populations and a list of figures we refused to print sit in docs/validation.md.
 
 ## The category already exists. The open link is the wedge.
 
-Escrow for social selling already exists, and we name the services that prove it. EscrowPay serves Nigeria inside WhatsApp in naira only, with identity checks. OPay Shield Pay serves Nigeria inside the OPay app. TrustLink offers an escrow link with Mobile Money payouts in Ghana. Handover holds funds through TradeSafe in South Africa. Confam Safe Pay and the Commitment app serve Nigeria.
+Escrow already exists, and we say so. Marketplaces run checkout escrow inside their own walls. Escrow services hold funds for accounts that pass identity checks, in the countries and currencies they support. Regional services serve social sellers inside single apps and single currencies. Named services, fees and sources sit in docs/validation.md and docs/competitors.md.
 
 Each one works inside one country, one currency, one app or one identity system. Caparra is built for the sale that crosses those lines, or where neither side wants to join anything first. We do not claim to be first. We do not claim the category is empty. Demand is proven in market after market. What is missing is an open link.
 
@@ -129,7 +129,7 @@ The innovation is openness composed from Stellar primitives, not a new escrow co
 
 ### Market fit, 25 points
 
-The pain is stated with numbers and named sufferers, and every figure carries its source, population and label in docs/validation.md. Reported losses are labelled reported. Forecasts are labelled forecasts. Survey figures name who was surveyed. The incumbent list proves buyers and sellers already pay for trust, at published fees from 1.5 percent to 4.05 percent of the deal in the Nigerian market we measured in most detail. The demo contract fee is 1 percent, disclosed before funding, charged on release only. We claim no adoption, no willingness to pay and no waiting users. Distribution is unproven, and we say so.
+The pain is stated with numbers and named sufferers, and every figure carries its source, population and label in docs/validation.md. Reported losses are labelled reported. Forecasts are labelled forecasts. Survey figures name who was surveyed. The incumbent list proves buyers and sellers already pay for trust, in marketplace fees, escrow service fees and card buyer protection, in every market. The demo contract fee is 1 percent, disclosed before funding, charged on release only. We claim no adoption, no willingness to pay and no waiting users. Distribution is unproven, and we say so.
 
 ### Code quality, 20 points
 
