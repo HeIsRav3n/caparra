@@ -7,3 +7,5 @@ target/
 .mainnet-keys.json
 .rehearse-keys.json
 rehearse-last.json
+.dev.vars
+.wrangler/

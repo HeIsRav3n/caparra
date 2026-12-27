@@ -1,0 +1,16 @@
+# Caparra Telegram bot, always on, as a Cloudflare Worker (webhook + cron).
+# Deploy: npx wrangler deploy   (secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET)
+name = "caparra-telegram-bot"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[kv_namespaces]]
+binding = "CAPARRA_BOT"
+id = "f61b18d487f64bb68f6cffeb85784106"
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true

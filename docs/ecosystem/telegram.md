@@ -60,12 +60,25 @@ freshness check, implemented and tested in
 `ecosystem/src/telegram.mjs` (`validateInitData`). Financial state
 is never taken from the client; Verify reads the contract live.
 
-## Always on (Render)
+## Always on (Cloudflare Workers)
 
-`render.yaml` defines `caparra-telegram-bot`, a Render background worker
-(paid Starter plan). In Render: Blueprints → Sync, approve the new worker,
-and paste the token into `TELEGRAM_BOT_TOKEN` when asked. On each start it
-applies the bot profile (`telegram-setup.mjs`) and then runs the bot.
+The live bot runs as a Cloudflare Worker, `caparra-telegram-bot`
+([ecosystem/worker/index.mjs](../../ecosystem/worker/index.mjs),
+[ecosystem/wrangler.toml](../../ecosystem/wrangler.toml)), on the free plan:
 
-Only one copy of the bot can poll Telegram at a time. Stop any local
-`npm run telegram` once the worker is running.
+- Telegram delivers each update to `/telegram` by webhook. The Worker runs
+  the same `TelegramBot` code as the local runner, so replies are identical.
+- Every request must carry Telegram's `X-Telegram-Bot-Api-Secret-Token`;
+  anything else gets 403.
+- A cron trigger runs the Watchtower every minute. Watch lists and
+  last-seen states live in KV, because Workers keep no memory between requests.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are Worker secrets,
+  never in the repo.
+
+Deploy: `cd ecosystem && npx wrangler deploy`, set both secrets with
+`npx wrangler secret put`, then call Telegram `setWebhook` with the Worker
+URL and the same secret.
+
+Webhook and polling cannot both be active. `npm run telegram` (local long
+polling) deletes the webhook when it starts, so use it only for development,
+then call `setWebhook` again.

@@ -34,19 +34,5 @@ services:
         name: Cache-Control
         value: no-cache
 
-  # Telegram bot, always on. Long polling, so no public URL is needed.
-  # Background workers are a paid Render plan; Render shows the price
-  # before creating it. Set TELEGRAM_BOT_TOKEN in the dashboard when
-  # prompted: it is never stored in this repo.
-  - type: worker
-    name: caparra-telegram-bot
-    runtime: node
-    plan: starter
-    rootDir: ecosystem
-    buildCommand: npm ci
-    startCommand: node src/telegram-setup.mjs && node src/telegram-run.mjs
-    envVars:
-      - key: TELEGRAM_BOT_TOKEN
-        sync: false
-      - key: NODE_VERSION
-        value: "22"
+  # The Telegram bot runs on Cloudflare Workers (ecosystem/wrangler.toml),
+  # not here: a Render poller would delete its webhook.
