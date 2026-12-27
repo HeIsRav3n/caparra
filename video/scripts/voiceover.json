@@ -1,0 +1,7 @@
+{
+  "voice": "am_michael",
+  "lines": [
+    { "id": "intro", "text": "Caparra. Trust should be programmable." },
+    { "id": "hook", "text": "When you buy from a stranger online, someone has to go first. With Caparra, nobody does. The money waits in a Stellar smart contract until the goods arrive." }
+  ]
+}
