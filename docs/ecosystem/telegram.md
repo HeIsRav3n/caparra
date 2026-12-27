@@ -14,12 +14,17 @@ Worker secrets, never in the repo.
 
 ## Experience
 
+Nobody goes first. Everything is proven. Screenshots can lie.
+Caparra proves the deal.
+
 Phone first and button led. `/start` opens a short home screen with
-buttons for latest deals, live stats, verify, watch, create and all
-commands. Replies use bold headings, grouped sections and blank
-space between groups. Deal cards carry proof, refresh and watch
-buttons. Tapping a button edits the same message, so the chat stays
-clean. Copy stays plain, with no backend words.
+buttons for latest deals, verify proof, create a draft, full proof,
+watch alerts and all commands. Replies use bold headings, grouped
+sections and blank space between groups. Deal cards carry parties,
+fee, asset, deadlines, proof timeline, Intelligence, Signal, exact
+next action, refresh and watch buttons. Tapping a button edits the
+same message, so the chat stays clean. Copy stays plain, with no
+backend words and no hyphens or em dashes in visible bot copy.
 
 ## Commands
 
@@ -27,15 +32,26 @@ All reads are live from the deployed contract.
 
 | Command | What it does |
 |---|---|
-| `/start` | Home screen with buttons |
-| `/recent` | Latest 5 deals with status and amount |
-| `/status <id>` | One deal's live status |
-| `/verify <id>` | Proof card with a link to the full timeline |
-| `/watch <id>` | Alerts when that deal changes or a deadline is inside 24 hours |
-| `/unwatch <id>` | Stop those alerts |
-| `/stats` | Live outcome counts, with a labelled saved proof fallback |
-| `/create <item> <amount>` | Prepares a draft deal. No money moves |
-| `/dispute <id> <reason>` | Prepares a dispute draft. Nothing is raised |
+| `/start` | Home screen with hooks and buttons |
+| `/recent` | Latest deals with live total and saved proof label |
+| `/status <id>` | One deal with parties, fee, asset and deadlines |
+| `/verify <id>` | Live proof card, timeline, Passport and explorer links |
+| `/proof` | Full saved proof set, 8 escrows and 48 transactions |
+| `/disputes` | Live disputed and resolved deals in the scanned set |
+| `/create [template] <item> <amount>` | Draft carrying item, amount, template and windows into the web form |
+| `/templates` | Seven templates with milestones, evidence and windows |
+| `/assets` | XLM, DEMO, USDC, EURC status and 1 percent fee |
+| `/fund <id>` `/ship <id>` `/confirm <id>` `/claim <id>` | Exact Mini App action link. Human signs with Freighter or SEP 7 where wallet signing applies |
+| `/resolve <id>` | Arbiter decision link. Human arbiter decides and signs |
+| `/dispute <id> [category] <reason>` | Draft carrying exact category and reason into the dispute form |
+| `/evidence <text>` | SHA 256 fingerprint and optional match check. Private files stay out of chat |
+| `/intelligence <id>` | Deterministic chain fact summary. It never decides or moves money |
+| `/signal <id>` | Sourced checks. It never labels a person or blocks a deal |
+| `/watch <id>` `/watching` `/unwatch <id>` | Watchtower alerts, list and stop controls |
+| `/stats` `/reputation [address]` `/analytics [address]` | Live counts with scan cap labelled, real record reputation and analytics |
+| `/demo` | Guided scenarios and Demo Store links |
+| `/developers` | Connect, CLI, MCP, SEP 1 and developer hub |
+| `/how` `/security` | Flow, honest bounds and safety rules |
 | `/app` | Opens the Mini App |
 | `/help` | All commands, grouped |
 | `/link <code>` | Binds an account when hosted accounts open |
@@ -47,10 +63,13 @@ proof button, never private evidence or credentials.
 
 ## Profile
 
-`npm run telegram:setup` in `ecosystem` applies the bot name,
-description, about text, command menu and Mini App menu button
-through the Bot API. The token comes from `ecosystem/.env` (git
-ignored) or the environment and is never printed.
+The Worker self syncs the bot name, description, about text,
+command menu and Mini App menu button from code on its minute cron,
+using the existing `TELEGRAM_BOT_TOKEN` Worker secret. It writes a
+KV profile version marker only after every Bot API call succeeds,
+so the live profile cannot silently drift from the repo. The token
+is never printed or committed. `npm run telegram:setup` remains a
+manual equivalent for local setup.
 
 ## Deploy
 
@@ -62,7 +81,7 @@ npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 ```
 
 Then call Telegram `setWebhook` with the Worker `/telegram` URL and
-the same secret, and run `npm run telegram:setup` for the profile.
+the same secret. The next cron run syncs the profile from code.
 A fork must create its own KV namespace and put that id in
 `wrangler.toml`.
 
@@ -75,7 +94,11 @@ the webhook when it starts, so call `setWebhook` again afterwards.
 ## Mini App
 
 Route `#/telegram` on the web app, reusing Create, Overview,
-Disputes and Verify. The browser labels Telegram identity
+Disputes and Verify. Telegram draft and action links carry exact
+terms into `#/create`, the sale role view, the dispute form,
+Intelligence and evidence panels. They never auto submit, auto sign
+or move money. Cancel has no live web step yet and is labelled as
+state only. The browser labels Telegram identity
 unverified. A hosted server must validate initData before trusting
 it: HMAC with the `WebAppData` derived key plus an `auth_date`
 freshness check, implemented and tested in

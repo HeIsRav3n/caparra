@@ -11,9 +11,9 @@ Soroban contract decides.
 | Website | Live testnet demo | https://caparra.onrender.com |
 | CLI | Built, local | `ecosystem/src/cli.mjs` |
 | MCP server | Built, local stdio | `mcp/server.mjs` |
-| Telegram bot logic | Built, fixture tested, not registered | `ecosystem/src/telegram.mjs` |
+| Telegram bot | Live 24/7 on Cloudflare Workers, profile self synced from code | [@iCaparra_bot](https://t.me/iCaparra_bot) |
 | Telegram Mini App | Built route `#/telegram`, server validation tested | `web/src/telegram.tsx` |
-| Watchtower | Built, local polling | `ecosystem/src/watchtower.mjs` |
+| Watchtower | Live minute cron inside the Worker | `ecosystem/worker/index.mjs` |
 | Hosted API, auth, webhooks, API keys | Planned, not built | see security architecture |
 
 Reads are real Stellar testnet reads against contract

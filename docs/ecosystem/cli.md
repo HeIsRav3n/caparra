@@ -13,7 +13,7 @@ Commands:
 ```sh
 caparra init --name "My Shop"
 caparra auth status
-caparra transaction create --item "Laptop" --amount 500 --confirm
+caparra transaction create --item "Laptop" --amount 500 --template social-commerce --ship-days 7 --confirm-days 3 --confirm
 caparra transaction inspect 6
 caparra transaction verify 6
 caparra transaction count
@@ -35,3 +35,5 @@ Auth honesty: hosted Caparra accounts and API keys are planned, not
 built. `init` and `auth login` record a local profile in
 `~/.caparra/config.json` (mode 0600, override with `CAPARRA_HOME`).
 No password, token or wallet key is asked for, stored or logged.
+
+Nobody goes first. Everything is proven. Screenshots can lie. Caparra proves the deal. CLI reads and prepares only. A human signs in Caparra.

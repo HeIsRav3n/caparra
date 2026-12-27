@@ -17,7 +17,9 @@ console.log(tower.status());
 
 Alerts format for Telegram through the same notification formatter
 the bot uses, and surface in CLI or MCP reads through core state.
-Watchtower observes only: it cannot release, refund, resolve or
-sign, and a monitoring failure never blocks the escrow lifecycle.
-Hosted scheduling, email delivery and webhook health checks are
-planned, not built.
+Live scheduling runs every minute inside the Cloudflare Worker.
+Watch state lives in KV and is written only on change. Users can
+list watches and stop one or all from the bot. Watchtower observes
+only: it cannot release, refund, resolve or sign, and a monitoring
+failure never blocks the escrow lifecycle. Email delivery and
+webhook health checks are planned, not built.
