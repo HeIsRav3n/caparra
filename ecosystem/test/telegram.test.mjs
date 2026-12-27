@@ -45,7 +45,9 @@ test("commands prepare drafts and read chain, never move money", async () => {
   assert.match(status.replies[0].text, /Deal 6/);
   assert.match(status.replies[0].text, /Released/);
   const verify = await bot.handleUpdate(update(6, "/verify 6"));
-  assert.match(verify.replies[0].text, /Deal 6 verified/);
+  assert.match(verify.replies[0].text, /Deal 6 live state verified/);
+  assert.match(verify.replies[0].text, /Proof timeline/);
+  assert.match(verify.replies[0].text, /Screenshots can lie/);
   const rep = await bot.handleUpdate(update(7, "/reputation"));
   assert.match(rep.replies[0].text, /Live outcomes/);
   const recent = await bot.handleUpdate(update(11, "/recent"));
@@ -138,9 +140,10 @@ test("home and help are spaced, grouped and button led", async () => {
   assert.match(home.replies[0].text, /\n\n/);
   assert.ok(home.replies[0].text.split("\n").length <= 12);
   const labels = home.replies[0].replyMarkup.inline_keyboard.flat().map((b) => b.text);
-  assert.deepEqual(labels, ["Open Caparra", "Latest deals", "Live stats", "Verify a deal", "Watch a deal", "Create a draft", "All commands"]);
+  assert.deepEqual(labels, ["Open Caparra", "Latest deals", "Verify proof", "Create a draft", "Full proof", "Watch alerts", "All commands"]);
+  assert.match(home.replies[0].text, /Nobody goes first\. Everything is proven\./);
   const help = await bot.handleUpdate(update(71, "/help"));
-  for (const group of ["Deals", "Alerts", "Prepare", "More"]) assert.match(help.replies[0].text, new RegExp(group));
+  for (const group of ["Deals and proof", "Alerts", "Prepare", "Explore"]) assert.match(help.replies[0].text, new RegExp(group));
   assert.doesNotMatch(home.replies[0].text + help.replies[0].text, /[\u2014\u2013]/);
 });
 
@@ -176,4 +179,42 @@ test("bot profile copy is short and spaced", async () => {
   assert.doesNotMatch(DESCRIPTION + ABOUT, /[\u2014\u2013]/);
   assert.deepEqual(profileCalls().map(([m]) => m),
     ["setMyName", "setMyDescription", "setMyShortDescription", "setMyCommands", "setChatMenuButton"]);
+});
+
+
+test("full parity surfaces, draft handoff and action links", async () => {
+  const bot = new TelegramBot({ core });
+  const created = await bot.handleUpdate(update(100, "/create freelance Logo 250"));
+  assert.match(created.replies[0].text, /Freelance and Milestone Work/);
+  assert.match(created.replies[0].text, /Milestones/);
+  const createUrl = created.replies[0].replyMarkup.inline_keyboard.flat()[0].web_app.url;
+  assert.match(createUrl, /#\/create\?/);
+  assert.match(createUrl, /item=Logo/);
+  assert.match(createUrl, /amount=250/);
+  assert.match(createUrl, /template=freelance/);
+
+  const dispute = await bot.handleUpdate(update(101, "/dispute 6 damaged Box was crushed"));
+  assert.match(dispute.replies[0].text, /Item arrived damaged/);
+  const disputeUrl = dispute.replies[0].replyMarkup.inline_keyboard.flat()[0].web_app.url;
+  assert.match(disputeUrl, /#\/s\/chain-6\/buyer\?c=6&action=dispute/);
+  assert.match(disputeUrl, /reason=Box\+was\+crushed/);
+
+  for (const [id, command, pattern] of [
+    [102, "/proof", /48.*proof transactions/],
+    [103, "/templates", /Seven ways/],
+    [104, "/assets", /EURC/],
+    [105, "/demo", /Emma and Mason/],
+    [106, "/developers", /Connect/],
+    [107, "/how", /Nobody goes first/],
+    [108, "/security", /Not independently audited/],
+    [109, "/evidence Tracking received", /Evidence fingerprint/],
+    [110, "/fund 6", /Freighter or SEP 7/],
+    [111, "/intelligence 6", /never releases funds/],
+    [112, "/signal 6", /Source/],
+    [113, "/watching", /not watching/],
+  ]) {
+    const res = await bot.handleUpdate(update(id, command));
+    assert.match(res.replies[0].text, pattern, command);
+    assert.doesNotMatch(res.replies[0].text, /[\u2014\u2013]/, command);
+  }
 });

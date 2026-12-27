@@ -67,10 +67,14 @@ test("worker sends spaced HTML home with buttons, duplicates dropped", async () 
   }
 });
 
-test("cron with no watchers writes nothing", async () => {
-  const env = fakeEnv();
-  await worker.scheduled({}, env);
-  assert.equal(env.puts.length, 0);
+test("cron with no watchers writes no watch state", async () => {
+  const env = fakeEnv({ "profile:v2": "current" });
+  // Seed the exact profile version through a first mocked sync is covered
+  // below. Here a stale marker may write profile only, never watch state.
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, result: true }), { status: 200 });
+  try { await worker.scheduled({}, env); } finally { globalThis.fetch = realFetch; }
+  assert.equal(env.puts.filter((p) => p.key === "state:v1").length, 0);
 });
 
 test("cron with unchanged state writes nothing", async () => {
@@ -84,4 +88,27 @@ test("cron with unchanged state writes nothing", async () => {
     globalThis.fetch = realFetch;
   }
   assert.equal(env.puts.filter((p) => p.key === "state:v1").length, 0);
+});
+
+
+test("cron self syncs profile once from existing secret", async () => {
+  const env = fakeEnv();
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), body: JSON.parse(options.body) });
+    return new Response(JSON.stringify({ ok: true, result: true }), { status: 200 });
+  };
+  try {
+    await worker.scheduled({}, env);
+    assert.deepEqual(calls.map((c) => c.url.split("/").pop()),
+      ["setMyName", "setMyDescription", "setMyShortDescription", "setMyCommands", "setChatMenuButton"]);
+    assert.match(calls[1].body.description, /Nobody goes first/);
+    assert.ok(calls[3].body.commands.length >= 25);
+    assert.equal(env.puts.filter((p) => p.key === "profile:v2").length, 1);
+    await worker.scheduled({}, env);
+    assert.equal(calls.length, 5);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
