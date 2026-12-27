@@ -83,7 +83,7 @@ export function TemplatesSection() {
             <article className="step-card" key={t.id}>
               <h3>{t.name}</h3>
               <p><strong>{t.audience}.</strong> {t.summary}</p>
-              <a href="#/create">Start with this template</a>
+              <a href={`#/create?template=${t.id}&shipDays=${t.shipDays}&confirmDays=${t.confirmDays}&source=templates`}>Start with this template</a>
             </article>
           ))}
         </div>

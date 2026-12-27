@@ -279,20 +279,26 @@ export function Landing({
 
 const CREATE_STEPS = ["Details", "Parties", "Asset and amount", "Deadlines and dispute policy", "Review"] as const;
 
-export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void }) {
+export interface CreateDraft {
+  templateId?: string; item?: string; amount?: string; asset?: string;
+  shipDays?: number; confirmDays?: number; source?: string;
+}
+
+export function CreateSale({ onCreate, initial }: { onCreate: (escrow: Escrow) => void; initial?: CreateDraft }) {
+  const initialTemplate = templateById(initial?.templateId);
   const [step, setStep] = useState(0);
-  const [templateId, setTemplateId] = useState("social-commerce");
+  const [templateId, setTemplateId] = useState(initialTemplate.id);
   const [mode, setMode] = useState<ChainMode>("testnet");
-  const [item, setItem] = useState("");
+  const [item, setItem] = useState(initial?.item ?? "");
   const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [asset, setAsset] = useState("XLM");
+  const [amount, setAmount] = useState(initial?.amount ?? "");
+  const [asset, setAsset] = useState(initial?.asset === "DEMO" ? "XLM" : (initial?.asset ?? "XLM"));
   const [sellerName, setSellerName] = useState("");
   const [sellerCity, setSellerCity] = useState("");
   const [sellerContact, setSellerContact] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [shipDays, setShipDays] = useState(7);
-  const [confirmDays, setConfirmDays] = useState(3);
+  const [shipDays, setShipDays] = useState(initial?.shipDays ?? initialTemplate.shipDays);
+  const [confirmDays, setConfirmDays] = useState(initial?.confirmDays ?? initialTemplate.confirmDays);
   const [disputePolicy, setDisputePolicy] = useState(
     "A named arbiter reviews both sides and decides inside 30 days. If the arbiter stays silent, the contract splits the held money half and half.",
   );
@@ -440,6 +446,11 @@ export function CreateSale({ onCreate }: { onCreate: (escrow: Escrow) => void })
           Five short steps, then one link for the chat where you already sell. Your buyer funds it,
           you ship, and delivery releases your money.
         </p>
+        {initial?.source === "telegram" ? (
+          <div className="notice-box" role="status">
+            <strong>Draft from Telegram.</strong> Nobody goes first. Everything is proven. Review every term before creating. Nothing was created or signed in the bot.
+          </div>
+        ) : null}
         <ol className="create-steps" aria-label="Create progress">
           {CREATE_STEPS.map((label, index) => (
             <li
