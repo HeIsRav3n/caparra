@@ -1,10 +1,34 @@
 {
-  "voice": "am_michael",
-  "lines": [
-    { "id": "hook", "text": "Online, someone always has to go first. Caparra makes sure nobody does." },
-    { "id": "problem", "text": "I won't pay until you ship. I won't ship until you pay. Every deal between strangers starts with this standoff, and whoever blinks first takes all the risk. Scammers took an estimated one trillion dollars from people worldwide in a single year. Only four percent got it back." },
-    { "id": "product", "text": "Caparra turns a deal between strangers into verifiable proof. The seller creates one protected link, and shares it anywhere. A chat, a comment, a bio. Anyone, anywhere, can fund it. The money waits in a Stellar smart contract, not with the seller." },
-    { "id": "solution", "text": "The seller ships, knowing the money is real. The buyer confirms delivery, and the contract pays out in seconds. If something goes wrong, AI lines up the evidence, and a human arbiter decides. The arbiter can split the money, but can never take it. And every step is on Stellar, for anyone to verify." },
-    { "id": "outro", "text": "Caparra. Nobody goes first. Everything is proven." }
+  "voice": "af_heart",
+  "scenes": [
+    { "id": "hook", "cues": [
+      "Online, someone always has to go first.",
+      "Caparra makes sure nobody does."
+    ] },
+    { "id": "problem", "cues": [
+      "Meet Emma. She found a laptop from Mason, a seller she has never met.",
+      "She won't pay until he ships.",
+      "He won't ship until she pays.",
+      "Every deal between strangers starts with this standoff, and whoever blinks first takes all the risk.",
+      "Scammers took an estimated one trillion dollars from people worldwide in a single year.",
+      "Only four percent got it back."
+    ] },
+    { "id": "product", "cues": [
+      "Caparra turns a deal between strangers into verifiable proof.",
+      "Mason creates one protected link, and shares it anywhere.",
+      "A chat, a comment, a bio.",
+      "Anyone, anywhere, can fund it.",
+      "Emma pays, and the money waits in a Stellar smart contract. Not with Mason."
+    ] },
+    { "id": "solution", "cues": [
+      "Mason ships, knowing the money is real.",
+      "Emma confirms delivery, and the contract pays him in seconds.",
+      "If something goes wrong, AI lines up the evidence, and a human arbiter decides.",
+      "The arbiter can split the money, but can never take it.",
+      "And every step is on Stellar, for anyone to verify."
+    ] },
+    { "id": "outro", "cues": [
+      "Caparra. Nobody goes first. Everything is proven."
+    ] }
   ]
 }

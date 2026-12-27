@@ -4,17 +4,19 @@
 
 Two videos. The explainer is built and rendered in code; the walkthrough is a screen recording of the live app.
 
-## Video 1. The explainer, 74 seconds (built)
+## Video 1. The explainer, 82 seconds (built)
 
-Source: [video/](../video/) (Remotion). Render: `cd video && npm run render` writes `video/out/caparra-demo.mp4`. Narration is generated locally from [video/scripts/voiceover.json](../video/scripts/voiceover.json) with `npm run vo`; scene lengths follow the narration automatically.
+Source: [video/](../video/) (Remotion). Render: `cd video && npm run render` writes `video/out/caparra-demo.mp4`. Narration (Kokoro voice `af_heart`, generated locally) comes from [video/scripts/voiceover.json](../video/scripts/voiceover.json) with `npm run vo`. Each line is a timed cue and the animations key off those cues. Style and editing rules: [.claude/skills/caparra-video/SKILL.md](../.claude/skills/caparra-video/SKILL.md).
+
+Cast, in flat vector illustration: **Emma** (buyer, cobalt), **Mason** (seller, mint), and a **human arbiter** (amber, with scales).
 
 | Time | Beat | On screen | Spoken |
 |---|---|---|---|
-| 0:00 to 0:07 | **Hook** | The line builds word by word, then "Caparra makes sure nobody does." lands | "Online, someone always has to go first. Caparra makes sure nobody does." |
-| 0:07 to 0:27 | **Problem** | Buyer and seller chat bubbles: the standoff. Then a $1.03 trillion counter and "Only 4% got it back", with the GASA 2024 source on screen | "I won't pay until you ship. I won't ship until you pay. Every deal between strangers starts with this standoff, and whoever blinks first takes all the risk. Scammers took an estimated one trillion dollars from people worldwide in a single year. Only four percent got it back." |
-| 0:27 to 0:46 | **Product** | "Caparra turns a deal between strangers into verifiable proof." The real create screen, the share link, chat, comment, bio, then cities worldwide, then "500 USDC held by a Stellar smart contract" | "Caparra turns a deal between strangers into verifiable proof. The seller creates one protected link, and shares it anywhere. A chat, a comment, a bio. Anyone, anywhere, can fund it. The money waits in a Stellar smart contract, not with the seller." |
-| 0:46 to 1:07 | **Solution** | Link, Funded, Shipped, Confirmed, Paid. Then the AI evidence review with three flags and "Arbiter can split it / can never take it". Then the live verify page for escrow 6 | "The seller ships, knowing the money is real. The buyer confirms delivery, and the contract pays out in seconds. If something goes wrong, AI lines up the evidence, and a human arbiter decides. The arbiter can split the money, but can never take it. And every step is on Stellar, for anyone to verify." |
-| 1:07 to 1:14 | **Close** | CAPARRA. "Nobody goes first. Everything is proven." Site, bot, Built on Stellar | "Caparra. Nobody goes first. Everything is proven." |
+| 0:00 to 0:07 | **Hook** | Emma and Mason apart, a "?" between them. The line builds, then "Caparra makes sure nobody does." lands and a bridge joins them | "Online, someone always has to go first. Caparra makes sure nobody does." |
+| 0:07 to 0:33 | **Problem** | Emma and Mason walk in, speech bubbles show the standoff, both turn worried. Then a $1.03 trillion counter and "Only 4% got it back", source on screen | "Meet Emma. She found a laptop from Mason, a seller she has never met. She won't pay until he ships. He won't ship until she pays. Every deal between strangers starts with this standoff, and whoever blinks first takes all the risk. Scammers took an estimated one trillion dollars from people worldwide in a single year. Only four percent got it back." |
+| 0:33 to 0:54 | **Product** | "...into verifiable proof." Mason on his phone beside the real create screen and the share link; chat, comment, bio; "Anyone. Anywhere." with cities; Emma's coin flies into the vault, "Not with Mason." | "Caparra turns a deal between strangers into verifiable proof. Mason creates one protected link, and shares it anywhere. A chat, a comment, a bio. Anyone, anywhere, can fund it. Emma pays, and the money waits in a Stellar smart contract. Not with Mason." |
+| 0:54 to 1:16 | **Solution** | Progress steps tick; a truck drives the parcel to Emma; she opens it, delighted; coins fly from the vault to Mason, who cheers. Then the arbiter with scales beside the AI evidence review, "Can split / Can never take". Then the live verify page | "Mason ships, knowing the money is real. Emma confirms delivery, and the contract pays him in seconds. If something goes wrong, AI lines up the evidence, and a human arbiter decides. The arbiter can split the money, but can never take it. And every step is on Stellar, for anyone to verify." |
+| 1:16 to 1:22 | **Close** | CAPARRA, "Nobody goes first. Everything is proven.", Emma and Mason waving | "Caparra. Nobody goes first. Everything is proven." |
 
 The 500 USDC deal on screen is an illustration. The web app settles in XLM today, and USDC settlement is proven by script (escrow 7).
 

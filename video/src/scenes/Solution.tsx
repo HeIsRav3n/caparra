@@ -1,109 +1,122 @@
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { ARBITER, Character, Coin, EMMA, MASON, Truck, Vault } from "../characters";
 import { C, display } from "../theme";
-import { Window, Backdrop, BrowserShot, Chip, Eyebrow, Reveal, Title, useProgress } from "../ui";
+import { cue } from "../timeline";
+import { Backdrop, BrowserShot, Chip, Eyebrow, Reveal, Title, useProgress, Window } from "../ui";
 
-const fadeOut = (frame: number, fps: number, at: number) =>
-  interpolate(frame, [at * fps, (at + 0.4) * fps], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-const STEPS: Array<[string, number]> = [["Link", -1], ["Funded", -1], ["Shipped", 0.4], ["Confirmed", 3.3], ["Paid", 5.0]];
-
-const Step: React.FC<{ label: string; at: number; last: boolean }> = ({ label, at, last }) => {
-  const prog = useProgress(Math.max(at, 0), 0.5);
-  const p = at < 0 ? 1 : prog;
-  const color = label === "Paid" ? C.mint : C.cobalt;
+const Step: React.FC<{ label: string; at: number; color?: string }> = ({ label, at, color = C.cobalt }) => {
+  const p = useProgress(Math.max(at, 0), 0.4);
+  const on = at < 0 || p > 0.5;
   return (
-    <div style={{ display: "flex", alignItems: "center" }}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, width: 220 }}>
-        <div
-          style={{
-            width: 96, height: 96, borderRadius: 48, display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 48, fontWeight: 800, color: C.bg,
-            background: p > 0.5 ? color : C.elevated, border: `3px solid ${p > 0.5 ? color : C.border}`,
-            scale: String(1 + (p > 0 && p < 1 ? 0.12 : 0)), boxShadow: p > 0.5 ? `0 0 50px ${color}66` : "none",
-          }}
-        >
-          {p > 0.5 ? "✓" : ""}
-        </div>
-        <div style={{ fontSize: 34, fontWeight: 600, color: p > 0.5 ? C.text : C.muted }}>{label}</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 30, fontWeight: 600, color: on ? C.text : C.muted }}>
+      <div style={{ width: 44, height: 44, borderRadius: 22, background: on ? color : C.elevated, color: C.bg, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, boxShadow: on ? `0 0 30px ${color}88` : "none" }}>
+        {on ? "✓" : ""}
       </div>
-      {!last && <div style={{ width: 70, height: 4, borderRadius: 2, background: p > 0.5 ? color : C.border, marginBottom: 50 }} />}
+      {label}
     </div>
   );
 };
 
 const Flag: React.FC<{ at: number; text: string }> = ({ at, text }) => (
-  <Reveal at={at} y={16}>
-    <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 36, padding: "18px 0", borderTop: `1px solid ${C.border}` }}>
-      <span style={{ color: C.warning, fontSize: 34 }}>⚠</span> {text}
+  <Reveal at={at} y={14}>
+    <div style={{ display: "flex", gap: 18, fontSize: 32, padding: "16px 0", borderTop: `1px solid ${C.border}` }}>
+      <span style={{ color: C.warning }}>⚠</span> {text}
     </div>
   </Reveal>
 );
 
-// The solution in motion: happy path, dispute with bounded arbiter, proof.
 export const Solution: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const s = frame / fps;
+  const [ships, confirms, wrong, split, proof] = [0, 1, 2, 3, 4].map((i) => cue("solution", i));
+  const out = (at: number) => interpolate(frame, [at * fps, (at + 0.35) * fps], [1, 0], clamp);
+
+  const truckX = interpolate(s, [ships + 0.3, confirms + 0.4], [-400, 1230], clamp);
+  const payT = interpolate(s, [confirms + 1.6, confirms + 3.0], [0, 1], clamp);
+
   return (
     <Backdrop glow={C.mint}>
-      {/* 0 to 6.6s: ship, confirm, paid */}
-      <Window from={0} to={6.8}>
-        <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: fadeOut(frame, fps, 6.4) }}>
-          <Reveal at={0}>
-            <Title size={72} style={{ textAlign: "center", marginBottom: 90 }}>Nobody goes first. The contract does.</Title>
-          </Reveal>
-          <div style={{ display: "flex" }}>
-            {STEPS.map(([l, at], i) => (
-              <Step key={l} label={l} at={at} last={i === STEPS.length - 1} />
-            ))}
+      {/* Ship, confirm, paid */}
+      <Window from={0} to={wrong}>
+        <AbsoluteFill style={{ opacity: out(wrong - 0.35) }}>
+          <div style={{ position: "absolute", top: 70, width: "100%", display: "flex", justifyContent: "center", gap: 46 }}>
+            <Step label="Link" at={-1} />
+            <Step label="Funded" at={-1} />
+            <Step label="Shipped" at={ships + 0.4} />
+            <Step label="Delivered" at={confirms} />
+            <Step label="Paid" at={confirms + 2.9} color={C.mint} />
           </div>
-          <Reveal at={5.3} style={{ marginTop: 80 }}>
-            <Chip color={C.mint} style={{ fontSize: 44 }}>Seller paid in seconds · 1% fee, only on release</Chip>
-          </Reveal>
-        </AbsoluteFill>
-      </Window>
-
-      {/* 6.8 to 15.2s: dispute, AI evidence, human arbiter */}
-      <Window from={6.6} to={15.4}>
-        <AbsoluteFill style={{ flexDirection: "row", alignItems: "center", gap: 80, padding: "0 140px", opacity: fadeOut(frame, fps, 15.0) }}>
-          <div style={{ flex: 1 }}>
-            <Reveal at={6.8}>
-              <Eyebrow color={C.warning}>If something goes wrong</Eyebrow>
-            </Reveal>
-            <Reveal at={7.3}>
-              <div style={{ marginTop: 40, padding: "40px 50px", borderRadius: 30, background: C.surface, border: `1.5px solid ${C.border}` }}>
-                <div style={{ fontFamily: display, fontWeight: 700, fontSize: 44, marginBottom: 16 }}>AI evidence review</div>
-                <Flag at={8.0} text="Tracking says delivered in Denver, not Chicago" />
-                <Flag at={8.6} text="Delivery date conflicts with the chat" />
-                <Flag at={9.2} text="No proof of delivery uploaded" />
-                <Reveal at={10.2}>
-                  <div style={{ marginTop: 20, fontSize: 32, color: C.muted }}>AI flags. A human arbiter decides.</div>
-                </Reveal>
+          <div style={{ position: "absolute", left: 120, bottom: 50 }}>
+            <Character look={MASON} expression="happy" pose={s < confirms ? "box" : "cheer"} height={480} />
+          </div>
+          <div style={{ position: "absolute", left: 760, top: 330 }}>
+            <Vault size={330} open={payT} />
+          </div>
+          <div style={{ position: "absolute", right: 120, bottom: 50 }}>
+            <Character look={EMMA} expression={s >= confirms ? "delighted" : "neutral"} pose={s >= confirms ? "box" : "phone"} height={480} phase={0.6} />
+          </div>
+          <div style={{ position: "absolute", left: truckX, bottom: 20 }}>
+            <Truck size={300} />
+          </div>
+          {[0, 1, 2].map((k) => {
+            const t = Math.min(1, Math.max(0, payT * 1.4 - k * 0.2));
+            return (
+              <div key={k} style={{ position: "absolute", left: interpolate(t, [0, 1], [900, 300]) - 35, top: interpolate(t, [0, 0.5, 1], [470, 300, 560]) - 35, opacity: t > 0 && t < 1 ? 1 : 0 }}>
+                <Coin size={70} />
               </div>
+            );
+          })}
+          <Reveal at={confirms + 3.0} style={{ position: "absolute", top: 200, width: "100%", textAlign: "center" }}>
+            <Chip color={C.mint} style={{ fontSize: 44 }}>Mason paid in seconds · 1% fee, only on release</Chip>
+          </Reveal>
+        </AbsoluteFill>
+      </Window>
+
+      {/* Dispute: AI lines up evidence, a human arbiter decides */}
+      <Window from={wrong - 0.1} to={proof}>
+        <AbsoluteFill style={{ opacity: out(proof - 0.35) }}>
+          <Reveal at={wrong} style={{ position: "absolute", top: 70, left: 140 }}>
+            <Eyebrow color={C.warning}>If something goes wrong</Eyebrow>
+          </Reveal>
+          <Reveal at={wrong + 0.3} y={40} style={{ position: "absolute", left: 160, bottom: 50 }}>
+            <Character look={ARBITER} expression="neutral" pose="scales" height={560} />
+            <div style={{ textAlign: "center", fontFamily: display, fontWeight: 700, fontSize: 36 }}>Human arbiter</div>
+          </Reveal>
+          <Reveal at={wrong + 0.6} style={{ position: "absolute", left: 720, top: 180, width: 1040 }}>
+            <div style={{ padding: "36px 46px", borderRadius: 30, background: C.surface, border: `1.5px solid ${C.border}` }}>
+              <div style={{ fontFamily: display, fontWeight: 700, fontSize: 42, marginBottom: 12 }}>✨ AI evidence review</div>
+              <Flag at={wrong + 1.2} text="Tracking says delivered in Denver, not Chicago" />
+              <Flag at={wrong + 1.8} text="Delivery date conflicts with the chat" />
+              <Flag at={wrong + 2.4} text="No proof of delivery uploaded" />
+              <div style={{ marginTop: 14, fontSize: 28, color: C.muted }}>AI flags conflicts. It never decides.</div>
+            </div>
+          </Reveal>
+          <div style={{ position: "absolute", left: 720, top: 760, display: "flex", gap: 24 }}>
+            <Reveal at={split}>
+              <Chip color={C.mint} style={{ fontSize: 40 }}>✓ Can split the money</Chip>
             </Reveal>
-          </div>
-          <div style={{ width: 640, display: "flex", flexDirection: "column", gap: 34 }}>
-            <Reveal at={11.8}>
-              <Chip color={C.mint} style={{ fontSize: 46, width: "100%", boxSizing: "border-box" }}>✓ Arbiter can split it</Chip>
-            </Reveal>
-            <Reveal at={13.0}>
-              <Chip color={C.danger} style={{ fontSize: 46, width: "100%", boxSizing: "border-box" }}>✕ Arbiter can never take it</Chip>
+            <Reveal at={split + 1.4}>
+              <Chip color={C.danger} style={{ fontSize: 40 }}>✕ Can never take it</Chip>
             </Reveal>
           </div>
         </AbsoluteFill>
       </Window>
 
-      {/* 15.4s on: every step is proof */}
-      <Window from={15.3}>
-        <AbsoluteFill style={{ flexDirection: "row", alignItems: "center", gap: 70, padding: "0 110px" }}>
-          <Reveal at={15.4} y={50}>
-            <BrowserShot src="shots/verify.png" url="caparra.onrender.com/#/verify?c=6" width={1120} durSec={6} startSec={15.4} zoomTo={1.08} />
+      {/* Every step is public proof */}
+      <Window from={proof - 0.1}>
+        <AbsoluteFill style={{ flexDirection: "row", alignItems: "center", gap: 60, padding: "0 100px" }}>
+          <Reveal at={proof} y={40}>
+            <BrowserShot src="shots/verify.png" url="caparra.onrender.com/#/verify?c=6" width={1150} durSec={5} startSec={proof} zoomTo={1.08} />
           </Reveal>
-          <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
-            <Reveal at={16.0}>
+          <div>
+            <Reveal at={proof + 0.4}>
               <Title size={70}>Every step on Stellar.</Title>
             </Reveal>
-            <Reveal at={17.4}>
-              <div style={{ fontSize: 40, color: C.muted, lineHeight: 1.35 }}>A public receipt anyone can verify. No fake reviews, no deleted history.</div>
+            <Reveal at={proof + 1.4}>
+              <div style={{ fontSize: 38, color: C.muted, lineHeight: 1.35, marginTop: 24 }}>A public receipt anyone can verify.</div>
             </Reveal>
           </div>
         </AbsoluteFill>
