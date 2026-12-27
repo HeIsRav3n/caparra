@@ -5,6 +5,7 @@ import { config, sellerNet } from "./config";
 import { track } from "./analytics";
 import { DealPassport, Logo, ResolveCentre, SharePanel, SignalPanel, escrowPath, passportLink, saleLink } from "./systems";
 import { CreateSale, Landing } from "./landing";
+import type { CreateDraft } from "./landing";
 import { AgentCentre, MilestonesPage, NoticesPage, Observatory } from "./expansion";
 import { checkClaim, claimCodeStatus, setClaimCode } from "./claimGuard";
 import { IntelligencePanel } from "./intelligencePanel";
@@ -104,13 +105,14 @@ type PageName =
   | "notices"
   | "reputation";
 
+type DealAction = "fund" | "ship" | "confirm" | "claim" | "cancel" | "refund" | "resolve" | "dispute" | "evidence" | "intelligence";
 type Route =
-  | { name: "landing" }
-  | { name: "create" }
+  | { name: "landing"; demo?: "scenarios" }
+  | { name: "create"; draft?: CreateDraft }
   | { name: "sales" }
   | { name: "page"; page: PageName }
   | { name: "passport"; id?: string; contractEscrowId?: number; metadata?: string }
-  | { name: "escrow"; id: string; role: Role; contractEscrowId?: number; metadata?: string };
+  | { name: "escrow"; id: string; role: Role; contractEscrowId?: number; metadata?: string; action?: DealAction; disputeReason?: string; disputeCategory?: string };
 
 const PAGE_ROUTES: Record<string, PageName> = {
   how: "how",
@@ -144,7 +146,26 @@ function parseRoute(): Route {
   const raw = window.location.hash.replace(/^#\/?/, "");
   const [pathPart, queryPart] = raw.split("?");
   const parts = pathPart.split("/").filter(Boolean);
-  if (parts[0] === "create") return { name: "create" };
+  if (parts[0] === "create") {
+    const params = new URLSearchParams(queryPart ?? "");
+    const days = (key: string) => {
+      const value = Number(params.get(key));
+      return Number.isInteger(value) && value >= 1 && value <= 90 ? value : undefined;
+    };
+    const amount = params.get("amount") ?? undefined;
+    return {
+      name: "create",
+      draft: {
+        templateId: params.get("template") ?? undefined,
+        item: (params.get("item") ?? "").slice(0, 160) || undefined,
+        amount: amount && /^\d+(\.\d{1,7})?$/.test(amount) ? amount : undefined,
+        asset: ["XLM", "USDC", "EURC", "DEMO"].includes(params.get("asset") ?? "") ? params.get("asset") as string : undefined,
+        shipDays: days("shipDays"),
+        confirmDays: days("confirmDays"),
+        source: params.get("source") ?? undefined,
+      },
+    };
+  }
   if (parts[0] === "sales") return { name: "sales" };
   if (parts[0] === "passport") {
     const params = new URLSearchParams(queryPart ?? "");
@@ -163,9 +184,19 @@ function parseRoute(): Route {
     // Listing words ride in the link (m=...) so a fresh device shows the
     // real sale. They are checked against the on chain hash on read.
     const metadata = params.get("m") ?? undefined;
-    return { name: "escrow", id: parts[1], role, contractEscrowId, metadata };
+    const actions: DealAction[] = ["fund", "ship", "confirm", "claim", "cancel", "refund", "resolve", "dispute", "evidence", "intelligence"];
+    const actionValue = params.get("action") as DealAction | null;
+    const categories = ["Item never arrived", "Item does not match the description", "Item arrived damaged", "Buyer will not confirm delivery", "Wrong amount or asset", "Something else"];
+    const category = params.get("category") ?? undefined;
+    return {
+      name: "escrow", id: parts[1], role, contractEscrowId, metadata,
+      action: actionValue && actions.includes(actionValue) ? actionValue : undefined,
+      disputeReason: (params.get("reason") ?? "").slice(0, 1000) || undefined,
+      disputeCategory: category && categories.includes(category) ? category : undefined,
+    };
   }
-  return { name: "landing" };
+  const params = new URLSearchParams(queryPart ?? "");
+  return { name: "landing", demo: params.get("demo") === "scenarios" ? "scenarios" : undefined };
 }
 
 function go(path: string) {
@@ -698,14 +729,14 @@ function SaleProgress({ escrow }: { escrow: Escrow }) {
   );
 }
 
-function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: Role; update: (next: Escrow) => void; allDeals: Escrow[] }) {
+function EscrowPage({ escrow, role, update, allDeals, action, disputeReason: initialDisputeReason, disputeCategory: initialDisputeCategory }: { escrow: Escrow; role: Role; update: (next: Escrow) => void; allDeals: Escrow[]; action?: DealAction; disputeReason?: string; disputeCategory?: string }) {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [payAsset, setPayAsset] = useState(escrow.mode === "testnet" ? "XLM" : escrow.settlementAsset);
   const [buyerName, setBuyerName] = useState("");
-  const [showDispute, setShowDispute] = useState(false);
-  const [disputeReason, setDisputeReason] = useState("");
-  const [disputeCategory, setDisputeCategory] = useState("Item never arrived");
+  const [showDispute, setShowDispute] = useState(action === "dispute");
+  const [disputeReason, setDisputeReason] = useState(initialDisputeReason ?? "");
+  const [disputeCategory, setDisputeCategory] = useState(initialDisputeCategory ?? "Item never arrived");
   const [imageFailed, setImageFailed] = useState(false);
   const [claimConfirmed, setClaimConfirmed] = useState(false);
   const [claimCodeInput, setClaimCodeInput] = useState("");
@@ -756,6 +787,12 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
     openedRef.current = escrow.id;
     track("link_opened", escrow.mode, escrow.settlementAsset);
   }, [escrow.id, escrow.mode, escrow.settlementAsset]);
+
+  useEffect(() => {
+    if (!action) return;
+    const target = document.querySelector(`[data-deal-action="${action}"]`);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [action, escrow.status]);
 
   const initial = escrow.sellerName.trim().charAt(0).toUpperCase() || "C";
 
@@ -858,6 +895,12 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
           </div>
         )}
         {error ? <div className="error-box" role="alert">{error}</div> : null}
+        {action ? (
+          <div className="notice-box" role="status">
+            <strong>Opened from Telegram for {action}.</strong> Review the live deal first. Nothing signs or moves until you press the step yourself. Freighter and SEP 7 stay available where wallet signing applies.
+            {action === "cancel" ? " Cancel is not a live web step yet, so this page shows the deal state only." : ""}
+          </div>
+        ) : null}
 
         <div className="card">
           <div className="held-row">
@@ -972,7 +1015,7 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
                     The arbiter can only split this held amount between you and the seller. Software
                     never decides a dispute.
                   </div>
-                  <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("fund", () => fundEscrow(escrow, payAsset, payAmount, buyerName.trim()))}>
+                  <button data-deal-action="fund" type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("fund", () => fundEscrow(escrow, payAsset, payAmount, buyerName.trim()))}>
                     {busy === "fund" ? <span className="spinner" aria-hidden="true" /> : null}
                     {busy === "fund" ? "Funding the escrow" : `Fund the escrow with ${payAmount} ${payAsset}`}
                   </button>
@@ -995,7 +1038,7 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
                     ordered, confirm delivery and the seller's money becomes claimable.
                   </p>
                   {escrow.mode !== "testnet" || escrow.chain.buyerSecret ? (
-                    <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("confirm", () => confirmEscrow(escrow))}>
+                    <button data-deal-action="confirm" type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("confirm", () => confirmEscrow(escrow))}>
                       {busy === "confirm" ? <span className="spinner" aria-hidden="true" /> : null}
                       {busy === "confirm" ? "Confirming delivery" : "I received it. Release the money"}
                     </button>
@@ -1054,7 +1097,7 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
                     The buyer funded the escrow. {escrow.amount} {escrow.settlementAsset} is set aside for you and
                     releases when the buyer confirms delivery. Ship now, then mark it here so the buyer knows it is coming.
                   </p>
-                  <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("ship", () => shipEscrow(escrow))}>
+                  <button data-deal-action="ship" type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("ship", () => shipEscrow(escrow))}>
                     {busy === "ship" ? <span className="spinner" aria-hidden="true" /> : null}
                     {busy === "ship" ? "Marking as shipped" : "I have shipped the item"}
                   </button>
@@ -1085,7 +1128,7 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
                     </div>
                   ) : null}
                   <p className="role-intro">{claimCodeStatus(escrow.chain)}</p>
-                  <button type="button" className="btn btn-gold btn-block" disabled={busy !== ""} onClick={() => run("claim", async () => {
+                  <button data-deal-action="claim" type="button" className="btn btn-gold btn-block" disabled={busy !== ""} onClick={() => run("claim", async () => {
                     const check = await checkClaim(escrow.chain, escrow.id, { confirmed: claimConfirmed, code: claimCodeInput });
                     if (!check.ok) throw new Error(check.reason);
                     const claimed = await claimEscrow(escrow);
@@ -1181,11 +1224,11 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
                     <div className="row"><span>Held amount</span><span>{escrow.amount} {escrow.settlementAsset}</span></div>
                   </div>
                   <div className="action-stack">
-                    <button type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("release", () => resolveEscrow(escrow, "release"))}>
+                    <button data-deal-action="resolve" type="button" className="btn btn-primary btn-block" disabled={busy !== ""} onClick={() => run("release", () => resolveEscrow(escrow, "release"))}>
                       {busy === "release" ? <span className="spinner" aria-hidden="true" /> : null}
                       {busy === "release" ? "Releasing to the seller" : "Release to the seller"}
                     </button>
-                    <button type="button" className="btn btn-danger btn-block" disabled={busy !== ""} onClick={() => run("refund", () => resolveEscrow(escrow, "refund"))}>
+                    <button data-deal-action="refund" type="button" className="btn btn-danger btn-block" disabled={busy !== ""} onClick={() => run("refund", () => resolveEscrow(escrow, "refund"))}>
                       {busy === "refund" ? <span className="spinner" aria-hidden="true" /> : null}
                       {busy === "refund" ? "Refunding the buyer" : "Refund the buyer"}
                     </button>
@@ -1220,7 +1263,7 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
           ) : null}
 
           {(role === "buyer" || role === "seller") && (escrow.status === "funded" || escrow.status === "shipped") ? (
-            <div className="panel-divider">
+            <div className="panel-divider" data-deal-action="dispute">
               {!showDispute ? (
                 <button type="button" className="btn btn-danger btn-block" onClick={() => setShowDispute(true)}>
                   Something is wrong. Open a dispute
@@ -1270,9 +1313,9 @@ function EscrowPage({ escrow, role, update, allDeals }: { escrow: Escrow; role: 
         </div>
 
         {escrow.status === "disputed" || escrow.status === "resolved" || (escrow.evidence ?? []).length > 0 ? (
-          <ResolveCentre escrow={escrow} role={role} onUpdate={update} />
+          <div data-deal-action="evidence"><ResolveCentre escrow={escrow} role={role} onUpdate={update} /></div>
         ) : null}
-        {escrow.status !== "created" && escrow.status !== "cancelled" ? <IntelligencePanel escrow={escrow} /> : null}
+        {escrow.status !== "created" && escrow.status !== "cancelled" ? <div data-deal-action="intelligence"><IntelligencePanel escrow={escrow} /></div> : null}
         <SellerReputation escrow={escrow} all={allDeals} />
         <Observatory escrow={escrow} />
         <SignalPanel escrow={escrow} />
@@ -1519,6 +1562,15 @@ export default function App() {
     }
   }
 
+  const scenarioLinkOpened = useRef(false);
+  useEffect(() => {
+    if (route.name !== "landing" || route.demo !== "scenarios" || scenarioLinkOpened.current) return;
+    scenarioLinkOpened.current = true;
+    void openScenarios();
+    // openScenarios is stable enough for this one shot deep link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+
   async function judgeDemo(mode: ChainMode) {
     setJudgeBusy(true);
     setJudgeError("");
@@ -1650,7 +1702,7 @@ export default function App() {
 
   let body: React.ReactNode;
   if (route.name === "create") {
-    body = <CreateSale onCreate={upsert} />;
+    body = <CreateSale key={JSON.stringify(route.draft ?? {})} onCreate={upsert} initial={route.draft} />;
   } else if (route.name === "sales") {
     body = <MyTransactions escrows={escrows} />;
   } else if (route.name === "passport" && !route.id) {
@@ -1685,7 +1737,7 @@ export default function App() {
   } else if (route.name === "escrow") {
     const escrow = escrows.find((e) => e.id === route.id);
     if (escrow) {
-      body = <EscrowPage key={escrow.id} escrow={escrow} role={route.role} update={upsert} allDeals={dashboardEscrows} />;
+      body = <EscrowPage key={`${escrow.id}:${route.action ?? ""}:${route.disputeReason ?? ""}`} escrow={escrow} role={route.role} update={upsert} allDeals={dashboardEscrows} action={route.action} disputeReason={route.disputeReason} disputeCategory={route.disputeCategory} />;
     } else if (route.contractEscrowId !== undefined) {
       body = remoteBody(route.id, route.contractEscrowId);
     } else {
