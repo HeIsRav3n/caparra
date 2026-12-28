@@ -33,9 +33,9 @@ export function Landing({
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <span className="eyebrow">Programmable trust infrastructure · Powered by Stellar</span>
-            <h1>Trust should be programmable.</h1>
+            <h1>Nobody goes first. Everything is proven.</h1>
             <p className="hero-sub">
-              Online, someone always has to go first. Caparra makes sure nobody does. It turns a deal between strangers into verifiable proof: the money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check.
+              Screenshots can lie. Caparra proves the deal. Trust should be programmable: the money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href="#/create">
@@ -44,6 +44,9 @@ export function Landing({
               <a className="btn btn-ghost" href="#/proof">
                 See a real testnet deal
               </a>
+              <a className="btn btn-ghost" href="https://t.me/iCaparra_bot" target="_blank" rel="noreferrer">
+                Telegram bot @iCaparra_bot
+              </a>
             </div>
             <p className="hero-note">
               Testnet demo. No real money yet.
@@ -51,7 +54,7 @@ export function Landing({
             <ul className="proof-strip">
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>
-                <span><strong>8 evidence escrows.</strong> <a href="#/proof">Proof table with every hash</a>, including fresh no-wallet escrow 6 and USDC escrow 7.</span>
+                <span><strong>8 evidence escrows.</strong> <a href="#/proof">Proof table with every hash</a>, including fresh escrow 6, seller with no wallet and USDC escrow 7.</span>
               </li>
               <li>
                 <span className="proof-tick" aria-hidden="true">✓</span>

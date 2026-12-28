@@ -42,7 +42,7 @@ interface TelegramWebApp {
 const ALL = [...EVIDENCE_ESCROWS, ...FRESH_ESCROWS];
 
 export function TelegramMiniApp() {
-  const [identity, setIdentity] = useState("Opened outside Telegram. Identity not supplied.");
+  const [identity, setIdentity] = useState("Open this page from @iCaparra_bot to use it inside Telegram.");
   const [ref, setRef] = useState("6");
   const [live, setLive] = useState<LiveCounts | null>(null);
   const [liveFailed, setLiveFailed] = useState(false);
@@ -68,8 +68,8 @@ export function TelegramMiniApp() {
       webApp.expand?.();
       const user = webApp.initDataUnsafe?.user;
       setIdentity(user
-        ? `Telegram user ${user.first_name ?? user.username ?? user.id} (unverified in browser; server validation required before account actions).`
-        : "Opened inside Telegram without a user payload. Server validation required before account actions.");
+        ? `You are on Telegram as ${user.first_name ?? user.username ?? user.id}. Account actions stay locked until Caparra confirms you.`
+        : "You are inside Telegram. Account actions stay locked until Caparra confirms you.");
     }
     });
   }, []);

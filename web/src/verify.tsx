@@ -37,7 +37,7 @@ export function VerifyPage() {
   useEffect(() => {
     let cancelled = false;
     import("qrcode")
-      .then((mod) => mod.default.toDataURL(verifyLink, { width: 180, margin: 1 }))
+      .then((mod) => mod.default.toDataURL(verifyLink, { width: 112, margin: 1 }))
       .then((url) => { if (!cancelled) setQr(url); })
       .catch(() => { if (!cancelled) setQr(""); });
     return () => { cancelled = true; };
@@ -77,7 +77,7 @@ export function VerifyPage() {
         <span className="eyebrow">Caparra Verify · Proof of Commerce</span>
         <h1>Verify a transaction anyone can check</h1>
         <p className="page-sub page-intro">
-          Trust should be programmable. Enter a transaction reference or scan the code.
+          Nobody goes first. Everything is proven. Screenshots can lie. Caparra proves the deal. Enter a transaction reference or scan the code.
           See what was agreed, what happened, and how the money settled, read live from
           Stellar testnet. Private evidence never appears here.
         </p>
@@ -102,7 +102,7 @@ export function VerifyPage() {
               {live.warnings.length ? <div><dt>Reader warnings</dt><dd>{live.warnings.join(" ")}</dd></div> : null}
             </dl>
           ) : null}
-          {qr ? <figure><img src={qr} alt={`QR code for Caparra Verify reference ${id ?? ""}`} width={180} height={180} /><figcaption className="hero-note">Scan to verify reference {id ?? "—"} · <span className="mono">{verifyLink}</span></figcaption></figure> : null}
+          {qr ? <figure className="verify-qr"><img src={qr} alt={`QR code for Caparra Verify reference ${id ?? ""}`} width={112} height={112} /><figcaption className="hero-note">Scan to verify reference {id ?? "—"} · <span className="mono">{verifyLink}</span></figcaption></figure> : null}
         </section>
 
         <section className="card">

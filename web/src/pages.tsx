@@ -679,6 +679,31 @@ export function DisputesPage({ escrows }: { escrows: Escrow[] }) {
         emptyTitle="No disputes on this device"
         emptyText="When a dispute opens on a deal here, it appears in this list with its deadline and record."
       />
+      <section className="card">
+        <h2>How Resolve works</h2>
+        <div className="steps">
+          <article className="step-card">
+            <div className="step-num">1</div>
+            <h3>Money freezes</h3>
+            <p>Opening a dispute locks the held amount in the contract. Neither side can move it while the case is open.</p>
+          </article>
+          <article className="step-card">
+            <div className="step-num">2</div>
+            <h3>Evidence is organised</h3>
+            <p>Both sides state their case. Evidence is fingerprinted, and Intelligence builds the timeline and flags gaps. It never decides.</p>
+          </article>
+          <article className="step-card">
+            <div className="step-num">3</div>
+            <h3>A human decides</h3>
+            <p>The named arbiter decides inside 30 days and can only split the held amount. Silence past 30 days splits it half and half.</p>
+          </article>
+        </div>
+        <div className="action-stack empty-actions">
+          <a className="btn btn-primary" href="#/verify?c=6">Verify a real deal</a>
+          <a className="btn btn-ghost" href="#/proof">See the proof table</a>
+          <a className="btn btn-ghost" href="https://t.me/iCaparra_bot" target="_blank" rel="noreferrer">Open @iCaparra_bot</a>
+        </div>
+      </section>
     </PageShell>
   );
 }
@@ -879,7 +904,7 @@ export function DeveloperHub() {
           <div><dt>Fee</dt><dd>100 basis points on a confirmed release</dd></div>
           <div><dt>Settlement pinned in this app</dt><dd>Native XLM, tested. Other assets are refused by the link reader and flagged by the client.</dd></div>
           <div><dt>Admin powers</dt><dd>None. No pause, no upgrade, no fee skim beyond the stated terms.</dd></div>
-          <div><dt>Proof table</dt><dd>8 evidence escrows (0 to 7) and 48 proof transactions, including fresh no-wallet escrow 6 and USDC escrow 7 from 2026-12-22, every hash linked. <a href="#/proof">Open the proof page</a></dd></div>
+          <div><dt>Proof table</dt><dd>8 evidence escrows (0 to 7) and 48 proof transactions, including fresh escrow 6, seller with no wallet and USDC escrow 7 from 2026-12-22, every hash linked. <a href="#/proof">Open the proof page</a></dd></div>
           <div><dt>USDC testnet</dt><dd>Circle testnet USDC settlement scripted and proven in escrow 7. The web app still pins settlement to XLM. Testnet USDC has no real value.</dd></div>
           <div><dt>Contract TTL</dt><dd>Instance and code TTL extended 2026-12-22 to 260,000 ledgers remaining after writes quoted a rent fee above the fee cap. Rerun scripts/evidence/extend-ttl.mjs before remaining TTL falls under 100,000.</dd></div>
         </dl>

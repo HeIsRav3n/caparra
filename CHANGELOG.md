@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-28 phone sight fixes
+- Home now carries both locked hooks and a Telegram bot link to
+  @iCaparra_bot. Visible hyphenated copy removed.
+- Mobile bottom nav is opaque with safe clearance. Telegram route
+  wording is plain. Disputes page explains Resolve with actions.
+  Verify QR is compact so the proof timeline sits higher on phones.
+
 ## 2026-12-28 submission truth pass
 - README, limitations, submission and proof now state 8 evidence
   escrows, 11 escrows on chain in total, Horizon 50 of 50 rechecked

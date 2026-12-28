@@ -66,8 +66,8 @@ export const EVIDENCE_ESCROWS: ProofEscrow[] = [
     ],
   },
   {
-    letter: "E", id: 4, title: "Pay PAY, settle SETL (stand-in)", amount: "25 SETL",
-    outcome: "Released", assertion: "Seller +24.75 SETL, fee +0.25 SETL, asserted. SETL is a stand-in, not USDC",
+    letter: "E", id: 4, title: "Pay PAY, settle SETL, substitute asset", amount: "25 SETL",
+    outcome: "Released", assertion: "Seller +24.75 SETL, fee +0.25 SETL, asserted. SETL is a substitute, not USDC",
     steps: [
         { label: "E setup: buyer trustlines PAY + SETL", hash: "8327a523874f6f255f5ef9e56be71ee99f3c1106af3c4d65bc6557ce4319a679" },
         { label: "E setup: seller trustlines SETL", hash: "c4c5548a8cb77b9f91c629f0b5d32a6d11743774458bf770d03a85a21154b101" },
@@ -85,12 +85,12 @@ export const EVIDENCE_ESCROWS: ProofEscrow[] = [
     ],
   },
   {
-    letter: "F", id: 5, title: "No-wallet seller, sponsored account", amount: "5 XLM",
+    letter: "F", id: 5, title: "Seller with no wallet, sponsored account", amount: "5 XLM",
     outcome: "Released", assertion: "New seller +4.95 XLM, asserted",
     steps: [
         { label: "F sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring", hash: "7c64068cc902c3f98bac23e8f21b47e7af6410c87ea7a5e95a8153be5e28e872" },
         { label: "F activation float: platform sends 3 XLM for seller tx fees", hash: "268244fde682df4c297454de7af75428cb2987839c7d53580b9fe7509662890e" },
-        { label: "create escrow (F: First sale for a no-wallet seller)", hash: "81af0e720e6bb88bf75909985af13d1017c0731ce1921e9f643e1414b149576b" },
+        { label: "create escrow (F: First sale for a seller with no wallet)", hash: "81af0e720e6bb88bf75909985af13d1017c0731ce1921e9f643e1414b149576b" },
         { label: "F fund (buyer)", hash: "204bbe83d60c70f0499f1125a2b52a9ca668a4355c8ed722e47eed5e27c7bbd7" },
         { label: "F mark_shipped (new seller, first ever tx as source)", hash: "651f7d1daeb4ec8a3fdfe83d5233911aab4573c76a2716431bf0f0fb24a1f24e" },
         { label: "F confirm_release (buyer)", hash: "e50c1ff6d0aecd3b33042c45c66bd2d0c05b7a6d42ca87012d75248f12663222" },
@@ -100,12 +100,12 @@ export const EVIDENCE_ESCROWS: ProofEscrow[] = [
 
 export const FRESH_ESCROWS: ProofEscrow[] = [
   {
-    letter: "G", id: 6, title: "Fresh no-wallet seller, 2026-12-22", amount: "5 XLM",
+    letter: "G", id: 6, title: "Fresh seller with no wallet, 2026-12-22", amount: "5 XLM",
     outcome: "Released", assertion: "Seller +4.95 XLM, platform +0.05 XLM fee, asserted",
     steps: [
         { label: "G sponsored creation: begin sponsoring + create account (0 XLM) + end sponsoring", hash: "3524c391d862b5226e9d5355d3663168deb81c9512eb09d2d43c898ab624780e" },
         { label: "G activation float: platform sends 30 XLM for seller tx fees and escrow entry rent", hash: "61b35e73036795e94f2c85da94b4ea0a5fb1d052610ea3b5fd3f45d152064b9d" },
-        { label: "create escrow (G: Fresh no-wallet seller proof 2026-12-22)", hash: "5184b84bef5b81a2d6535c474c25c5e597efe70efee5f3f6f7e4b3bd83019034" },
+        { label: "create escrow (G: Fresh seller proof, no wallet, 2026-12-22)", hash: "5184b84bef5b81a2d6535c474c25c5e597efe70efee5f3f6f7e4b3bd83019034" },
         { label: "G fund (buyer, open link)", hash: "de2d1b9777076241af7b7700df4b90a5fb03656cfae388d5ea1580623c192a70" },
         { label: "G mark_shipped (new seller)", hash: "9c5d336d90c6568387e1e430280c6b7337e5aa211aa6c4e01cba3991e16355e0" },
         { label: "G confirm_release (buyer)", hash: "e9002bdc477c2f922655d86437857768d7e15796fdd3db0ad43646aa7a78c3c4" },

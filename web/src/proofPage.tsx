@@ -196,7 +196,7 @@ export function ProofPage() {
             <div>
               <dt>Assets, honestly</dt>
               <dd>
-                XLM settlement tested in the web app. DEMO and PAY/SETL are labelled stand-ins.
+                XLM settlement tested in the web app. DEMO and PAY/SETL are labelled substitutes.
                 Circle testnet USDC settlement is now scripted and proven in escrow 7 (issuer{" "}
                 <span className="mono">{USDC_TESTNET.issuer}</span>, SAC{" "}
                 <span className="mono">{USDC_TESTNET.sac}</span>), but the web app still pins
@@ -221,7 +221,7 @@ export function ProofPage() {
         </section>
 
         <section className="card">
-          <h2>Fresh proof, 2026-12-22: no-wallet claim and USDC</h2>
+          <h2>Fresh proof, 2026-12-22: claim with no wallet and USDC</h2>
           <p>
             Saved output in <span className="mono">scripts/evidence/fresh-proof-2026-12-22.txt</span>,
             rerunnable with <span className="mono">node scripts/evidence/fresh-proof.mjs</span>.
@@ -330,7 +330,7 @@ export function StoreDemoPage() {
               </a>
             </div>
             <p className="hero-note">
-              The deal behind this card is escrow 6, the fresh no-wallet seller proof from
+              The deal behind this card is escrow 6, the fresh seller proof, no wallet needed from
               2026-12-22, already released. Create a new link to run the loop yourself.
             </p>
           </div>

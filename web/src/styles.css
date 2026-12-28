@@ -2648,9 +2648,11 @@ body::before {
   .dash-page { padding-bottom: 34px; }
   html { scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
   .mobile-nav {
-    background: var(--glass-bg);
+    background: var(--surface);
     border-color: var(--glass-border);
     box-shadow: var(--shadow), 0 0 28px rgba(64, 110, 255, 0.22);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
   .mobile-nav a.active, .mobile-nav button.active,
   .mobile-nav .side-link.active, .mobile-nav a[aria-current="page"] {
@@ -2910,3 +2912,11 @@ form.card .field .hint { margin-top: 6px; }
 .sep7-box { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 12px; }
 .sep7-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: .75rem; }
 .sep7-qr { background: #fff; padding: 6px; border-radius: 8px; image-rendering: pixelated; }
+
+/* Phone sight fixes 2026-12-28: compact Verify QR so the timeline
+   sits high on small screens. */
+.verify-page .verify-qr { margin: 12px 0 4px; }
+.verify-page .verify-qr img { width: 112px; height: 112px; border-radius: 12px; }
+@media (max-width: 640px) {
+  .verify-page .verify-qr img { width: 96px; height: 96px; }
+}
