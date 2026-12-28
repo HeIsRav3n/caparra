@@ -4,13 +4,17 @@
 
 ## Online, someone always has to go first. Caparra makes sure nobody does.
 
-**Caparra turns a deal between strangers into verifiable proof.** The money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check. One link, any buyer, anywhere in the world.
+**Caparra turns a deal between strangers into verifiable proof.** The money waits in a Stellar smart contract until the goods arrive, and every step is on chain for anyone to check. One link, any buyer, anywhere in the world. Web, Telegram, CLI and MCP for AI agents share one trust core: agents read and prepare, humans sign, the contract decides.
 
 > **Nobody goes first. Everything is proven.**
 >
 > **Screenshots can lie. Caparra proves the deal.**
+>
+> Proof means live contract state, timeline and hashes. It does not prove parcel contents or honesty.
 
-[**Live app**](https://caparra.onrender.com) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ)
+[**Live app**](https://caparra.onrender.com) · [**Verify a real deal**](https://caparra.onrender.com/#/verify?c=6) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ) · [**MIT licence**](LICENSE)
+
+**Demo video (82 seconds):** link to be added after upload. The cut is final; no public URL exists yet, so none is claimed here.
 
 ![Caparra landing page](docs/9.0-landing-light-1440.png)
 
@@ -35,7 +39,7 @@ E-commerce fraud on physical goods alone was forecast to reach **$10 billion** w
 *Caparra* is the Italian word for an earnest deposit: money set aside to bind a deal until it completes. We turned it into a link.
 
 1. **The seller shares one Caparra link** anywhere: a chat, a comment, a bio. It carries the item, price and deadlines, and names no buyer.
-2. **Anyone, anywhere, can fund it** with the asset they hold. The money goes into a smart contract, not to the seller.
+2. **Anyone with the link can fund it.** The web app settles in XLM today, with a labelled DEMO path payment in the demo and USDC settlement proven by script. The contract design accepts any Stellar asset with a path payment route. The money goes into a smart contract, not to the seller.
 3. **The seller ships**, knowing the money is real and locked.
 4. **The buyer confirms delivery**, and the contract pays the seller within seconds.
 5. **If something goes wrong**, either side opens a dispute. A named arbiter can split the money but **can never take it**.
@@ -54,9 +58,9 @@ Neither side goes first; the contract does. Nobody has to join the same app, ban
 | 2. Click **"Run both scenarios"** on the homepage | A $500 laptop deal that completes, and a second one where the buyer disputes delivery and the AI review flags the conflicts |
 | 3. Open **[#/verify?c=6](https://caparra.onrender.com/#/verify?c=6)** | A public Proof of Commerce page for a real deal: timeline, QR code, evidence checker |
 | 4. Message **[@iCaparra_bot](https://t.me/iCaparra_bot)** with `/start`, then `/verify 6` | Hooks, latest deals, full proof, templates, alerts and exact human signing links in Telegram |
-| 5. Create a deal, then **scan the QR** with a phone wallet | Sign with any SEP-7 Stellar wallet, or with Freighter on desktop |
+| 5. Create a deal, then **scan the QR** with a phone wallet | Sign with a SEP-7 Stellar wallet that supports smart contract transactions, or with Freighter on desktop |
 
-No wallet, account or sign-up needed for the demo.
+No wallet, account or sign-up needed for the scenarios, Verify, or the Telegram read and prepare flows. Signing a real testnet deal uses Freighter or a supported SEP-7 wallet, or the labelled in-browser demo keys.
 
 ---
 
@@ -65,9 +69,9 @@ No wallet, account or sign-up needed for the demo.
 | Pillar | What it does | Why it matters |
 |---|---|---|
 | **Escrow** | A Soroban contract holds the money until delivery | Nobody pays or ships first |
-| **Proof of Commerce** | Every step is a Stellar transaction anyone can verify (`#/verify`) | A receipt nobody can fake or delete |
-| **Dispute resolution** | Either side disputes; a named arbiter splits funds already held | The judge can decide, but can never take the money |
-| **AI intelligence** | Builds the timeline, finds missing documents, flags conflicting dates, tracking numbers and amounts, writes a neutral summary | Faster, fairer disputes. **AI never releases, refunds or declares guilt; humans decide** |
+| **Proof of Commerce** | Every step is a Stellar transaction anyone can verify (`#/verify`) | A timeline and hashes anyone can check. It proves state and records, not parcel contents |
+| **Resolve** | Either side disputes; a named arbiter splits funds already held | The judge can decide, but can never take the money |
+| **Intelligence** | Builds the timeline, finds missing documents, flags conflicting dates, tracking numbers and amounts, writes a neutral summary | Faster, fairer disputes. **AI never releases, refunds or declares guilt; humans decide** |
 | **Reputation** | Built only from verified outcomes on chain | No fake stars, no bought reviews |
 | **Connect** | Web, Telegram, CLI, MCP for AI agents, and Watchtower alerts, all on one core | Trust follows the buyer wherever they shop |
 
@@ -80,9 +84,9 @@ Everything below is on Stellar testnet and anyone can check it.
 **Contract:** `CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ`
 **Build fingerprint (wasm sha256):** `aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b`. Rebuild it yourself with `npm run build:contract` (Docker) and compare.
 
-- **48 scripted proof transactions** across escrows 0 to 7, each confirmed, with the state and the exact payout balances checked by the script, not just printed. All 48, plus the upload and deploy, were rechecked successful on Horizon on 2026-12-22.
+- **8 evidence escrows (0 to 7): 6 released, 1 resolved, 1 refunded.** 48 scripted proof transactions, each confirmed, with the state and the exact payout balances checked by the script, not just printed. All 48, plus the upload and deploy (50 of 50), were rechecked successful on Horizon on 2026-12-28.
 - **36 contract tests** cover the happy path, refunds, disputes, auto-release, fee math up to 10^30, unauthorised callers, fake tokens and more.
-- **More escrows have been created through the app since then.** The live count is on the homepage and in `/stats` on the bot.
+- **11 escrows exist on chain in total.** Escrows 8, 9 and 10 were created through the app after the evidence run and sit in Created state. The live count is on the homepage and in `/stats` on the bot, so the contract total and the evidence set are never confused.
 
 | What it proves | Transaction |
 |---|---|
@@ -112,7 +116,7 @@ How strangers pay each other today, anywhere in the world:
 | Marketplace checkout (eBay, Amazon, Etsy and others) | Yes | Mostly | Only inside that marketplace | Yes, the same marketplace |
 | Escrow services | Yes | Yes | Limited countries and currencies | Yes, accounts and usually ID checks |
 | Cash on delivery | Yes | No. Failed deliveries cost the seller | Local only | No |
-| **Caparra** | **Yes. Money locked until delivery** | **Yes. Money proven before shipping** | **Yes. Any Stellar asset, any country** | **No. One link, no sign-up; a seller without a wallet gets a sponsored account** |
+| **Caparra** | **Yes. Money locked until delivery** | **Yes. Money proven before shipping** | **Designed for it. Web settles XLM today; USDC proven by script** | **No. One link, no sign-up; a seller without a wallet gets a sponsored account** |
 
 Every option protects one side, one platform or one country. Caparra is the **open** link that protects both sides of any deal. Named services with published fees, and our sources: [docs/validation.md](docs/validation.md) · [docs/competitors.md](docs/competitors.md).
 
@@ -124,7 +128,7 @@ Every option protects one side, one platform or one country. Caparra is the **op
 stateDiagram-v2
     [*] --> Created: seller shares link
     Created --> Funded: anyone funds (becomes buyer)
-    Created --> Cancelled: seller cancels
+    Created --> Cancelled: contract state only, no live web cancel step yet
     Funded --> Shipped: seller marks shipped
     Funded --> Refunded: ship deadline passes
     Funded --> Disputed: either side disputes
@@ -149,7 +153,7 @@ Deep dive: [DESIGN.md](DESIGN.md) · [contracts/README.md](contracts/README.md) 
 
 - **Fees under a cent**, so a $20 deal is worth protecting.
 - **Soroban smart contracts** hold the money and enforce the deadlines.
-- **Path payments:** the buyer pays in what they hold, and the seller receives what they asked for.
+- **Path payments:** the buyer can pay in one Stellar asset and the seller receives the settlement asset, where a route exists. Shipped today: XLM settlement in the web app, a labelled DEMO path payment in the demo, and USDC settlement proven by script.
 - **Sponsored reserves:** a seller who has never owned a wallet can still be paid.
 - **Stellar standards:** SEP-7 (sign from your phone by QR) and SEP-1 ([`stellar.toml`](https://caparra.onrender.com/.well-known/stellar.toml)) are built in, and Freighter works on desktop.
 
@@ -175,9 +179,14 @@ All of them share one core ([ecosystem/src/core.mjs](ecosystem/src/core.mjs)). T
 
 ## Run it yourself
 
+Prerequisites: Node 20 or newer and npm for the web app, CLI, MCP and
+ecosystem tests. Rust with cargo for the contract tests. Docker for the
+reproducible contract build. No keys, accounts or environment files are
+needed for the demo, the evidence run, or the test suites below.
+
 ```bash
 git clone https://github.com/HeIsRav3n/caparra && cd caparra
-npm start                 # installs and starts the web app, then open the printed address
+npm start                 # installs web dependencies and starts the web app, then open the printed address
 ```
 
 | Command | What it does |
@@ -185,9 +194,12 @@ npm start                 # installs and starts the web app, then open the print
 | `npm run evidence` | Reruns the on-chain proof with fresh testnet accounts (no keys or setup needed) |
 | `npm run test:contract` | 36 contract tests (needs Rust; see [contracts/README.md](contracts/README.md)) |
 | `npm run build:contract` | Reproducible contract build in Docker; checks the fingerprint |
-| `npm run test:connect` | Connect client tests (add `CAPARRA_CONNECT_INTEGRATION=1` for live reads) |
-| `npm run test:ecosystem` / `npm run test:mcp` | Core, Telegram, Watchtower and MCP tests |
-| `npm run cli -- --help` | The Caparra command line |
+| `npm --prefix web install && npm run test:connect` | Connect client tests, 15 pass and 1 gated skip (add `CAPARRA_CONNECT_INTEGRATION=1` for live reads) |
+| `npm --prefix web install && npm run test:claim` | Claim guard tests, 6 of 6 |
+| `npm --prefix web install && npm --prefix web run test:intel` | Intelligence and wallet tests, 18 of 18 |
+| `npm --prefix ecosystem install && npm run test:ecosystem` | Core, Telegram, Watchtower and Worker tests, 29 of 29 |
+| `npm --prefix mcp install && npm run test:mcp` | MCP server tests |
+| `npm --prefix ecosystem install && npm run cli -- --help` | The Caparra command line |
 
 The demo needs no wallet: buyer, seller and arbiter roles all run in one browser.
 
@@ -202,7 +214,8 @@ We'd rather you trust the README too.
 - **The web app settles in XLM.** USDC settlement is proven by script, not yet in the web picker. Path payment liquidity and slippage at real sizes are unproven.
 - **The demo arbiter key is created on the seller's device.** This proves the contract's limits on an arbiter, not arbiter independence.
 - **A claim link works like cash** until the seller secures the account, and the app says so.
-- **"Any asset" means any Stellar asset with a path payment route.** Cashing out to local money needs an anchor or exchange.
+- **"Any asset" means any Stellar asset with a path payment route, and it is not all in the web picker yet.** The web app settles in XLM, USDC is proven by script only, and EURC is simulation only. Cashing out to local money needs an anchor or exchange.
+- **Cancel has no live web step yet.** The contract has the state; the bot labels it state only instead of pretending. Account linking waits for hosted accounts, partial milestone payout is planned, and the hosted API, auth, webhooks and API keys are planned, not built.
 - **No country lock in the design doesn't mean legal everywhere.** Real-money use needs legal review in each market.
 - **Some SEP-7 mobile wallets don't sign smart-contract transactions yet.**
 - **Dependencies:** `npm audit` reports 0 known vulnerabilities in every package as of 2026-12-26.
@@ -223,7 +236,15 @@ Full status of every feature: [docs/limitations.md](docs/limitations.md) · Secu
 | [`video/`](video/) | Remotion demo video project, with free local voice-over |
 | [`docs/`](docs/) | Proof, validation, architecture, security, submission and demo script |
 
-**Read next:** [Demo script](docs/demo-script.md) · [Submission](docs/submission.md) · [Architecture](docs/architecture.md) · [Design](DESIGN.md) · [Threat model](THREAT_MODEL.md) · [Ecosystem](docs/ecosystem/README.md)
+**Read next:** [Demo script](docs/demo-script.md) · [Submission](docs/submission.md) · [Architecture](docs/architecture.md) · [Design](DESIGN.md) · [Threat model](THREAT_MODEL.md) · [Ecosystem](docs/ecosystem/README.md) · [Limitations](docs/limitations.md)
+
+## Licence
+
+[MIT](LICENSE), copyright Gbolahan Madehin.
+
+## Prior work
+
+Caparra was started for Stellar Hacks: Full Orbit on 2026-12-15, inside the event window. The concept, name, contract, web app, ecosystem surfaces and proof escrows were built during the event. No earlier Caparra product or codebase was reused. Standard open source libraries and Stellar tooling are used and credited through their licences.
 
 ---
 

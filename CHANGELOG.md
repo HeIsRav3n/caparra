@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-28 submission truth pass
+- README, limitations, submission and proof now state 8 evidence
+  escrows, 11 escrows on chain in total, Horizon 50 of 50 rechecked
+  on 2026-12-28, and the narrowed asset status: web XLM, labelled
+  DEMO path payment, USDC script proven, EURC simulation only.
+- Demo video corrected to optional for Full Orbit. Final tweaked
+  82 second cut is ready, public upload link pending.
+- Prior work disclosure added: Caparra started 2026-12-15 inside
+  the event window, with no earlier Caparra product or codebase reused.
+
 ## 2026-12-27 Telegram correspondence parity
 - Nobody goes first. Everything is proven. Screenshots can lie.
   Caparra proves the deal. Bot home, profile and docs now carry the
@@ -24,7 +34,7 @@
 - Root threat model, security, contributing, architecture and licence files.
 
 ## 2026-12-22 packaging and proof sprint
-- Judge proof page, 8 escrows, 48 proof transactions, no wallet seller and USDC escrows, claim guard, demo store.
+- Judge proof page, 8 evidence escrows, 48 proof transactions, no wallet seller and USDC escrows, claim guard, demo store.
 
 ## 2026-12-17 Caparra 2.0 and transformation
 - Five systems, Connect SDK, templates, Observatory, local MCP, Agent Centre, testnet contract CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ, 36 contract tests.
@@ -34,5 +44,6 @@
 Unified core API layer with CLI, expanded MCP tools, Telegram bot
 logic with webhook and identity binding, Telegram Mini App route
 with server-side initData validation, and Watchtower monitoring.
-Prepare and read only; hosted auth, API and bot registration remain
-planned. Local commits only, nothing deployed.
+At that point it was prepare and read only, with hosted auth, API
+and bot registration planned and nothing deployed. Superseded by
+the live Cloudflare Worker bot entries above.

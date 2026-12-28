@@ -10,7 +10,7 @@ wasm sha256 `aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b`.
 (34 transactions, `scripts/evidence/last-run.txt`) plus fresh proof escrows 6 and 7
 from 2026-12-22 (14 transactions, `scripts/evidence/fresh-proof-2026-12-22.txt`).
 All 48 proof hashes plus contract upload and deploy (50 total) were rechecked
-successful on Horizon on 2026-12-22. The in-app version is the
+successful on Horizon on 2026-12-28. The contract holds 11 escrows in total; escrows 8 to 10 were created through the app after the evidence run and sit in Created state. The in-app version is the
 Proof page (`#/proof`), one click from the landing hero, with a live read of escrow 0.
 Fee: 1 percent on release only, asserted to the stroop in escrows 0, 3, 4, 5, 6 and 7.
 No fee on dispute resolve or expiry refund (escrows 1 and 2).

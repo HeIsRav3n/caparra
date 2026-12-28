@@ -1,6 +1,6 @@
 # Caparra limitations, risks, and feature status
 
-Date: 2026-12-27. Testnet only, unaudited externally, no users, no
+Date: 2026-12-28. Testnet only, unaudited externally, no users, no
 traction, no willingness to pay evidence. This file is the status
 truth for every major feature. Where another document disagrees with
 this table, this table wins until both are corrected.
@@ -20,7 +20,7 @@ Status meanings:
 
 | Feature | Status | Evidence and honest gap |
 |---|---|---|
-| Soroban escrow contract, 12 functions, bounded deadlines | Implemented and tested | 36 contract unit tests, 8 evidence escrows and 48 proof transactions, live testnet contract. Internal review only, no independent audit |
+| Soroban escrow contract, 12 functions, bounded deadlines | Implemented and tested | 36 contract unit tests, 8 evidence escrows (0 to 7), 11 escrows on chain in total and 48 proof transactions, live testnet contract. Internal review only, no independent audit |
 | Open funding link, buyer set at fund time | Implemented and tested | Evidence escrow 0 funded by an account named nowhere at creation |
 | Cross device link read with listing hash verification | Implemented and tested | Integration test reads escrow 0 through the product link reader. Unverified listing words suppressed |
 | Non XLM or non standard fee escrow refusal in link reader | Implemented and tested | Integration test: escrow 4 settling in SETL is refused. Connect passport flags instead of refusing |
@@ -58,9 +58,9 @@ Status meanings:
 | Production signing, passkey or smart accounts | Planned | Demo keys in browser local storage are a judge convenience, never for real money |
 | Telegram bot and Watchtower | Implemented and tested | Live @iCaparra_bot on Cloudflare Workers with webhook secret, minute cron, KV watch state, profile self sync from code, full read and draft surfaces and exact human signing links. Bot never signs or moves money. Cancel has no live web step yet. Hosted account linking remains planned |
 | Hosted demo URL | Implemented | Live at https://caparra.onrender.com, Render static site, security headers and root no-cache verified 2026-12-18 |
-| Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, snapshot pushed, README PNG binaries still to land, flip public at submission |
+| Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, README images uploaded and rendering, flip public only at submission |
 | DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Registration and submission still to do, submit early |
-| Demo video | Partial | Optional for Full Orbit. Script and 92.4s narration ready, final build recording not yet made |
+| Demo video | Partial | Optional for Full Orbit. Final tweaked 82 second cut is ready locally, public upload link still pending |
 | Mainnet owner-only proof | Scripted, rehearsed | One capped 1 XLM deal between the team's own accounts via scripts/evidence/mainnet-proof.mjs; wasm hash must match testnet; no public use |
 | Mainnet deployment | Planned, gated | Needs independent audit, arbiter independence, production signing, tested stablecoin settlement, hosted headers, dependency audit where reachable, and legal review per market |
 | Dependency vulnerability status | Blocked in this environment | `npm audit` returns 403 policy denied for web and evidence packages. Status is unverified, not clean. Lockfiles committed, versions current generation |
@@ -91,11 +91,11 @@ Status meanings:
   has value, not that the parcel contained the item, and not that
   either party is honest. Signal and Passport narrow what must be
   trusted. They do not remove trust.
-- Notifications are local events only. There is no push service and
-  no server watching deals, so a deal funded elsewhere appears when
-  its link is opened on the device.
-- Overview and analytics counts are local device counts. They are
-  never platform metrics, user numbers, volume, or growth.
+- Telegram Watchtower alerts cover watched deals through the live bot.
+  There is no general push service for unwatched deals.
+- Overview reads live contract counts. Device analytics remain local
+  counts only and are never platform metrics, user numbers, volume,
+  or growth.
 
 ## Remaining risks, ranked
 

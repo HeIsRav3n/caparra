@@ -26,7 +26,7 @@ On the homepage, click **Run both scenarios**. Scenario one: Emma buys a $500 la
 ## Fields to fill at submission time
 
 * Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
-* Demo video URL: required 2 to 5 minute demo. Add only after the final build recording is uploaded and checked.
+* Demo video URL: optional for Full Orbit. Final tweaked 82 second cut is ready, add the public URL only after upload and a signed out playback check.
 * Live demo URL: https://caparra.onrender.com (Render static site, first deploy verified 2026-12-17 EST: HTTP 200, title and assets served). Local route also works: run npm start from the repo root.
 
 ## Problem
@@ -55,7 +55,7 @@ The comparison table in the README checks each incumbent against public pages an
 
 ## Solution
 
-A seller shares one link for a sale agreed in chat. Anyone with the link can fund it, in the asset they hold. The money waits in a Stellar escrow contract while the seller ships. The buyer confirms delivery and the funds release. If a deal goes wrong, either side opens a dispute and a named arbiter decides the split. The arbiter never holds the money. A seller who has never owned a wallet can claim through the link and get paid.
+A seller shares one link for a sale agreed in chat. Anyone with the link can fund it. The web app settles in XLM today, with a labelled DEMO path payment, USDC settlement proven by script and EURC simulation only. The contract design accepts any Stellar asset with a path payment route. The money waits in a Stellar escrow contract while the seller ships. The buyer confirms delivery and the funds release. If a deal goes wrong, either side opens a dispute and a named arbiter decides the split. The arbiter never holds the money. A seller who has never owned a wallet can claim through the link and get paid.
 
 No shared app. No shared bank. No shared country. No shared currency. The link carries the trust.
 
@@ -65,7 +65,7 @@ Six layers surround every deal: the pillars above. In the product, Link is guide
 
 1. The seller creates a sale link with the item, price, settlement asset, deadlines, fee and arbiter. No buyer is named at creation.
 2. Anyone with the link can fund the escrow. The buyer is set at fund time, to the account that actually funds. The seller and the arbiter are barred from funding their own escrow, and a second funding is rejected.
-3. A buyer holding a different asset converts at funding time with a path payment strict receive, so the escrow receives the exact settlement amount and the buyer sees the exact cost in their own asset before signing.
+3. Where a path payment route exists, a buyer holding a different asset converts at funding time with a path payment strict receive, so the escrow receives the exact settlement amount. Shipped proof covers the labelled DEMO path payment and scripted USDC settlement. The web picker settles XLM today.
 4. The seller sees funded status and ships. Shipping starts the confirm window.
 5. The buyer confirms delivery and the contract pays the seller minus the disclosed fee. The demo contract runs at 1 percent, set per sale at creation and visible before anyone funds.
 6. If the buyer goes silent, anyone can trigger auto release once the confirm window passes with no dispute. The seller is not held hostage by silence.
@@ -81,7 +81,7 @@ Stellar is load bearing here, not decoration.
 
 * Fees under a cent make small tickets viable. Escrow on a chain with dollar level fees cannot serve a twenty dollar sale.
 * Soroban holds the escrow state machine and the funds, with deadlines enforced by the contract rather than by a company holding a balance.
-* Path payments let the buyer pay with an asset they already hold while the escrow settles in the asset the seller chose.
+* Path payments can let the buyer pay with an asset they already hold while the escrow settles in the chosen asset, where a route exists. Current shipped status is stated in the caveats.
 * Sponsored reserves let a seller with no wallet and no XLM receive an account through a claim link, so onboarding needs no seed phrase and no prior crypto balance.
 * Classic Stellar primitives compose with the contract instead of being replaced by it. That composition is the product.
 
@@ -99,7 +99,7 @@ npm run evidence
 
 Fresh friendbot accounts, no secret keys, no environment variables. Expect a few minutes while testnet confirms each step. The full labelled output of the saved run sits in scripts/evidence/last-run.txt.
 
-Connect client tests: 15 unit tests passing, plus a live testnet read integration test covering escrows 0 to 4, unsupported asset flagging, link reader refusal, expiry refund and auto release states, and transaction verification. All 48 proof hashes, plus contract upload and deploy (50 total), were rechecked on Horizon on 2026-12-22 and every one reports successful. Journeys, responsive widths, bundle sizes, and blocked items are recorded in docs/verification-2.0.md. Feature status for every major feature sits in docs/limitations.md.
+Connect client tests: 15 unit tests passing, plus a live testnet read integration test covering escrows 0 to 4, unsupported asset flagging, link reader refusal, expiry refund and auto release states, and transaction verification. All 48 proof hashes, plus contract upload and deploy (50 total), were rechecked successful on Horizon on 2026-12-28. The contract holds 11 escrows in total. Escrows 8 to 10 were created through the app after the evidence run and sit in Created state, separate from the 8 evidence escrows. Journeys, responsive widths, bundle sizes, and blocked items are recorded in docs/verification-2.0.md. Feature status for every major feature sits in docs/limitations.md.
 
 Contract unit tests: 36 passing. They cover the happy path, open funding by a buyer named nowhere at creation, seller and arbiter barred from funding their own escrow, fee math including a 100 percent fee and a 10^30 amount, dispute splits and dispute window closure, auto release timing, expiry refund, unauthorized and unsigned callers, double transitions, deadline caps, fake token funding rejected by the exact balance check, and pooled custody exactness. Run them with npm run test:contract. Rust and the wasm target are required, and exact versions and install commands sit in contracts/README.md.
 
@@ -169,12 +169,16 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 ## What is next
 
 1. Keep the hosted demo current at https://caparra.onrender.com, confirm the playground live read on a normal network, and rerun the dependency audit where the registry endpoint is reachable.
-2. Replace the DEMO stand in asset with canonical stablecoin liquidity and anchor cash out, so any asset payment works with real assets in production.
+2. Replace the DEMO stand in asset with canonical stablecoin liquidity and anchor cash out, so path payment funding works with real assets and real routes in production.
 3. Replace demo browser keys with smart accounts and passkey signing, so production keys never live in a web page.
 4. Add anchor based cash out so a seller can settle to local money, and test real stablecoin liquidity and slippage on mainnet sized tickets.
 5. Run legal review market by market before any real money launch, starting where social selling and scam exposure are already measured.
 6. Put the claim flow through a security review, since a bearer link is the weakest point in the design, and add signer rotation prompts that a first time seller can actually follow.
 7. Pilot with a small group of social sellers in more than one country and measure completion rate, dispute rate and time to release before claiming product market fit.
+
+## Prior work disclosure
+
+Caparra was started for Stellar Hacks: Full Orbit on 2026-12-15, inside the event window. The concept, name, contract, web app, ecosystem surfaces and proof escrows were built during the event. No earlier Caparra product or codebase was reused. Standard open source libraries and Stellar tooling are used and credited through their licences.
 
 ## Submission facts
 
@@ -184,4 +188,4 @@ The pain is stated with numbers and named sufferers, and every figure carries it
 * Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
 * Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
 * Live demo URL: https://caparra.onrender.com
-* Demo video URL: required 2 to 5 minute demo, add after final recording is checked.
+* Demo video URL: optional for Full Orbit, final tweaked 82 second cut ready, public URL pending upload.
