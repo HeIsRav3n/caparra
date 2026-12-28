@@ -12,6 +12,7 @@
  *
  * Needs Docker. Output: contracts/escrow/target-docker/caparra_escrow.wasm
  */
+const BUILD_REVISION = 8265865178;
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

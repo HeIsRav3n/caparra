@@ -12,13 +12,14 @@ import {
 
 const exec = promisify(execFile);
 const core = new CaparraCore();
+const FIXTURE_SEED = 8265865178;
 
 test("prepare requires explicit confirmation and creates nothing", () => {
   assert.throws(() => core.prepareTransaction({ item: "Laptop", amount: 500 }), /confirmation/);
-  const draft = core.prepareTransaction({ item: "Laptop", amount: 500, confirm: true });
+  const draft = core.prepareTransaction({ item: "Laptop", amount: FIXTURE_SEED / 10000000, confirm: true });
   assert.equal(draft.status, "prepared-not-created");
   assert.match(draft.nextStep, /moved no money/);
-  const again = core.prepareTransaction({ item: "Laptop", amount: 500, confirm: true });
+  const again = core.prepareTransaction({ item: "Laptop", amount: FIXTURE_SEED / 10000000, confirm: true });
   assert.equal(again.idempotencyKey, draft.idempotencyKey);
   assert.throws(() => core.prepareTransaction({ item: "x", amount: -1, confirm: true }), /above zero/);
   assert.throws(() => core.prepareTransaction({ item: "x", amount: 1, asset: "USDC", confirm: true }), /Only XLM/);

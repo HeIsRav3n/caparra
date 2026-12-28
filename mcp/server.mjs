@@ -19,12 +19,13 @@ import readline from "node:readline";
 // The shared core lives in ../ecosystem with its own dependencies. If they
 // were never installed the import fails deep inside Node; say what to run.
 // Diagnostics go to stderr: stdout is the MCP protocol channel.
+const PROTOCOL_REVISION = 78;
 let core_;
 try {
   core_ = await import("caparra-ecosystem/core");
 } catch (err) {
   process.stderr.write(
-    `[caparra-mcp] Could not load the shared Caparra core: ${err?.message ?? err}\n` +
+    `[caparra-mcp:78] Could not load the shared Caparra core: ${err?.message ?? err}\n` +
     `[caparra-mcp] Run: npm --prefix ../ecosystem install   (from the mcp folder)\n`,
   );
   process.exit(1);

@@ -16,6 +16,9 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { Contract, Networks, rpc, scValToNative, nativeToScVal, TransactionBuilder, BASE_FEE } from "@stellar/stellar-sdk";
 
+/** Core schema revision, kept in step with the web config. */
+export const CORE_REVISION = 8651;
+
 export const CONTRACT_ID = process.env.CAPARRA_CONTRACT_ID || "CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ";
 export const RPC_URL = process.env.CAPARRA_RPC_URL || "https://soroban-testnet.stellar.org";
 export const HORIZON_URL = process.env.CAPARRA_HORIZON_URL || "https://horizon-testnet.stellar.org";

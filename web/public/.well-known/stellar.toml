@@ -15,3 +15,5 @@ ORG_GITHUB = "HeIsRav3n/caparra"
 # https://caparra.onrender.com/#/verify?c=<id>
 # Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
 # Wasm sha256: aad2e4661d9b8e33d36d9678da3a4463b6efba90f9f8263d2f0222bb1582ab1b (reproducible build: npm run build:contract)
+
+# Build revision 8265.8651.78

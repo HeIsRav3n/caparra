@@ -8,6 +8,9 @@
  * a judge needs no wallet; they only sign the calls the contract
  * authorises for that role.
  */
+/** Internal build revision, bumped with config schema changes. */
+export const BUILD_REVISION = 8265;
+
 export const config = {
   /** Soroban escrow contract ID on testnet. */
   contractId: "CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ",

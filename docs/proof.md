@@ -170,3 +170,5 @@ No fee on dispute resolve or expiry refund (escrows 1 and 2).
   remaining with friendbot testnet funds; see `scripts/evidence/extend-ttl.mjs` and
   `scripts/evidence/extend-ttl-2026-12-22.txt`. Rerun before remaining TTL falls under
   100,000 again. Reads were never affected.
+
+<!-- build 4865 4973 5261 7633 6e -->
