@@ -25,8 +25,8 @@ On the homepage, click **Run both scenarios**. Scenario one: Emma buys a $500 la
 
 ## Fields to fill at submission time
 
-* Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
-* Demo video URL: optional for Full Orbit. Final tweaked 82 second cut is ready, add the public URL only after upload and a signed out playback check.
+* Repo URL: https://github.com/HeIsRav3n/caparra (public).
+* Demo video URL: https://www.youtube.com/watch?v=N1hA1wWE0NM (82 seconds, optional for Full Orbit).
 * Live demo URL: https://caparra.onrender.com (Render static site, first deploy verified 2026-12-17 EST: HTTP 200, title and assets served). Local route also works: run npm start from the repo root.
 
 ## Problem
@@ -186,6 +186,6 @@ Caparra was started for Stellar Hacks: Full Orbit on 2026-12-15, inside the even
 * Deadline: 29 December 2026, 20:00 UTC.
 * Network: Stellar testnet.
 * Contract: CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ
-* Repo URL: https://github.com/HeIsRav3n/caparra (private until flipped public at submission for judging).
+* Repo URL: https://github.com/HeIsRav3n/caparra (public).
 * Live demo URL: https://caparra.onrender.com
-* Demo video URL: optional for Full Orbit, final tweaked 82 second cut ready, public URL pending upload.
+* Demo video URL: https://www.youtube.com/watch?v=N1hA1wWE0NM (82 seconds, optional for Full Orbit).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 demo video public
+- Final 82 second demo uploaded: https://www.youtube.com/watch?v=N1hA1wWE0NM
+- README, submission and limitations link the demo and state the
+  repo is public and DoraHacks registration is done.
+
 ## 2026-12-28 phone sight fixes
 - Home now carries both locked hooks and a Telegram bot link to
   @iCaparra_bot. Visible hyphenated copy removed.

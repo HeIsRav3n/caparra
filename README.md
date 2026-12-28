@@ -14,7 +14,7 @@
 
 [**Live app**](https://caparra.onrender.com) · [**Verify a real deal**](https://caparra.onrender.com/#/verify?c=6) · [**Telegram bot @iCaparra_bot**](https://t.me/iCaparra_bot) · [**On-chain proof**](docs/proof.md) · [**Contract on the explorer**](https://stellar.expert/explorer/testnet/contract/CBTLGGKIBIBDKZN4ADCEM6GGQMLP65QDN2EL2S42FN4OJ4RDGQZPSYSZ) · [**MIT licence**](LICENSE)
 
-**Demo video (82 seconds):** link to be added after upload. The cut is final; no public URL exists yet, so none is claimed here.
+**Demo video (82 seconds):** [watch on YouTube](https://www.youtube.com/watch?v=N1hA1wWE0NM)
 
 ![Caparra landing page](docs/9.0-landing-light-1440.png)
 

@@ -58,9 +58,9 @@ Status meanings:
 | Production signing, passkey or smart accounts | Planned | Demo keys in browser local storage are a judge convenience, never for real money |
 | Telegram bot and Watchtower | Implemented and tested | Live @iCaparra_bot on Cloudflare Workers with webhook secret, minute cron, KV watch state, profile self sync from code, full read and draft surfaces and exact human signing links. Bot never signs or moves money. Cancel has no live web step yet. Hosted account linking remains planned |
 | Hosted demo URL | Implemented | Live at https://caparra.onrender.com, Render static site, security headers and root no-cache verified 2026-12-18 |
-| Public repository | Partial | Private repo https://github.com/HeIsRav3n/caparra exists, README images uploaded and rendering, flip public only at submission |
-| DoraHacks registration and submission | Blocked on user step | Deadline Tuesday 2026-12-29 20:00 UTC. Registration and submission still to do, submit early |
-| Demo video | Partial | Optional for Full Orbit. Final tweaked 82 second cut is ready locally, public upload link still pending |
+| Public repository | Implemented | Public repo https://github.com/HeIsRav3n/caparra, README images uploaded and rendering |
+| DoraHacks registration and submission | Partial | Registered for Stellar Hacks: Full Orbit, build form filled. Final submission still to do before Tuesday 2026-12-29 20:00 UTC |
+| Demo video | Implemented | Optional for Full Orbit. Final 82 second cut public at https://www.youtube.com/watch?v=N1hA1wWE0NM |
 | Mainnet owner-only proof | Scripted, rehearsed | One capped 1 XLM deal between the team's own accounts via scripts/evidence/mainnet-proof.mjs; wasm hash must match testnet; no public use |
 | Mainnet deployment | Planned, gated | Needs independent audit, arbiter independence, production signing, tested stablecoin settlement, hosted headers, dependency audit where reachable, and legal review per market |
 | Dependency vulnerability status | Blocked in this environment | `npm audit` returns 403 policy denied for web and evidence packages. Status is unverified, not clean. Lockfiles committed, versions current generation |
